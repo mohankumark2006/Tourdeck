@@ -1,3 +1,15 @@
+# Tourdeck Auto
+
+A phone-only car dashboard for long tours. Android Auto runs on the phone's own screen.
+
+This is a modified version of [Open Headunit](https://github.com/andreknieriem/open-headunit) 4.2.3,
+changed from 29 December 2026. It stays under the same licence, AGPL-3.0 (see [LICENSE](LICENSE)).
+Credit for the original work goes to Michael A. Reid, André Rinas and the Open Headunit contributors.
+
+The original project's README follows.
+
+---
+
 # Open Headunit
 
 <a href='https://play.google.com/store/apps/details?id=com.andrerinas.headunitrevived'><img alt='Get it on Google Play' src='https://play.google.com/intl/en_us/badges/static/images/badges/en_badge_web_generic.png' width="200"/></a>
