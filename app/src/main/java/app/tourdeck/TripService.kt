@@ -66,6 +66,8 @@ class TripService : Service() {
             anchor = here
         } else if (speed > 3) {
             Trip.metres += from.distanceTo(here)
+            // Work out the direction from movement when GPS has none, or only a rough guess.
+            if (!here.hasBearing() || here.bearingAccuracyDegrees >= 30f) here.bearing = from.bearingTo(here)
             val gap = now - Trip.lastFixAt
             if (gap in 1..10_000) Trip.movingMs += gap
             anchor = here
@@ -73,6 +75,7 @@ class TripService : Service() {
         Trip.speedKmh = speed
         Trip.location = here
         Trip.lastFixAt = now
+        Nav.onLocation(here)
         if (++fixes % 10 == 0) Trip.save(this)
     }
 
@@ -91,7 +94,10 @@ class TripService : Service() {
     }
 
     // Swiping the app away ends the recording, so GPS never drains the battery unnoticed.
-    override fun onTaskRemoved(rootIntent: Intent?) = stopSelf()
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        Nav.stop()
+        stopSelf()
+    }
 
     override fun onDestroy() {
         getSystemService(LocationManager::class.java).removeUpdates(listener)

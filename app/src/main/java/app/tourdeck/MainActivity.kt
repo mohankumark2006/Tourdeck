@@ -98,18 +98,25 @@ class MainActivity : ComponentActivity() {
 @Composable
 private fun Tourdeck() {
     var screen by remember { mutableStateOf(Screen.Home) }
-    BackHandler(screen != Screen.Home) { screen = Screen.Home }
+    var searching by remember { mutableStateOf(false) }
+    BackHandler(searching || screen != Screen.Home) {
+        if (searching) searching = false else screen = Screen.Home
+    }
     Row(
         Modifier.fillMaxSize().background(Color.Black)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
     ) {
-        SideBar(screen) { screen = it }
+        SideBar(screen) {
+            searching = false
+            screen = it
+        }
         Box(Modifier.weight(1f).fillMaxHeight()) {
             Row(Modifier.fillMaxSize()) {
                 // The map stays loaded behind the other screens, so returning to it is instant.
                 Box(Modifier.weight(1f).fillMaxHeight()) {
                     MapPane(Modifier.fillMaxSize())
                     SpeedBadge(Modifier.align(Alignment.TopStart).padding(12.dp))
+                    NavOverlay { searching = true }
                 }
                 if (screen == Screen.Home) Column(
                     Modifier.width(280.dp).padding(12.dp),
@@ -123,6 +130,7 @@ private fun Tourdeck() {
             val cover = Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {}
             if (screen == Screen.Music) MusicScreen(cover)
             if (screen == Screen.Phone) PhoneScreen(cover)
+            if (searching) SearchScreen(cover) { searching = false }
         }
     }
 }
