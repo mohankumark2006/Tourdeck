@@ -54,6 +54,7 @@ object Trip {
 /** Keeps GPS recording while the screen is off or another app is in front. */
 class TripService : Service() {
     private var anchor: Location? = null
+    private var heading = 0f
     private var fixes = 0
 
     private val listener = LocationListener { here ->
@@ -67,7 +68,10 @@ class TripService : Service() {
         } else if (speed > 3) {
             Trip.metres += from.distanceTo(here)
             // Work out the direction from movement when GPS has none, or only a rough guess.
-            if (!here.hasBearing() || here.bearingAccuracyDegrees >= 30f) here.bearing = from.bearingTo(here)
+            val rough = !here.hasBearing() || here.bearingAccuracyDegrees >= 30f
+            if (!rough) heading = here.bearing
+            else if (from.distanceTo(here) > 5f) heading = from.bearingTo(here)
+            here.bearing = heading
             val gap = now - Trip.lastFixAt
             if (gap in 1..10_000) Trip.movingMs += gap
             anchor = here

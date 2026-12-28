@@ -76,6 +76,7 @@ fun MapPane(modifier: Modifier = Modifier) {
             onCreate(null)
             getMapAsync { ready ->
                 ready.setStyle(STYLE) { style = it }
+                ready.uiSettings.isCompassEnabled = false
                 ready.cameraPosition = CameraPosition.Builder().target(LatLng(20.6, 78.9)).zoom(3.5).build()
                 ready.addOnCameraMoveStartedListener { reason ->
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) following = false
