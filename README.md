@@ -15,3 +15,7 @@ Search by [Photon](https://photon.komoot.io), routes by [OSRM](https://project-o
 
 ## Build
 Open the project in Android Studio, or run `./gradlew assembleDebug`.
+
+## Project log
+What has been done, the problems and what is next: [PROJECT_LOG.md](PROJECT_LOG.md).
+The Android Auto version is on the `android-auto` branch.
