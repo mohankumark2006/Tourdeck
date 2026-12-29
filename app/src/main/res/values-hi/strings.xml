@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">मेनू</string>
     <string name="settings">सेटिंग्स</string>
 
@@ -92,7 +92,7 @@
     <string name="no_apps_found">कोई ऐप नहीं मिला</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">सेल्फ़ मोड</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">हटाएं</string>
     <string name="usb">यूएसबी</string>
     <string name="wifi">वाई-फ़ाई</string>
@@ -179,7 +179,7 @@
     <string name="auto_start_offer_countdown">%1$d सेकंड में नहीं</string>
     <string name="no_paired_bt_devices">कोई जुड़ा हुआ ब्लूटूथ डिवाइस नहीं मिला</string>
     <string name="screen_off_admin_label">स्क्रीन बंद करें</string>
-    <string name="screen_off_admin_description">बाहरी पावर जाने पर Tourdeck को स्क्रीन बंद करने देता है।</string>
+    <string name="screen_off_admin_description">बाहरी पावर जाने पर TOUR DECK को स्क्रीन बंद करने देता है।</string>
     <string name="auto_start_wifi_ssid_description">सिर्फ़ इस वाई-फ़ाई SSID से कनेक्ट होने पर ही शुरू करें।</string>
     <string name="overlay_permission_title">बैकग्राउंड में शुरू करने की अनुमति</string>
     <string name="open_settings">सेटिंग्स</string>
@@ -295,10 +295,10 @@
     <string name="usb_disconnect_toast">Android Auto डिसकनेक्ट हो गया। फ़ोन से USB कनेक्शन विफल रहा। अगर ऐसा अक्सर होता है, तो दूसरा केबल, दूसरा USB पोर्ट या USB हब आज़माएँ।</string>
     <string name="reset_usb_option">USB कनेक्शन रीसेट करें</string>
     <string name="reset_usb_timeout">USB डिवाइस नहीं मिला। कृपया कनेक्शन जांचें।</string>
-    <string name="notification_service_running">Tourdeck चल रहा है</string>
+    <string name="notification_service_running">TOUR DECK चल रहा है</string>
     <string name="boot_loop_paused_title">वायरलेस स्टार्टअप रुका</string>
-    <string name="boot_loop_paused_generic">Tourdeck के वायरलेस शुरू करने के कुछ ही देर बाद यह डिवाइस लगातार तीन बार रीस्टार्ट हुआ, इसलिए इस बार वायरलेस बंद रखा गया। USB अब भी काम करता है। इसे फिर से चालू करने के लिए ऐप खोलें।</string>
-    <string name="boot_loop_paused_native_wifi_direct">Tourdeck के वायरलेस शुरू करने के कुछ ही देर बाद यह डिवाइस लगातार तीन बार रीस्टार्ट हुआ, इसलिए इस बार वायरलेस बंद रखा गया। कुछ हेड यूनिट में, फ़ोन के वाई-फ़ाई डायरेक्ट नेटवर्क से जुड़ने पर वाई-फ़ाई चिपसेट पूरे सिस्टम को बंद कर देता है। Android Auto मोड को हेड यूनिट हॉटस्पॉट पर स्विच करके देखें। USB अब भी काम करता है।</string>
+    <string name="boot_loop_paused_generic">TOUR DECK के वायरलेस शुरू करने के कुछ ही देर बाद यह डिवाइस लगातार तीन बार रीस्टार्ट हुआ, इसलिए इस बार वायरलेस बंद रखा गया। USB अब भी काम करता है। इसे फिर से चालू करने के लिए ऐप खोलें।</string>
+    <string name="boot_loop_paused_native_wifi_direct">TOUR DECK के वायरलेस शुरू करने के कुछ ही देर बाद यह डिवाइस लगातार तीन बार रीस्टार्ट हुआ, इसलिए इस बार वायरलेस बंद रखा गया। कुछ हेड यूनिट में, फ़ोन के वाई-फ़ाई डायरेक्ट नेटवर्क से जुड़ने पर वाई-फ़ाई चिपसेट पूरे सिस्टम को बंद कर देता है। Android Auto मोड को हेड यूनिट हॉटस्पॉट पर स्विच करके देखें। USB अब भी काम करता है।</string>
     <string name="notification_projection_active">Android Auto प्रोजेक्शन चालू है</string>
     <string name="shortcut_connect_title">कनेक्ट करें</string>
     <string name="shortcut_connect_desc">अंतिम फ़ोन से स्वतः कनेक्ट करें</string>
@@ -349,7 +349,7 @@
 
     <!-- Auto-start permission strings -->
     <string name="overlay_permission_required">अपने-आप शुरू होने के लिए \'अन्य ऐप्लिकेशन के ऊपर दिखाएं\' की अनुमति ज़रूरी है</string>
-    <string name="usb_access_needed">Tourdeck के पास इस USB डिवाइस का एक्सेस नहीं है। अनुमति देने के लिए USB दबाएँ। अगर इसके लिए कोई दूसरा ऐप खुलता है, तो Android सेटिंग में उस ऐप का USB डिफ़ॉल्ट हटा दें।</string>
+    <string name="usb_access_needed">TOUR DECK के पास इस USB डिवाइस का एक्सेस नहीं है। अनुमति देने के लिए USB दबाएँ। अगर इसके लिए कोई दूसरा ऐप खुलता है, तो Android सेटिंग में उस ऐप का USB डिफ़ॉल्ट हटा दें।</string>
     <string name="usb_permission_denied">USB की अनुमति नहीं मिली। अपने-आप कनेक्ट होने के लिए USB एक्सेस की अनुमति दें।</string>
 
     <!-- Theme -->
@@ -552,11 +552,11 @@
     <string name="bt_manufacturer_devices_title">हेड यूनिट से पेयर किए गए डिवाइस</string>
     <string name="connection_issue_banner_wifi_direct_stuck">इस यूनिट पर वाई-फ़ाई डायरेक्ट अटका हुआ है और सिर्फ़ वाई-फ़ाई रीस्टार्ट करने से ही छूटेगा। वाई-फ़ाई रीस्टार्ट करने के लिए टैप करें।</string>
     <string name="hct_aa_bluetooth_busy">ब्लूटूथ व्यस्त है। Android Auto चालू कॉल या कनेक्शन को रीस्टार्ट नहीं करेगा।</string>
-    <string name="hct_aa_handoff_unavailable">हेड यूनिट ने Android Auto कनेक्शन नहीं दिया। Tourdeck ने यह कोशिश रोक दी है।</string>
+    <string name="hct_aa_handoff_unavailable">हेड यूनिट ने Android Auto कनेक्शन नहीं दिया। TOUR DECK ने यह कोशिश रोक दी है।</string>
     <string name="hct_aa_no_paired_phone">हेड यूनिट की ब्लूटूथ सूची में कोई सेव किया हुआ फ़ोन नहीं मिला। हेड यूनिट के ब्लूटूथ ऐप से अपना फ़ोन पेयर करें, फिर उसे यहाँ चुनें।</string>
     <string name="hct_aa_selection_pending">फ़ोन का पिछला कनेक्शन अभी प्रोसेस हो रहा है। इस चयन ने उसकी जगह नहीं ली है।</string>
     <string name="hct_aa_waiting_existing_bluetooth">ब्लूटूथ पहले से जुड़ा है। हेड यूनिट के Android Auto खोलने का इंतज़ार है। मौजूदा कनेक्शन रीस्टार्ट नहीं होगा।</string>
-    <string name="hct_aa_wake_unconfirmed">हेड यूनिट ने Android Auto कनेक्शन पूरा नहीं किया। दोबारा कोशिश करने के लिए फ़ोन फिर से चुनें, या उसकी ब्लूटूथ सेटिंग से दोबारा कनेक्ट करें। Tourdeck अब भी Android Auto का इंतज़ार कर रहा है।</string>
+    <string name="hct_aa_wake_unconfirmed">हेड यूनिट ने Android Auto कनेक्शन पूरा नहीं किया। दोबारा कोशिश करने के लिए फ़ोन फिर से चुनें, या उसकी ब्लूटूथ सेटिंग से दोबारा कनेक्ट करें। TOUR DECK अब भी Android Auto का इंतज़ार कर रहा है।</string>
     <string name="wifi_restart_failed">वाई-फ़ाई रीस्टार्ट नहीं हो सका। इसे यहाँ बंद करके फिर चालू करें।</string>
     <string name="wifi_restart_running">वाई-फ़ाई रीस्टार्ट हो रहा है…</string>
     <string name="hct_aa_wake_not_sent">कनेक्शन की स्थिति बदल गई, इसलिए फ़ोन का दोबारा कनेक्शन शुरू नहीं हुआ। मौजूदा कनेक्शन गतिविधि पूरी होने के बाद फिर कोशिश करें।</string>
@@ -566,7 +566,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · हो गया</string>
     <string name="wifi_scan_step_install">Shizuku इंस्टॉल करें</string>
     <string name="wifi_scan_step_start">Shizuku सेवा शुरू करें</string>
-    <string name="wifi_scan_step_allow">Shizuku में Tourdeck को अनुमति दें</string>
+    <string name="wifi_scan_step_allow">Shizuku में TOUR DECK को अनुमति दें</string>
     <string name="wifi_scan_recovery_notice">आपके पिछले कनेक्शन के लिए बदली गई वाई-फ़ाई सेटिंग बहाल करें।</string>
     <string name="wifi_scan_enable_debugging">पहले डेवलपर सेटिंग में USB डिबगिंग चालू करें, फिर यहाँ लौटें। Shizuku शुरू करते समय डिबगिंग अनुमति का संदेश स्वीकार करें।</string>
     <string name="wifi_scan_status_enabled">चालू</string>
@@ -576,7 +576,7 @@
     <string name="wifi_scan_summary_failed">वाई-फ़ाई स्कैन सेटिंग नहीं बदली जा सकी</string>
     <string name="wifi_scan_summary_install">Shizuku इंस्टॉल नहीं है</string>
     <string name="wifi_scan_summary_native">Native कनेक्शन मोड ज़रूरी है</string>
-    <string name="wifi_scan_summary_permission">Shizuku में Tourdeck को अनुमति दें</string>
+    <string name="wifi_scan_summary_permission">Shizuku में TOUR DECK को अनुमति दें</string>
     <string name="wifi_scan_summary_recovery">वाई-फ़ाई की पिछली सेटिंग बहाल करनी है</string>
     <string name="wifi_scan_summary_start">Shizuku सेवा नहीं चल रही</string>
     <string name="wifi_scan_summary_unsupported">इस Android वर्शन पर इस कनेक्शन तरीके के साथ समर्थित नहीं</string>
@@ -612,7 +612,7 @@
     <string name="device_specific_lynk_co_wifi_help">केवल Lynk &amp; Co 09 पर परीक्षण किया गया।</string>
     <string name="device_specific_tengshi_sound">Android Auto की आवाज़ न आने की समस्या ठीक करें</string>
     <string name="device_specific_tengshi_sound_summary">यूनिट की आवाज़ को रेडियो से Android Auto पर ले जाता है।</string>
-    <string name="device_specific_tengshi_sound_help">इसे तब चालू करें जब Android Auto कनेक्ट हो जाए पर आवाज़ न आए, या रेडियो बजता रहे। हर बार Android Auto खुलने पर, Tourdeck यूनिट की आवाज़ को Android पर ले जाता है। अगर आप कार के अपने Bluetooth से सुनते हैं, तो इसे बंद रखें।</string>
+    <string name="device_specific_tengshi_sound_help">इसे तब चालू करें जब Android Auto कनेक्ट हो जाए पर आवाज़ न आए, या रेडियो बजता रहे। हर बार Android Auto खुलने पर, TOUR DECK यूनिट की आवाज़ को Android पर ले जाता है। अगर आप कार के अपने Bluetooth से सुनते हैं, तो इसे बंद रखें।</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">अपना iPhone कनेक्ट करें</string>

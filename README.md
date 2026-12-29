@@ -1,4 +1,4 @@
-# Tourdeck
+# TOUR DECK
 
 A phone-only dashboard for long tours. It opens as TOUR DECK OS, its own dashboard. Self Auto, one tap away, runs
 Android Auto on the phone's own screen. You need no car monitor and no extra hardware.
@@ -26,7 +26,7 @@ Self Auto
 - Three ways to connect: this phone, another phone by USB cable, another phone wirelessly
 
 Needs Android 8 or newer on a 64-bit phone. Android 8 to 12 are not tested yet. For Self Auto, Android Auto's "head unit
-server" must be on; Tourdeck shows how.
+server" must be on; TOUR DECK shows how.
 
 Maps by OpenFreeMap, data from OpenStreetMap contributors. Search by Photon, routes by OSRM.
 
@@ -53,5 +53,5 @@ The app is written to `app/build/outputs/apk/github/release/`.
 
 ## Licence
 
-AGPL-3.0, see [LICENSE](LICENSE). Tourdeck is built on an open-source project; its credits and copyright
+AGPL-3.0, see [LICENSE](LICENSE). TOUR DECK is built on an open-source project; its credits and copyright
 notices are in [NOTICE.txt](NOTICE.txt) and [licenses](licenses).

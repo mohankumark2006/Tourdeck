@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">メニュー</string>
     <string name="settings">設定</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">アプリが見つかりません</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">セルフモード</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">削除</string>
     <string name="usb">USB</string>
     <string name="wifi">WiFi</string>
@@ -167,7 +167,7 @@
     <string name="usb_disconnect_toast">Android Autoが切断されました：スマートフォンとのUSB接続に失敗しました。頻繁に発生する場合は、別のケーブル、別のUSBポート、またはUSBハブをお試しください。</string>
     <string name="reset_usb_option">USB接続をリセットする</string>
     <string name="reset_usb_timeout">USBデバイスが見つかりません。接続を確認してください。</string>
-    <string name="notification_service_running">Tourdeckが起動中</string>
+    <string name="notification_service_running">TOUR DECKが起動中</string>
     <string name="notification_projection_active">Android Autoを投影中</string>
     <string name="shortcut_connect_title">接続</string>
     <string name="shortcut_connect_desc">最後に接続したスマートフォンに自動接続</string>
@@ -217,7 +217,7 @@
 
     <!-- Auto-start permission strings -->
     <string name="overlay_permission_required">自動起動には「他のアプリの上に重ねて表示」権限が必要です</string>
-    <string name="usb_access_needed">TourdeckはこのUSBデバイスにアクセスできません。許可するには、USBを押してください。別のアプリが開く場合は、Androidの設定でそのアプリのUSBのデフォルト設定を消去してください。</string>
+    <string name="usb_access_needed">TOUR DECKはこのUSBデバイスにアクセスできません。許可するには、USBを押してください。別のアプリが開く場合は、Androidの設定でそのアプリのUSBのデフォルト設定を消去してください。</string>
     <string name="usb_permission_denied">USBの権限が拒否されました。自動接続するには、USBアクセスを許可してください。</string>
 
     <!-- Theme -->
@@ -352,8 +352,8 @@
     <string name="perm_storage_help">設定のバックアップと復元、カスタム読み込み画像の選択に必要です。</string>
     <string name="static_bssid_enter_value">BSSIDを入力 (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">ワイヤレス起動を一時停止しました</string>
-    <string name="boot_loop_paused_generic">Tourdeckがワイヤレスを開始した直後に、この端末が3回連続で再起動したため、今回はワイヤレスをオフにしました。USBは引き続き使用できます。オンに戻すには、アプリを開いてください。</string>
-    <string name="boot_loop_paused_native_wifi_direct">Tourdeckがワイヤレスを開始した直後に、この端末が3回連続で再起動したため、今回はワイヤレスをオフにしました。一部のヘッドユニットでは、スマートフォンがWi-Fi Directネットワークに参加するとWi-Fiチップセットが原因でシステム全体が停止します。Android Autoのモードをヘッドユニットのホットスポットに切り替えてみてください。USBは引き続き使用できます。</string>
+    <string name="boot_loop_paused_generic">TOUR DECKがワイヤレスを開始した直後に、この端末が3回連続で再起動したため、今回はワイヤレスをオフにしました。USBは引き続き使用できます。オンに戻すには、アプリを開いてください。</string>
+    <string name="boot_loop_paused_native_wifi_direct">TOUR DECKがワイヤレスを開始した直後に、この端末が3回連続で再起動したため、今回はワイヤレスをオフにしました。一部のヘッドユニットでは、スマートフォンがWi-Fi Directネットワークに参加するとWi-Fiチップセットが原因でシステム全体が停止します。Android Autoのモードをヘッドユニットのホットスポットに切り替えてみてください。USBは引き続き使用できます。</string>
     <string name="external_bt_blink_refused_stock_enabled">外部Bluetoothモジュール: 純正のCar Linkアプリがまだ有効です。無効にする(pm disable-user com.syu.carlink)か、別のBluetooth接続を選んでください。</string>
     <string name="external_bt_blink_refused_stock_running">外部Bluetoothモジュール：標準のCar Linkアプリは無効ですが、まだ動作しています。機器を再起動してください。</string>
     <string name="external_bt_blink_refused_root">外部Bluetoothモジュール：モジュールのチャンネルを開くには、この機器でroot権限が必要ですが、root権限が拒否されたか、利用できません。</string>
@@ -410,7 +410,7 @@
     <string name="show_only_phones">スマートフォンのみ表示</string>
     <string name="no_paired_bt_devices">ペアリングされたBluetoothデバイスが見つかりません</string>
     <string name="screen_off_admin_label">画面をオフにする</string>
-    <string name="screen_off_admin_description">外部電源が失われたときに、Tourdeck が画面をオフにできるようにします。</string>
+    <string name="screen_off_admin_description">外部電源が失われたときに、TOUR DECK が画面をオフにできるようにします。</string>
 
     <string name="device_specific_mcu_checking">MCUへのアクセスを確認中...</string>
     <string name="device_specific_mcu_unavailable">MCUにアクセスできません。この機器では、リバースギア時に投影を一時停止する機能は無効です。</string>
@@ -508,11 +508,11 @@
     <string name="bt_manufacturer_devices_title">ヘッドユニットでペア設定したデバイス</string>
     <string name="connection_issue_banner_wifi_direct_stuck">このヘッドユニットのWi-Fi Directが停止しており、Wi-Fiを再起動しないと解除できません。タップしてWi-Fiを再起動します。</string>
     <string name="hct_aa_bluetooth_busy">Bluetoothが使用中です。Android Autoは、通話中または接続中の状態を再起動しません。</string>
-    <string name="hct_aa_handoff_unavailable">ヘッドユニットがAndroid Autoの接続を提供しませんでした。Tourdeckはこの試行を中止しました。</string>
+    <string name="hct_aa_handoff_unavailable">ヘッドユニットがAndroid Autoの接続を提供しませんでした。TOUR DECKはこの試行を中止しました。</string>
     <string name="hct_aa_no_paired_phone">ヘッドユニットのBluetoothリストに保存されたスマートフォンがありません。ヘッドユニットのBluetoothアプリでスマートフォンをペア設定してから、ここで選択してください。</string>
     <string name="hct_aa_selection_pending">以前のスマートフォンの接続をまだ処理しています。今回の選択では置き換えられていません。</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetoothはすでに接続されています。ヘッドユニットがAndroid Autoを開くのを待っています。既存の接続は再起動しません。</string>
-    <string name="hct_aa_wake_unconfirmed">ヘッドユニットがAndroid Autoの接続を完了しませんでした。スマートフォンをもう一度選択して再試行するか、スマートフォンのBluetooth設定から再接続してください。TourdeckはAndroid Autoを待機し続けています。</string>
+    <string name="hct_aa_wake_unconfirmed">ヘッドユニットがAndroid Autoの接続を完了しませんでした。スマートフォンをもう一度選択して再試行するか、スマートフォンのBluetooth設定から再接続してください。TOUR DECKはAndroid Autoを待機し続けています。</string>
     <string name="wifi_restart_failed">Wi-Fiを再起動できませんでした。ここでWi-Fiをいったんオフにしてからオンにしてください。</string>
     <string name="wifi_restart_running">Wi-Fiを再起動しています…</string>
     <string name="hct_aa_wake_not_sent">接続の状態が変わったため、スマートフォンの再接続を開始しませんでした。現在の接続処理が終わってから、もう一度お試しください。</string>
@@ -522,7 +522,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · 完了</string>
     <string name="wifi_scan_step_install">Shizukuをインストール</string>
     <string name="wifi_scan_step_start">Shizukuサービスを起動</string>
-    <string name="wifi_scan_step_allow">ShizukuでTourdeckを許可</string>
+    <string name="wifi_scan_step_allow">ShizukuでTOUR DECKを許可</string>
     <string name="wifi_scan_recovery_notice">前回の接続で変更したWi-Fi設定を元に戻します。</string>
     <string name="wifi_scan_enable_debugging">先に開発者向けオプションでUSBデバッグを有効にしてから、ここに戻ってください。Shizukuの起動時にデバッグ許可の確認が表示されたら許可してください。</string>
     <string name="wifi_scan_status_enabled">有効</string>
@@ -532,7 +532,7 @@
     <string name="wifi_scan_summary_failed">Wi-Fiスキャンの設定を変更できませんでした</string>
     <string name="wifi_scan_summary_install">Shizukuがインストールされていません</string>
     <string name="wifi_scan_summary_native">ネイティブ接続モードが必要です</string>
-    <string name="wifi_scan_summary_permission">ShizukuでTourdeckを許可してください</string>
+    <string name="wifi_scan_summary_permission">ShizukuでTOUR DECKを許可してください</string>
     <string name="wifi_scan_summary_recovery">以前のWi-Fi設定を元に戻す必要があります</string>
     <string name="wifi_scan_summary_start">Shizukuサービスが実行されていません</string>
     <string name="wifi_scan_summary_unsupported">このAndroidバージョンとこの接続方法では対応していません</string>
@@ -566,7 +566,7 @@
     <string name="device_specific_lynk_co_wifi_help">Lynk &amp; Co 09 でのみテスト済みです。</string>
     <string name="device_specific_tengshi_sound">Android Autoの音が出ない問題を修正</string>
     <string name="device_specific_tengshi_sound_summary">ヘッドユニットの音声をラジオからAndroid Autoに切り替えます。</string>
-    <string name="device_specific_tengshi_sound_help">Android Autoに接続しても音が出ない場合や、ラジオが鳴り続ける場合にオンにしてください。Android Autoが開くたびに、Tourdeckがヘッドユニットの音声をAndroidに切り替えます。車両側のBluetoothで音声を聞いている場合は、オフのままにしてください。</string>
+    <string name="device_specific_tengshi_sound_help">Android Autoに接続しても音が出ない場合や、ラジオが鳴り続ける場合にオンにしてください。Android Autoが開くたびに、TOUR DECKがヘッドユニットの音声をAndroidに切り替えます。車両側のBluetoothで音声を聞いている場合は、オフのままにしてください。</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">iPhoneを接続</string>

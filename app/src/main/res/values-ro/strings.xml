@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Meniu</string>
     <string name="settings">Setări</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">Nicio aplicație găsită</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Mod autonom</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Elimină</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -166,7 +166,7 @@
     <string name="usb_disconnect_toast">Android Auto s-a deconectat: conexiunea USB cu telefonul a eșuat. Dacă se întâmplă des, încearcă alt cablu, alt port USB sau un hub USB.</string>
     <string name="reset_usb_option">Resetează conexiunea USB</string>
     <string name="reset_usb_timeout">Dispozitivul USB nu a fost găsit. Verifică conexiunea.</string>
-    <string name="notification_service_running">Tourdeck rulează</string>
+    <string name="notification_service_running">TOUR DECK rulează</string>
     <string name="notification_projection_active">Se proiectează Android Auto</string>
     <string name="shortcut_connect_title">Conectare</string>
     <string name="shortcut_connect_desc">Conectare automată la ultimul telefon</string>
@@ -213,7 +213,7 @@
     <string name="nav_action_destination">Sosire</string>
     <string name="monochrome_icons_description">Folosește pictograme în tonuri de gri pe ecranul principal în modul întunecat sau negru extrem.</string>
     <string name="overlay_permission_required">Pornirea automată necesită permisiunea „Afișare peste alte aplicații”</string>
-    <string name="usb_access_needed">Tourdeck nu are acces la acest dispozitiv USB. Apasă USB pentru a permite accesul. Dacă se deschide altă aplicație pentru el, șterge setarea implicită USB a acelei aplicații din setările Android.</string>
+    <string name="usb_access_needed">TOUR DECK nu are acces la acest dispozitiv USB. Apasă USB pentru a permite accesul. Dacă se deschide altă aplicație pentru el, șterge setarea implicită USB a acelei aplicații din setările Android.</string>
     <string name="usb_permission_denied">Permisiunea USB a fost refuzată. Permite accesul USB pentru a te conecta automat.</string>
     <string name="use_white_background">Folosește tapet alb pe ecranul principal</string>
 
@@ -346,8 +346,8 @@
     <string name="perm_storage_help">Necesară pentru copierea de rezervă și restaurarea setărilor și pentru alegerea unei imagini de încărcare personalizate.</string>
     <string name="static_bssid_enter_value">Introdu BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Pornirea wireless a fost oprită</string>
-    <string name="boot_loop_paused_generic">Dispozitivul a repornit de trei ori la rând, la scurt timp după ce Tourdeck a pornit conexiunea wireless, așa că wireless a fost lăsat dezactivat de data aceasta. USB funcționează în continuare. Deschide aplicația pentru a-l reactiva.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Dispozitivul a repornit de trei ori la rând, la scurt timp după ce Tourdeck a pornit conexiunea wireless, așa că wireless a fost lăsat dezactivat de data aceasta. Pe unele unități auto, cipul Wi-Fi blochează tot sistemul când un telefon se conectează la o rețea Wi-Fi Direct. Încearcă să treci modul Android Auto pe hotspotul unității auto. USB funcționează în continuare.</string>
+    <string name="boot_loop_paused_generic">Dispozitivul a repornit de trei ori la rând, la scurt timp după ce TOUR DECK a pornit conexiunea wireless, așa că wireless a fost lăsat dezactivat de data aceasta. USB funcționează în continuare. Deschide aplicația pentru a-l reactiva.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Dispozitivul a repornit de trei ori la rând, la scurt timp după ce TOUR DECK a pornit conexiunea wireless, așa că wireless a fost lăsat dezactivat de data aceasta. Pe unele unități auto, cipul Wi-Fi blochează tot sistemul când un telefon se conectează la o rețea Wi-Fi Direct. Încearcă să treci modul Android Auto pe hotspotul unității auto. USB funcționează în continuare.</string>
     <string name="external_bt_blink_refused_stock_enabled">Modul Bluetooth extern: aplicația Car Link originală este încă activată. Dezactivați-o (pm disable-user com.syu.carlink) sau alegeți altă legătură Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Modul Bluetooth extern: aplicația Car Link originală este dezactivată, dar încă rulează. Reporniți unitatea.</string>
     <string name="external_bt_blink_refused_root">Modul Bluetooth extern: deschiderea canalului modulului necesită root pe această unitate, iar accesul root a fost refuzat sau nu este disponibil.</string>
@@ -404,7 +404,7 @@
     <string name="show_only_phones">Afișează doar telefoanele</string>
     <string name="no_paired_bt_devices">Nu s-au găsit dispozitive Bluetooth asociate</string>
     <string name="screen_off_admin_label">Oprește ecranul</string>
-    <string name="screen_off_admin_description">Permite aplicației Tourdeck să oprească ecranul când se pierde alimentarea externă.</string>
+    <string name="screen_off_admin_description">Permite aplicației TOUR DECK să oprească ecranul când se pierde alimentarea externă.</string>
 
     <string name="device_specific_mcu_checking">Se verifică accesul la MCU…</string>
     <string name="device_specific_mcu_unavailable">Accesul la MCU nu este disponibil. Funcția de întrerupere a proiecției la cuplarea marșarierului este dezactivată pe acest dispozitiv.</string>
@@ -501,11 +501,11 @@
     <!-- Wi-Fi restart, Shizuku scan control and head unit Bluetooth -->
     <string name="hct_aa_wake_not_sent">Starea conexiunii s-a schimbat, așa că reconectarea telefonului nu a început. Încercați din nou după ce se termină activitatea curentă de conectare.</string>
     <string name="hct_aa_selection_pending">Conexiunea anterioară cu telefonul este încă în curs de procesare. Această selecție nu a înlocuit-o.</string>
-    <string name="hct_aa_wake_unconfirmed">Unitatea auto nu a finalizat conexiunea Android Auto. Selectați din nou telefonul pentru a reîncerca sau reconectați-l din setările Bluetooth. Tourdeck încă așteaptă Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">Unitatea auto nu a finalizat conexiunea Android Auto. Selectați din nou telefonul pentru a reîncerca sau reconectați-l din setările Bluetooth. TOUR DECK încă așteaptă Android Auto.</string>
     <string name="hct_aa_no_paired_phone">Nu s-a găsit niciun telefon salvat în lista Bluetooth a unității auto. Asociați telefonul din aplicația Bluetooth a unității auto, apoi selectați-l aici.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth este deja conectat. Se așteaptă ca unitatea auto să deschidă Android Auto; conexiunea existentă nu va fi repornită.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth este ocupat. Android Auto nu va reporni un apel sau o conexiune activă.</string>
-    <string name="hct_aa_handoff_unavailable">Unitatea auto nu a furnizat o conexiune Android Auto. Tourdeck a oprit această încercare.</string>
+    <string name="hct_aa_handoff_unavailable">Unitatea auto nu a furnizat o conexiune Android Auto. TOUR DECK a oprit această încercare.</string>
     <string name="bt_manufacturer_devices_title">Dispozitive asociate prin unitatea auto</string>
     <string name="bt_manufacturer_devices_message">Unitatea auto a salvat aceste dispozitive în propria listă Bluetooth:\n\n%1$s\n\nAndroid nu le afișează ca asociate. Aici nu pot fi selectate pentru declanșatoarele Bluetooth Android sau pentru trezirea telefonului. Această listă salvată nu arată dacă dispozitivele sunt conectate sau dacă este disponibilă o conexiune Android Auto.</string>
     <string name="bt_manufacturer_devices_android_unavailable">Unitatea auto a salvat aceste dispozitive în propria listă Bluetooth:\n\n%1$s\n\nLista Bluetooth Android nu este disponibilă momentan. Această listă salvată nu poate fi folosită singură pentru declanșatoarele Bluetooth Android sau pentru trezirea telefonului. Nu arată dacă dispozitivele sunt conectate sau dacă este disponibilă o conexiune Android Auto.</string>
@@ -524,7 +524,7 @@
     <string name="wifi_scan_summary_unsupported">Neacceptat pe această versiune Android cu această metodă de conectare</string>
     <string name="wifi_scan_summary_wifi_off">Wi-Fi obișnuit trebuie să fie oprit când folosiți hotspotul</string>
     <string name="wifi_scan_summary_start">Serviciul Shizuku nu rulează</string>
-    <string name="wifi_scan_summary_permission">Permiteți Tourdeck în Shizuku</string>
+    <string name="wifi_scan_summary_permission">Permiteți TOUR DECK în Shizuku</string>
     <string name="wifi_scan_summary_update">Actualizați Shizuku pentru a folosi această opțiune</string>
     <string name="wifi_scan_status_working">Se actualizează…</string>
     <string name="wifi_scan_summary_install">Shizuku nu este instalat</string>
@@ -533,7 +533,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Gata</string>
     <string name="wifi_scan_step_install">Instalați Shizuku</string>
     <string name="wifi_scan_step_start">Porniți serviciul Shizuku</string>
-    <string name="wifi_scan_step_allow">Permiteți Tourdeck în Shizuku</string>
+    <string name="wifi_scan_step_allow">Permiteți TOUR DECK în Shizuku</string>
 
     <!-- Bluetooth relay (ESP32) -->
     <string name="esp32_relay_settings_disabled">Dezactivat</string>
@@ -562,7 +562,7 @@
     <string name="device_specific_lynk_co_wifi_help">Testat doar pe Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Remediază lipsa sunetului Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Comută sunetul unității de la radio la Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Activează opțiunea dacă Android Auto se conectează, dar nu auzi niciun sunet, sau dacă radioul continuă să cânte. La fiecare deschidere a Android Auto, Tourdeck comută sunetul unității pe Android. Las-o dezactivată dacă asculți prin Bluetooth-ul propriu al mașinii.</string>
+    <string name="device_specific_tengshi_sound_help">Activează opțiunea dacă Android Auto se conectează, dar nu auzi niciun sunet, sau dacă radioul continuă să cânte. La fiecare deschidere a Android Auto, TOUR DECK comută sunetul unității pe Android. Las-o dezactivată dacă asculți prin Bluetooth-ul propriu al mașinii.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Conectează iPhone-ul</string>

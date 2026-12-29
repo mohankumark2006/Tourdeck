@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Nabídka</string>
     <string name="settings">Nastavení</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">Nenalezeny žádné aplikace</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Samostatný režim</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Odstranit</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -161,7 +161,7 @@
     <string name="connection_interrupted_detail">Opětovné připojování…</string>
     <string name="wifi_disconnect_toast">Android Auto odpojeno: Pokud používáte bezdrátové AA, vypněte v nastavení Wi-Fi telefonu „Přepínání mezi sítěmi“ nebo „Zrychlení sítě“</string>
     <string name="usb_disconnect_toast">Android Auto odpojeno: připojení telefonu přes USB selhalo. Pokud se to děje často, zkuste jiný kabel, jiný port USB nebo rozbočovač USB.</string>
-    <string name="notification_service_running">Tourdeck běží</string>
+    <string name="notification_service_running">TOUR DECK běží</string>
     <string name="notification_projection_active">Projekce Android Auto je aktivní</string>
     <string name="shortcut_connect_title">Připojit</string>
     <string name="shortcut_connect_desc">Automaticky se připojit k poslednímu telefonu</string>
@@ -214,7 +214,7 @@
     <string name="nav_action_destination">Příjezd do cíle</string>
     <string name="monochrome_icons_description">Použít šedé ikony na domovské obrazovce v tmavém nebo extrémně tmavém režimu.</string>
     <string name="overlay_permission_required">Automatické spuštění vyžaduje oprávnění „Zobrazení přes ostatní aplikace“</string>
-    <string name="usb_access_needed">Tourdeck nemá přístup k tomuto zařízení USB. Povolíte ho stisknutím USB. Pokud se pro něj otevře jiná aplikace, vymažte její výchozí nastavení USB v nastavení Androidu.</string>
+    <string name="usb_access_needed">TOUR DECK nemá přístup k tomuto zařízení USB. Povolíte ho stisknutím USB. Pokud se pro něj otevře jiná aplikace, vymažte její výchozí nastavení USB v nastavení Androidu.</string>
     <string name="usb_permission_denied">Oprávnění USB bylo zamítnuto. Povolte prosím přístup k USB pro automatické připojení.</string>
     <string name="use_white_background">Použít bílou tapetu domovské obrazovky</string>
 
@@ -348,8 +348,8 @@
 
     <string name="static_bssid_enter_value">Zadejte BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Bezdrátové spuštění pozastaveno</string>
-    <string name="boot_loop_paused_generic">Toto zařízení se třikrát po sobě restartovalo krátce po tom, co Tourdeck spustila bezdrátové připojení, proto zůstalo tentokrát vypnuté. USB funguje dál. Znovu ho zapnete v aplikaci.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Toto zařízení se třikrát po sobě restartovalo krátce po tom, co Tourdeck spustila bezdrátové připojení, proto zůstalo tentokrát vypnuté. U některých autorádií čip Wi-Fi shodí celý systém, když se telefon připojí k síti Wi-Fi Direct. Zkuste přepnout režim Android Auto na hotspot autorádia. USB funguje dál.</string>
+    <string name="boot_loop_paused_generic">Toto zařízení se třikrát po sobě restartovalo krátce po tom, co TOUR DECK spustila bezdrátové připojení, proto zůstalo tentokrát vypnuté. USB funguje dál. Znovu ho zapnete v aplikaci.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Toto zařízení se třikrát po sobě restartovalo krátce po tom, co TOUR DECK spustila bezdrátové připojení, proto zůstalo tentokrát vypnuté. U některých autorádií čip Wi-Fi shodí celý systém, když se telefon připojí k síti Wi-Fi Direct. Zkuste přepnout režim Android Auto na hotspot autorádia. USB funguje dál.</string>
     <string name="external_bt_blink_refused_stock_enabled">Externí modul Bluetooth: původní aplikace Car Link je stále povolená. Zakažte ji (pm disable-user com.syu.carlink) nebo vyberte jiné spojení Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Externí modul Bluetooth: původní aplikace Car Link je zakázaná, ale stále běží. Restartujte jednotku.</string>
     <string name="external_bt_blink_refused_root">Externí modul Bluetooth: otevření kanálu modulu vyžaduje na této jednotce root a přístup root byl odepřen nebo není k dispozici.</string>
@@ -406,7 +406,7 @@
     <string name="show_only_phones">Zobrazit pouze telefony</string>
     <string name="no_paired_bt_devices">Nenalezena žádná spárovaná zařízení Bluetooth</string>
     <string name="screen_off_admin_label">Vypnout obrazovku</string>
-    <string name="screen_off_admin_description">Umožňuje aplikaci Tourdeck vypnout obrazovku při ztrátě externího napájení.</string>
+    <string name="screen_off_admin_description">Umožňuje aplikaci TOUR DECK vypnout obrazovku při ztrátě externího napájení.</string>
 
     <string name="device_specific_mcu_checking">Kontrola přístupu k MCU…</string>
     <string name="device_specific_mcu_unavailable">Přístup k MCU není dostupný. Funkce pozastavení projekce při zařazení zpátečky je na tomto zařízení vypnutá.</string>
@@ -502,11 +502,11 @@
     <string name="bt_manufacturer_devices_title">Zařízení spárovaná přes autorádio</string>
     <string name="connection_issue_banner_wifi_direct_stuck">Wi-Fi Direct na této jednotce uvázl a uvolní ho jen restart Wi-Fi. Klepnutím restartujte Wi-Fi.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth je zaneprázdněný. Android Auto nerestartuje probíhající hovor ani aktivní připojení.</string>
-    <string name="hct_aa_handoff_unavailable">Autorádio neposkytlo připojení Android Auto. Tourdeck tento pokus zastavila.</string>
+    <string name="hct_aa_handoff_unavailable">Autorádio neposkytlo připojení Android Auto. TOUR DECK tento pokus zastavila.</string>
     <string name="hct_aa_no_paired_phone">V seznamu Bluetooth autorádia nebyl nalezen žádný uložený telefon. Spárujte telefon v aplikaci Bluetooth autorádia a poté ho zde vyberte.</string>
     <string name="hct_aa_selection_pending">Předchozí připojení telefonu se stále zpracovává. Tento výběr ho nenahradil.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth je již připojený. Čeká se, až autorádio otevře Android Auto. Stávající připojení se nerestartuje.</string>
-    <string name="hct_aa_wake_unconfirmed">Autorádio nedokončilo připojení Android Auto. Vyberte telefon znovu a zkuste to znovu, nebo ho znovu připojte v jeho nastavení Bluetooth. Tourdeck dál čeká na Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">Autorádio nedokončilo připojení Android Auto. Vyberte telefon znovu a zkuste to znovu, nebo ho znovu připojte v jeho nastavení Bluetooth. TOUR DECK dál čeká na Android Auto.</string>
     <string name="wifi_restart_failed">Wi-Fi se nepodařilo restartovat. Vypněte ho a znovu zapněte zde.</string>
     <string name="wifi_restart_running">Restartování Wi-Fi…</string>
     <string name="hct_aa_wake_not_sent">Stav připojení se změnil, proto se opětovné připojení telefonu nespustilo. Zkuste to znovu po dokončení právě probíhající aktivity připojení.</string>
@@ -516,7 +516,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Hotovo</string>
     <string name="wifi_scan_step_install">Nainstalovat Shizuku</string>
     <string name="wifi_scan_step_start">Spustit službu Shizuku</string>
-    <string name="wifi_scan_step_allow">Povolit Tourdeck v Shizuku</string>
+    <string name="wifi_scan_step_allow">Povolit TOUR DECK v Shizuku</string>
     <string name="wifi_scan_recovery_notice">Obnovte nastavení Wi-Fi změněné pro vaše poslední připojení.</string>
     <string name="wifi_scan_enable_debugging">Nejprve zapněte ladění přes USB v nastavení pro vývojáře a vraťte se sem. Při spouštění Shizuku potvrďte výzvu k autorizaci ladění.</string>
     <string name="wifi_scan_status_enabled">Zapnuto</string>
@@ -526,7 +526,7 @@
     <string name="wifi_scan_summary_failed">Nastavení vyhledávání Wi-Fi se nepodařilo změnit</string>
     <string name="wifi_scan_summary_install">Shizuku není nainstalována</string>
     <string name="wifi_scan_summary_native">Vyžaduje režim připojení Native</string>
-    <string name="wifi_scan_summary_permission">Povolte Tourdeck v Shizuku</string>
+    <string name="wifi_scan_summary_permission">Povolte TOUR DECK v Shizuku</string>
     <string name="wifi_scan_summary_recovery">Je třeba obnovit předchozí nastavení Wi-Fi</string>
     <string name="wifi_scan_summary_start">Služba Shizuku neběží</string>
     <string name="wifi_scan_summary_unsupported">Tato metoda připojení není v této verzi Androidu podporována</string>
@@ -562,7 +562,7 @@
     <string name="device_specific_lynk_co_wifi_help">Testováno pouze na Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Opravit chybějící zvuk Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Přepne zvuk jednotky z rádia na Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Zapněte, pokud se Android Auto připojí, ale neslyšíte žádný zvuk, nebo pokud dál hraje rádio. Při každém otevření Android Auto přepne Tourdeck zvuk jednotky na Android. Nechte vypnuté, pokud posloucháte přes vlastní Bluetooth vozu.</string>
+    <string name="device_specific_tengshi_sound_help">Zapněte, pokud se Android Auto připojí, ale neslyšíte žádný zvuk, nebo pokud dál hraje rádio. Při každém otevření Android Auto přepne TOUR DECK zvuk jednotky na Android. Nechte vypnuté, pokud posloucháte přes vlastní Bluetooth vozu.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Připojte iPhone</string>

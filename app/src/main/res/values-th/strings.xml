@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">เมนู</string>
     <string name="settings">การตั้งค่า</string>
 
@@ -92,7 +92,7 @@
     <string name="no_apps_found">ไม่พบแอปพลิเคชัน</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">โหมดตนเอง (Self Mode)</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">ลบ</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -179,7 +179,7 @@
     <string name="auto_start_offer_countdown">ไม่ ในอีก %1$d วินาที</string>
     <string name="no_paired_bt_devices">ไม่พบอุปกรณ์บลูทูธที่จับคู่แล้ว</string>
     <string name="screen_off_admin_label">ปิดหน้าจอ</string>
-    <string name="screen_off_admin_description">อนุญาตให้ Tourdeck ปิดหน้าจอเมื่อไฟภายนอกขาด</string>
+    <string name="screen_off_admin_description">อนุญาตให้ TOUR DECK ปิดหน้าจอเมื่อไฟภายนอกขาด</string>
     <string name="auto_start_wifi_ssid_description">เริ่มทำงานเฉพาะเมื่อเชื่อมต่อกับ Wi-Fi SSID นี้</string>
     <string name="overlay_permission_title">สิทธิ์การเริ่มทำงานในพื้นหลัง</string>
     <string name="open_settings">การตั้งค่า</string>
@@ -297,10 +297,10 @@
     <string name="usb_disconnect_toast">Android Auto ยกเลิกการเชื่อมต่อ: การเชื่อมต่อ USB กับโทรศัพท์ล้มเหลว หากเกิดขึ้นบ่อย ให้ลองใช้สายเคเบิลอื่น พอร์ต USB อื่น หรือฮับ USB</string>
     <string name="reset_usb_option">รีเซ็ตการเชื่อมต่อ USB</string>
     <string name="reset_usb_timeout">ไม่พบอุปกรณ์ USB โปรดตรวจสอบการเชื่อมต่อ</string>
-    <string name="notification_service_running">Tourdeck กำลังทำงาน</string>
+    <string name="notification_service_running">TOUR DECK กำลังทำงาน</string>
     <string name="boot_loop_paused_title">หยุดการเริ่มต้นไร้สายชั่วคราว</string>
-    <string name="boot_loop_paused_generic">อุปกรณ์นี้รีสตาร์ทสามครั้งติดต่อกันหลังจาก Tourdeck เริ่มการทำงานแบบไร้สาย ดังนั้นจึงปิดระบบไร้สายไว้ในครั้งนี้ USB ยังคงใช้งานได้ เปิดแอปเพื่อเปิดใช้งานอีกครั้ง</string>
-    <string name="boot_loop_paused_native_wifi_direct">อุปกรณ์นี้รีสตาร์ทสามครั้งติดต่อกันหลังจาก Tourdeck เริ่มระบบไร้สาย จึงปิดระบบไร้สายไว้ในครั้งนี้ บนเฮดยูนิตบางรุ่น ชิป Wi-Fi จะทำให้ทั้งระบบล่มเมื่อโทรศัพท์เข้าร่วมเครือข่าย Wi-Fi Direct ลองเปลี่ยนโหมด Android Auto เป็นฮอตสปอตของเฮดยูนิต USB ยังคงใช้งานได้</string>
+    <string name="boot_loop_paused_generic">อุปกรณ์นี้รีสตาร์ทสามครั้งติดต่อกันหลังจาก TOUR DECK เริ่มการทำงานแบบไร้สาย ดังนั้นจึงปิดระบบไร้สายไว้ในครั้งนี้ USB ยังคงใช้งานได้ เปิดแอปเพื่อเปิดใช้งานอีกครั้ง</string>
+    <string name="boot_loop_paused_native_wifi_direct">อุปกรณ์นี้รีสตาร์ทสามครั้งติดต่อกันหลังจาก TOUR DECK เริ่มระบบไร้สาย จึงปิดระบบไร้สายไว้ในครั้งนี้ บนเฮดยูนิตบางรุ่น ชิป Wi-Fi จะทำให้ทั้งระบบล่มเมื่อโทรศัพท์เข้าร่วมเครือข่าย Wi-Fi Direct ลองเปลี่ยนโหมด Android Auto เป็นฮอตสปอตของเฮดยูนิต USB ยังคงใช้งานได้</string>
     <string name="notification_projection_active">Android Auto กำลังฉายภาพ</string>
     <string name="shortcut_connect_title">เชื่อมต่อ</string>
     <string name="shortcut_connect_desc">เชื่อมต่ออัตโนมัติกับโทรศัพท์เครื่องล่าสุด</string>
@@ -351,7 +351,7 @@
 
     <!-- Auto-start permission strings -->
     <string name="overlay_permission_required">การเริ่มอัตโนมัติต้องใช้สิทธิ์ \'แสดงทับบนแอปอื่นๆ\'</string>
-    <string name="usb_access_needed">Tourdeck ไม่มีสิทธิ์เข้าถึงอุปกรณ์ USB นี้ กด USB เพื่ออนุญาต หากมีแอปอื่นเปิดขึ้นมาสำหรับอุปกรณ์นี้ ให้ล้างค่าเริ่มต้น USB ของแอปนั้นในการตั้งค่า Android</string>
+    <string name="usb_access_needed">TOUR DECK ไม่มีสิทธิ์เข้าถึงอุปกรณ์ USB นี้ กด USB เพื่ออนุญาต หากมีแอปอื่นเปิดขึ้นมาสำหรับอุปกรณ์นี้ ให้ล้างค่าเริ่มต้น USB ของแอปนั้นในการตั้งค่า Android</string>
     <string name="usb_permission_denied">สิทธิ์ USB ถูกปฏิเสธ โปรดอนุญาตการเข้าถึง USB เพื่อเชื่อมต่อโดยอัตโนมัติ</string>
 
     <!-- Theme -->
@@ -553,11 +553,11 @@
     <!-- Wi-Fi restart, Shizuku scan control and head unit Bluetooth -->
     <string name="hct_aa_wake_not_sent">สถานะการเชื่อมต่อเปลี่ยนไป จึงไม่ได้เริ่มเชื่อมต่อโทรศัพท์ใหม่ ลองอีกครั้งหลังการเชื่อมต่อปัจจุบันเสร็จสิ้น</string>
     <string name="hct_aa_selection_pending">การเชื่อมต่อโทรศัพท์ครั้งก่อนยังประมวลผลอยู่ การเลือกนี้ยังไม่ได้แทนที่การเชื่อมต่อนั้น</string>
-    <string name="hct_aa_wake_unconfirmed">เฮดยูนิตยังเชื่อมต่อ Android Auto ไม่เสร็จ เลือกโทรศัพท์อีกครั้งเพื่อลองใหม่ หรือเชื่อมต่อใหม่จากการตั้งค่า Bluetooth ของโทรศัพท์ Tourdeck ยังรอ Android Auto อยู่</string>
+    <string name="hct_aa_wake_unconfirmed">เฮดยูนิตยังเชื่อมต่อ Android Auto ไม่เสร็จ เลือกโทรศัพท์อีกครั้งเพื่อลองใหม่ หรือเชื่อมต่อใหม่จากการตั้งค่า Bluetooth ของโทรศัพท์ TOUR DECK ยังรอ Android Auto อยู่</string>
     <string name="hct_aa_no_paired_phone">ไม่พบโทรศัพท์ที่บันทึกไว้ในรายการ Bluetooth ของเฮดยูนิต จับคู่โทรศัพท์ด้วยแอป Bluetooth ของเฮดยูนิต แล้วเลือกที่นี่</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth เชื่อมต่ออยู่แล้ว กำลังรอให้เฮดยูนิตเปิด Android Auto และจะไม่รีสตาร์ทการเชื่อมต่อที่มีอยู่</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth ไม่ว่าง Android Auto จะไม่รีสตาร์ทสายหรือการเชื่อมต่อที่กำลังใช้งาน</string>
-    <string name="hct_aa_handoff_unavailable">เฮดยูนิตไม่ได้ให้การเชื่อมต่อ Android Auto Tourdeck จึงหยุดการลองครั้งนี้</string>
+    <string name="hct_aa_handoff_unavailable">เฮดยูนิตไม่ได้ให้การเชื่อมต่อ Android Auto TOUR DECK จึงหยุดการลองครั้งนี้</string>
     <string name="bt_manufacturer_devices_title">อุปกรณ์ที่จับคู่ผ่านเฮดยูนิต</string>
     <string name="bt_manufacturer_devices_message">เฮดยูนิตบันทึกอุปกรณ์เหล่านี้ไว้ในรายการ Bluetooth ของตัวเอง:\n\n%1$s\n\nAndroid ไม่แสดงอุปกรณ์เหล่านี้ว่าจับคู่แล้ว จึงเลือกที่นี่สำหรับทริกเกอร์ Bluetooth ของ Android หรือการปลุกโทรศัพท์ไม่ได้ รายการที่บันทึกนี้ไม่ได้บอกว่าอุปกรณ์เชื่อมต่ออยู่หรือไม่ หรือมีการเชื่อมต่อ Android Auto ให้ใช้หรือไม่</string>
     <string name="bt_manufacturer_devices_android_unavailable">เฮดยูนิตบันทึกอุปกรณ์เหล่านี้ไว้ในรายการ Bluetooth ของตัวเอง:\n\n%1$s\n\nขณะนี้ใช้รายการ Bluetooth ของ Android ไม่ได้ รายการที่บันทึกนี้อย่างเดียวใช้กับทริกเกอร์ Bluetooth ของ Android หรือการปลุกโทรศัพท์ไม่ได้ และไม่ได้บอกว่าอุปกรณ์เชื่อมต่ออยู่หรือไม่ หรือมีการเชื่อมต่อ Android Auto ให้ใช้หรือไม่</string>
@@ -576,7 +576,7 @@
     <string name="wifi_scan_summary_unsupported">ไม่รองรับบน Android เวอร์ชันนี้กับวิธีเชื่อมต่อนี้</string>
     <string name="wifi_scan_summary_wifi_off">ต้องปิด Wi-Fi ปกติเมื่อใช้ฮอตสปอต</string>
     <string name="wifi_scan_summary_start">บริการ Shizuku ไม่ได้ทำงาน</string>
-    <string name="wifi_scan_summary_permission">อนุญาต Tourdeck ใน Shizuku</string>
+    <string name="wifi_scan_summary_permission">อนุญาต TOUR DECK ใน Shizuku</string>
     <string name="wifi_scan_summary_update">อัปเดต Shizuku เพื่อใช้ตัวเลือกนี้</string>
     <string name="wifi_scan_status_working">กำลังอัปเดต…</string>
     <string name="wifi_scan_summary_install">ยังไม่ได้ติดตั้ง Shizuku</string>
@@ -585,7 +585,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · เสร็จสิ้น</string>
     <string name="wifi_scan_step_install">ติดตั้ง Shizuku</string>
     <string name="wifi_scan_step_start">เริ่มบริการ Shizuku</string>
-    <string name="wifi_scan_step_allow">อนุญาต Tourdeck ใน Shizuku</string>
+    <string name="wifi_scan_step_allow">อนุญาต TOUR DECK ใน Shizuku</string>
 
     <!-- Bluetooth relay (ESP32) -->
     <string name="esp32_relay_settings_disabled">ปิด</string>
@@ -614,7 +614,7 @@
     <string name="device_specific_lynk_co_wifi_help">ทดสอบบน Lynk &amp; Co 09 เท่านั้น</string>
     <string name="device_specific_tengshi_sound">แก้ปัญหา Android Auto ไม่มีเสียง</string>
     <string name="device_specific_tengshi_sound_summary">สลับเสียงของเฮดยูนิตจากวิทยุไปยัง Android Auto</string>
-    <string name="device_specific_tengshi_sound_help">เปิดใช้หาก Android Auto เชื่อมต่อแล้วแต่ไม่มีเสียง หรือวิทยุยังเล่นอยู่ ทุกครั้งที่ Android Auto เปิดขึ้น Tourdeck จะสลับเสียงของเฮดยูนิตไปยัง Android ปิดไว้หากคุณฟังผ่าน Bluetooth ของรถเอง</string>
+    <string name="device_specific_tengshi_sound_help">เปิดใช้หาก Android Auto เชื่อมต่อแล้วแต่ไม่มีเสียง หรือวิทยุยังเล่นอยู่ ทุกครั้งที่ Android Auto เปิดขึ้น TOUR DECK จะสลับเสียงของเฮดยูนิตไปยัง Android ปิดไว้หากคุณฟังผ่าน Bluetooth ของรถเอง</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">เชื่อมต่อ iPhone ของคุณ</string>

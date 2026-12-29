@@ -1,6 +1,6 @@
 
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Menü</string>
     <string name="settings">Ayarlar</string>
 
@@ -21,7 +21,7 @@
     <string name="no_apps_found">Uygulama bulunamadı</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Bağımsız Mod</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Kaldır</string>
     <string name="usb">USB</string>
     <string name="wifi">WiFi</string>
@@ -159,7 +159,7 @@
     <string name="usb_disconnect_toast">Android Auto bağlantısı kesildi: telefonla USB bağlantısı başarısız oldu. Sık oluyorsa başka bir kablo, başka bir USB bağlantı noktası veya USB hub deneyin.</string>
     <string name="reset_usb_option">USB bağlantısını sıfırla</string>
     <string name="reset_usb_timeout">USB cihazı bulunamadı. Lütfen bağlantıyı kontrol edin.</string>
-    <string name="notification_service_running">Tourdeck çalışıyor</string>
+    <string name="notification_service_running">TOUR DECK çalışıyor</string>
     <string name="notification_projection_active">Android Auto yansıtılıyor</string>
     <string name="shortcut_connect_title">Bağlan</string>
     <string name="shortcut_connect_desc">Son telefona otomatik bağlan</string>
@@ -208,7 +208,7 @@
     <string name="nav_action_destination">Varış</string>
 
     <string name="overlay_permission_required">Otomatik başlatma için \'Diğer uygulamaların üzerinde göster\' izni gerekir</string>
-    <string name="usb_access_needed">Tourdeck bu USB cihazına erişemiyor. İzin vermek için USB düğmesine basın. Cihaz için başka bir uygulama açılırsa Android ayarlarından o uygulamanın USB varsayılanını temizleyin.</string>
+    <string name="usb_access_needed">TOUR DECK bu USB cihazına erişemiyor. İzin vermek için USB düğmesine basın. Cihaz için başka bir uygulama açılırsa Android ayarlarından o uygulamanın USB varsayılanını temizleyin.</string>
     <string name="usb_permission_denied">USB izni reddedildi. Otomatik bağlanmak için lütfen USB erişimine izin verin.</string>
 
     <string name="use_white_background">Beyaz ana ekran duvar kağıdı kullan</string>
@@ -341,8 +341,8 @@
     <string name="perm_storage_help">Ayarlarınızı yedeklemek ve geri yüklemek ve özel bir yükleme görseli seçmek için gereklidir.</string>
     <string name="static_bssid_enter_value">BSSID girin (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Kablosuz başlatma duraklatıldı</string>
-    <string name="boot_loop_paused_generic">Bu cihaz, Tourdeck kablosuz bağlantıyı başlattıktan kısa süre sonra art arda üç kez yeniden başladı. Bu yüzden kablosuz bağlantı bu kez kapalı bırakıldı. USB çalışmaya devam eder. Yeniden açmak için uygulamayı açın.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Bu cihaz, Tourdeck kablosuz bağlantıyı başlattıktan kısa süre sonra art arda üç kez yeniden başladı. Bu yüzden kablosuz bağlantı bu kez kapalı bırakıldı. Bazı ana ünitelerde, bir telefon Wi-Fi Direct ağına katıldığında Wi-Fi yongası tüm sistemi çökertir. Android Auto modunu ana ünite hotspot\'una geçirmeyi deneyin. USB çalışmaya devam eder.</string>
+    <string name="boot_loop_paused_generic">Bu cihaz, TOUR DECK kablosuz bağlantıyı başlattıktan kısa süre sonra art arda üç kez yeniden başladı. Bu yüzden kablosuz bağlantı bu kez kapalı bırakıldı. USB çalışmaya devam eder. Yeniden açmak için uygulamayı açın.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Bu cihaz, TOUR DECK kablosuz bağlantıyı başlattıktan kısa süre sonra art arda üç kez yeniden başladı. Bu yüzden kablosuz bağlantı bu kez kapalı bırakıldı. Bazı ana ünitelerde, bir telefon Wi-Fi Direct ağına katıldığında Wi-Fi yongası tüm sistemi çökertir. Android Auto modunu ana ünite hotspot\'una geçirmeyi deneyin. USB çalışmaya devam eder.</string>
     <string name="external_bt_blink_refused_stock_enabled">Harici Bluetooth modülü: orijinal Car Link uygulaması hâlâ etkin. Devre dışı bırakın (pm disable-user com.syu.carlink) veya başka bir Bluetooth bağlantısı seçin.</string>
     <string name="external_bt_blink_refused_stock_running">Harici Bluetooth modülü: yerleşik Car Link uygulaması devre dışı ama hâlâ çalışıyor. Üniteyi yeniden başlatın.</string>
     <string name="external_bt_blink_refused_root">Harici Bluetooth modülü: modülün kanalını açmak için bu ünitede root gerekir ve root erişimi reddedildi veya kullanılamıyor.</string>
@@ -399,7 +399,7 @@
     <string name="show_only_phones">Yalnızca telefonları göster</string>
     <string name="no_paired_bt_devices">Eşlenen Bluetooth cihazı bulunamadı</string>
     <string name="screen_off_admin_label">Ekranı kapat</string>
-    <string name="screen_off_admin_description">Harici güç kesildiğinde Tourdeck\'in ekranı kapatmasına izin verir.</string>
+    <string name="screen_off_admin_description">Harici güç kesildiğinde TOUR DECK\'in ekranı kapatmasına izin verir.</string>
 
     <string name="device_specific_mcu_checking">MCU erişimi kontrol ediliyor...</string>
     <string name="device_specific_mcu_unavailable">MCU erişimi kullanılamıyor. Bu cihazda geri viteste yansıtmayı duraklatma işlevi devre dışıdır.</string>
@@ -496,11 +496,11 @@
     <!-- Wi-Fi restart, Shizuku scan control and head unit Bluetooth -->
     <string name="hct_aa_wake_not_sent">Bağlantı durumu değiştiği için telefonun yeniden bağlanması başlatılmadı. Mevcut bağlantı işlemi bittikten sonra tekrar deneyin.</string>
     <string name="hct_aa_selection_pending">Önceki telefon bağlantısı hâlâ işleniyor. Bu seçim onun yerini almadı.</string>
-    <string name="hct_aa_wake_unconfirmed">Ana ünite Android Auto bağlantısını tamamlamadı. Yeniden denemek için telefonu tekrar seçin veya Bluetooth ayarlarından yeniden bağlayın. Tourdeck hâlâ Android Auto\'yu bekliyor.</string>
+    <string name="hct_aa_wake_unconfirmed">Ana ünite Android Auto bağlantısını tamamlamadı. Yeniden denemek için telefonu tekrar seçin veya Bluetooth ayarlarından yeniden bağlayın. TOUR DECK hâlâ Android Auto\'yu bekliyor.</string>
     <string name="hct_aa_no_paired_phone">Ana ünitenin Bluetooth listesinde kayıtlı telefon bulunamadı. Telefonu ana ünitenin Bluetooth uygulamasından eşleyin, sonra burada seçin.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth zaten bağlı. Ana ünitenin Android Auto\'yu açması bekleniyor; mevcut bağlantı yeniden başlatılmayacak.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth meşgul. Android Auto, etkin bir aramayı veya bağlantıyı yeniden başlatmaz.</string>
-    <string name="hct_aa_handoff_unavailable">Ana ünite bir Android Auto bağlantısı sağlamadı. Tourdeck bu denemeyi durdurdu.</string>
+    <string name="hct_aa_handoff_unavailable">Ana ünite bir Android Auto bağlantısı sağlamadı. TOUR DECK bu denemeyi durdurdu.</string>
     <string name="bt_manufacturer_devices_title">Ana ünite üzerinden eşlenen cihazlar</string>
     <string name="bt_manufacturer_devices_message">Ana ünite bu cihazları kendi Bluetooth listesine kaydetti:\n\n%1$s\n\nAndroid bunları eşlenmiş olarak göstermiyor. Burada Android Bluetooth tetikleyicileri veya telefonu uyandırma için seçilemezler. Bu kayıtlı liste, cihazların bağlı olup olmadığını veya bir Android Auto bağlantısının kullanılabilir olup olmadığını göstermez.</string>
     <string name="bt_manufacturer_devices_android_unavailable">Ana ünite bu cihazları kendi Bluetooth listesine kaydetti:\n\n%1$s\n\nAndroid Bluetooth listesi şu anda kullanılamıyor. Bu kayıtlı liste tek başına Android Bluetooth tetikleyicileri veya telefonu uyandırma için kullanılamaz. Cihazların bağlı olup olmadığını veya bir Android Auto bağlantısının kullanılabilir olup olmadığını göstermez.</string>
@@ -519,7 +519,7 @@
     <string name="wifi_scan_summary_unsupported">Bu bağlantı yöntemiyle bu Android sürümünde desteklenmiyor</string>
     <string name="wifi_scan_summary_wifi_off">Erişim noktası kullanılırken normal Wi-Fi kapalı olmalı</string>
     <string name="wifi_scan_summary_start">Shizuku hizmeti çalışmıyor</string>
-    <string name="wifi_scan_summary_permission">Shizuku\'da Tourdeck\'e izin verin</string>
+    <string name="wifi_scan_summary_permission">Shizuku\'da TOUR DECK\'e izin verin</string>
     <string name="wifi_scan_summary_update">Bu seçeneği kullanmak için Shizuku\'yu güncelleyin</string>
     <string name="wifi_scan_status_working">Güncelleniyor…</string>
     <string name="wifi_scan_summary_install">Shizuku yüklü değil</string>
@@ -528,7 +528,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Bitti</string>
     <string name="wifi_scan_step_install">Shizuku\'yu yükle</string>
     <string name="wifi_scan_step_start">Shizuku hizmetini başlat</string>
-    <string name="wifi_scan_step_allow">Shizuku\'da Tourdeck\'e izin ver</string>
+    <string name="wifi_scan_step_allow">Shizuku\'da TOUR DECK\'e izin ver</string>
 
     <!-- Bluetooth relay (ESP32) -->
     <string name="esp32_relay_settings_disabled">Kapalı</string>
@@ -557,7 +557,7 @@
     <string name="device_specific_lynk_co_wifi_help">Yalnızca Lynk &amp; Co 09 üzerinde test edildi.</string>
     <string name="device_specific_tengshi_sound">Android Auto\'dan ses gelmemesini düzelt</string>
     <string name="device_specific_tengshi_sound_summary">Ünitenin sesini radyodan Android Auto\'ya geçirir.</string>
-    <string name="device_specific_tengshi_sound_help">Android Auto bağlandığı hâlde ses gelmiyorsa veya radyo çalmaya devam ediyorsa açın. Android Auto her açıldığında Tourdeck ünitenin sesini Android\'e geçirir. Aracın kendi Bluetooth\'u üzerinden dinliyorsanız kapalı bırakın.</string>
+    <string name="device_specific_tengshi_sound_help">Android Auto bağlandığı hâlde ses gelmiyorsa veya radyo çalmaya devam ediyorsa açın. Android Auto her açıldığında TOUR DECK ünitenin sesini Android\'e geçirir. Aracın kendi Bluetooth\'u üzerinden dinliyorsanız kapalı bırakın.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">iPhone\'unuzu bağlayın</string>

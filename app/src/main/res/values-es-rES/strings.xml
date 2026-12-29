@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Menú</string>
     <string name="settings">Ajustes</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">No se encontraron aplicaciones</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Modo autónomo</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Eliminar</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -162,7 +162,7 @@
     <string name="connection_interrupted_detail">Reintentando…</string>
     <string name="wifi_disconnect_toast">Android Auto desconectado: si usas AA inalámbrico, desactiva \"Cambiar entre redes\" o \"Aceleración de red\" en los ajustes de Wi-Fi del móvil</string>
     <string name="usb_disconnect_toast">Android Auto desconectado: falló la conexión USB con el móvil. Si ocurre con frecuencia, prueba con otro cable, otro puerto USB o un concentrador USB.</string>
-    <string name="notification_service_running">Tourdeck en ejecución</string>
+    <string name="notification_service_running">TOUR DECK en ejecución</string>
     <string name="notification_projection_active">La proyección de Android Auto está activa</string>
     <string name="shortcut_connect_title">Conectar</string>
     <string name="shortcut_connect_desc">Conectar automáticamente con el último teléfono</string>
@@ -215,7 +215,7 @@
     <string name="nav_action_destination">Llegada</string>
     <string name="monochrome_icons_description">Usar iconos en escala de grises en la pantalla principal en modo Oscuro u Oscuro Extremo.</string>
     <string name="overlay_permission_required">El inicio automático requiere el permiso \'Mostrar sobre otras aplicaciones\'</string>
-    <string name="usb_access_needed">Tourdeck no tiene acceso a este dispositivo USB. Pulsa USB para permitirlo. Si se abre otra app para él, borra los valores predeterminados de USB de esa app en los ajustes de Android.</string>
+    <string name="usb_access_needed">TOUR DECK no tiene acceso a este dispositivo USB. Pulsa USB para permitirlo. Si se abre otra app para él, borra los valores predeterminados de USB de esa app en los ajustes de Android.</string>
     <string name="usb_permission_denied">Permiso USB denegado. Permite el acceso USB para conectar automáticamente.</string>
     <string name="use_white_background">Usar fondo de pantalla blanco en inicio</string>
 
@@ -360,8 +360,8 @@
 
     <string name="static_bssid_enter_value">Introduce el BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Inicio inalámbrico en pausa</string>
-    <string name="boot_loop_paused_generic">Este dispositivo se reinició tres veces seguidas poco después de que Tourdeck activara la conexión inalámbrica, así que esta vez se ha dejado desactivada. La conexión por USB sigue funcionando. Abre la app para volver a activarla.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Este dispositivo se reinició tres veces seguidas poco después de que Tourdeck activara la conexión inalámbrica, así que esta vez se ha dejado desactivada. En algunas unidades principales, el chip Wi-Fi bloquea todo el sistema cuando un teléfono se une a una red Wi-Fi Direct. Prueba a cambiar el modo de Android Auto al punto de acceso de la unidad principal. La conexión por USB sigue funcionando.</string>
+    <string name="boot_loop_paused_generic">Este dispositivo se reinició tres veces seguidas poco después de que TOUR DECK activara la conexión inalámbrica, así que esta vez se ha dejado desactivada. La conexión por USB sigue funcionando. Abre la app para volver a activarla.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Este dispositivo se reinició tres veces seguidas poco después de que TOUR DECK activara la conexión inalámbrica, así que esta vez se ha dejado desactivada. En algunas unidades principales, el chip Wi-Fi bloquea todo el sistema cuando un teléfono se une a una red Wi-Fi Direct. Prueba a cambiar el modo de Android Auto al punto de acceso de la unidad principal. La conexión por USB sigue funcionando.</string>
     <string name="external_bt_blink_refused_stock_enabled">Módulo Bluetooth externo: la app Car Link original sigue activada. Desactívala (pm disable-user com.syu.carlink) o elige otro enlace Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Módulo Bluetooth externo: la app Car Link original está desactivada, pero sigue en ejecución. Reinicia la unidad.</string>
     <string name="external_bt_blink_refused_root">Módulo Bluetooth externo: abrir el canal del módulo requiere root en esta unidad, y el acceso root se ha denegado o no está disponible.</string>
@@ -418,7 +418,7 @@
     <string name="show_only_phones">Mostrar solo teléfonos</string>
     <string name="no_paired_bt_devices">No se encontraron dispositivos Bluetooth emparejados</string>
     <string name="screen_off_admin_label">Apagar la pantalla</string>
-    <string name="screen_off_admin_description">Permite que Tourdeck apague la pantalla cuando se pierde la alimentación externa.</string>
+    <string name="screen_off_admin_description">Permite que TOUR DECK apague la pantalla cuando se pierde la alimentación externa.</string>
 
     <string name="device_specific_mcu_checking">Comprobando el acceso a la MCU…</string>
     <string name="device_specific_mcu_unavailable">El acceso a la MCU no está disponible. La función de pausa de la proyección al dar marcha atrás está desactivada en este dispositivo.</string>
@@ -513,11 +513,11 @@
     <string name="bt_manufacturer_devices_title">Dispositivos vinculados desde la unidad central</string>
     <string name="connection_issue_banner_wifi_direct_stuck">Wi-Fi Direct está atascado en esta unidad y solo se libera reiniciando el Wi-Fi. Toca para reiniciarlo.</string>
     <string name="hct_aa_bluetooth_busy">El Bluetooth está ocupado. Android Auto no reiniciará una llamada ni una conexión activa.</string>
-    <string name="hct_aa_handoff_unavailable">La unidad central no proporcionó una conexión de Android Auto. Tourdeck detuvo este intento.</string>
+    <string name="hct_aa_handoff_unavailable">La unidad central no proporcionó una conexión de Android Auto. TOUR DECK detuvo este intento.</string>
     <string name="hct_aa_no_paired_phone">No se encontró ningún móvil guardado en la lista de Bluetooth de la unidad central. Vincula tu móvil desde la app de Bluetooth de la unidad y selecciónalo aquí.</string>
     <string name="hct_aa_selection_pending">Aún se está procesando la conexión anterior del móvil. Esta selección no la reemplazó.</string>
     <string name="hct_aa_waiting_existing_bluetooth">El Bluetooth ya está conectado. Esperando a que la unidad central abra Android Auto. La conexión existente no se reiniciará.</string>
-    <string name="hct_aa_wake_unconfirmed">La unidad central no completó la conexión de Android Auto. Vuelve a seleccionar el móvil para reintentar, o reconéctalo desde sus ajustes de Bluetooth. Tourdeck sigue esperando a Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">La unidad central no completó la conexión de Android Auto. Vuelve a seleccionar el móvil para reintentar, o reconéctalo desde sus ajustes de Bluetooth. TOUR DECK sigue esperando a Android Auto.</string>
     <string name="wifi_restart_failed">No se pudo reiniciar el Wi-Fi. Apágalo y vuelve a encenderlo aquí.</string>
     <string name="wifi_restart_running">Reiniciando el Wi-Fi…</string>
     <string name="hct_aa_wake_not_sent">El estado de la conexión cambió, así que no se inició la reconexión del móvil. Vuelve a intentarlo cuando termine la actividad de conexión actual.</string>
@@ -527,7 +527,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Listo</string>
     <string name="wifi_scan_step_install">Instalar Shizuku</string>
     <string name="wifi_scan_step_start">Iniciar el servicio de Shizuku</string>
-    <string name="wifi_scan_step_allow">Permitir Tourdeck en Shizuku</string>
+    <string name="wifi_scan_step_allow">Permitir TOUR DECK en Shizuku</string>
     <string name="wifi_scan_recovery_notice">Restaura el ajuste de Wi-Fi que se cambió para tu última conexión.</string>
     <string name="wifi_scan_enable_debugging">Primero activa la depuración por USB en las opciones de desarrollador y luego vuelve aquí. Acepta el aviso de autorización de depuración al iniciar Shizuku.</string>
     <string name="wifi_scan_status_enabled">Activado</string>
@@ -537,7 +537,7 @@
     <string name="wifi_scan_summary_failed">No se pudo cambiar el ajuste de búsqueda de Wi-Fi</string>
     <string name="wifi_scan_summary_install">Shizuku no instalado</string>
     <string name="wifi_scan_summary_native">Se requiere el modo de conexión Native</string>
-    <string name="wifi_scan_summary_permission">Permite Tourdeck en Shizuku</string>
+    <string name="wifi_scan_summary_permission">Permite TOUR DECK en Shizuku</string>
     <string name="wifi_scan_summary_recovery">Hay que restaurar el ajuste de Wi-Fi anterior</string>
     <string name="wifi_scan_summary_start">Servicio Shizuku detenido</string>
     <string name="wifi_scan_summary_unsupported">No compatible con este método de conexión en esta versión de Android</string>
@@ -573,7 +573,7 @@
     <string name="device_specific_lynk_co_wifi_help">Probado solo en Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Corregir la falta de sonido de Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Cambia el sonido de la unidad de la radio a Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Activa esta opción si Android Auto se conecta pero no oyes nada, o si la radio sigue sonando. Cada vez que se abre Android Auto, Tourdeck cambia el sonido de la unidad a Android. Déjala desactivada si escuchas a través del Bluetooth propio del coche.</string>
+    <string name="device_specific_tengshi_sound_help">Activa esta opción si Android Auto se conecta pero no oyes nada, o si la radio sigue sonando. Cada vez que se abre Android Auto, TOUR DECK cambia el sonido de la unidad a Android. Déjala desactivada si escuchas a través del Bluetooth propio del coche.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Conecta tu iPhone</string>

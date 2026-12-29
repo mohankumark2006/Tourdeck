@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Меню</string>
     <string name="settings">Налаштування</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">Додатки не знайдено</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Автономний режим</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Видалити</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -163,7 +163,7 @@
     <string name="usb_disconnect_toast">Android Auto відключено: збій USB-з’єднання з телефоном. Якщо це трапляється часто, спробуйте інший кабель, інший USB-порт або USB-концентратор.</string>
     <string name="reset_usb_option">Скинути USB-підключення</string>
     <string name="reset_usb_timeout">USB-пристрій не знайдено. Перевірте підключення.</string>
-    <string name="notification_service_running">Tourdeck запущено</string>
+    <string name="notification_service_running">TOUR DECK запущено</string>
     <string name="notification_projection_active">Трансляція Android Auto активна</string>
     <string name="shortcut_connect_title">Підключити</string>
     <string name="shortcut_connect_desc">Автопідключення до останнього телефона</string>
@@ -212,7 +212,7 @@
     <string name="nav_action_destination">Прибуття</string>
     <string name="monochrome_icons_description">Використовувати сірі значки на головному екрані в темному або надтемному режимі.</string>
     <string name="overlay_permission_required">Для автозапуску потрібен дозвіл «Показувати поверх інших додатків»</string>
-    <string name="usb_access_needed">Tourdeck не має доступу до цього USB-пристрою. Натисніть USB, щоб дозволити. Якщо для нього відкривається інший застосунок, скиньте в налаштуваннях Android параметри USB за умовчанням для цього застосунку.</string>
+    <string name="usb_access_needed">TOUR DECK не має доступу до цього USB-пристрою. Натисніть USB, щоб дозволити. Якщо для нього відкривається інший застосунок, скиньте в налаштуваннях Android параметри USB за умовчанням для цього застосунку.</string>
     <string name="usb_permission_denied">Дозвіл USB відхилено. Щоб підключатися автоматично, дозвольте доступ до USB.</string>
     <string name="use_white_background">Використовувати білі шпалери головного екрана</string>
 
@@ -351,8 +351,8 @@
 
     <string name="static_bssid_enter_value">Введіть BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Бездротовий запуск призупинено</string>
-    <string name="boot_loop_paused_generic">Цей пристрій тричі поспіль перезавантажився невдовзі після того, як Tourdeck запустив бездротове підключення, тому цього разу його вимкнено. USB працює. Щоб увімкнути бездротове підключення знову, відкрийте додаток.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Цей пристрій тричі поспіль перезавантажився невдовзі після того, як Tourdeck запустив бездротове підключення, тому цього разу його вимкнено. На деяких магнітолах чип Wi-Fi виводить із ладу всю систему, коли телефон приєднується до мережі WiFi Direct. Спробуйте перемкнути режим Android Auto на точку доступу магнітоли. USB працює.</string>
+    <string name="boot_loop_paused_generic">Цей пристрій тричі поспіль перезавантажився невдовзі після того, як TOUR DECK запустив бездротове підключення, тому цього разу його вимкнено. USB працює. Щоб увімкнути бездротове підключення знову, відкрийте додаток.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Цей пристрій тричі поспіль перезавантажився невдовзі після того, як TOUR DECK запустив бездротове підключення, тому цього разу його вимкнено. На деяких магнітолах чип Wi-Fi виводить із ладу всю систему, коли телефон приєднується до мережі WiFi Direct. Спробуйте перемкнути режим Android Auto на точку доступу магнітоли. USB працює.</string>
     <string name="external_bt_blink_refused_stock_enabled">Зовнішній Bluetooth-модуль: штатний застосунок Car Link досі ввімкнено. Вимкніть його (pm disable-user com.syu.carlink) або виберіть інший канал Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Зовнішній модуль Bluetooth: штатний додаток Car Link вимкнено, але він досі працює. Перезавантажте пристрій.</string>
     <string name="external_bt_blink_refused_root">Зовнішній модуль Bluetooth: щоб відкрити канал модуля, на цьому пристрої потрібен root, але доступ до root відхилено або він недоступний.</string>
@@ -409,7 +409,7 @@
     <string name="show_only_phones">Показати лише телефони</string>
     <string name="no_paired_bt_devices">Сполучених пристроїв Bluetooth не знайдено</string>
     <string name="screen_off_admin_label">Вимкнути екран</string>
-    <string name="screen_off_admin_description">Дозволяє Tourdeck вимикати екран, коли зникає зовнішнє живлення.</string>
+    <string name="screen_off_admin_description">Дозволяє TOUR DECK вимикати екран, коли зникає зовнішнє живлення.</string>
 
     <string name="device_specific_mcu_checking">Перевірка доступу до MCU…</string>
     <string name="device_specific_mcu_unavailable">Доступ до MCU недоступний. Функцію призупинення проєкції під час увімкнення задньої передачі вимкнено на цьому пристрої.</string>
@@ -506,11 +506,11 @@
     <!-- Wi-Fi restart, Shizuku scan control and head unit Bluetooth -->
     <string name="hct_aa_wake_not_sent">Стан підключення змінився, тому повторне підключення телефона не почалося. Спробуйте ще раз, коли поточне підключення завершиться.</string>
     <string name="hct_aa_selection_pending">Попереднє підключення телефона ще обробляється. Цей вибір його не замінив.</string>
-    <string name="hct_aa_wake_unconfirmed">Головний пристрій не завершив підключення Android Auto. Виберіть телефон ще раз або підключіть його знову в налаштуваннях Bluetooth. Tourdeck досі очікує на Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">Головний пристрій не завершив підключення Android Auto. Виберіть телефон ще раз або підключіть його знову в налаштуваннях Bluetooth. TOUR DECK досі очікує на Android Auto.</string>
     <string name="hct_aa_no_paired_phone">У списку Bluetooth головного пристрою немає збереженого телефона. З’єднайте телефон через додаток Bluetooth на головному пристрої, а потім виберіть його тут.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth уже підключено. Очікування, поки головний пристрій відкриє Android Auto. Наявне підключення не буде перезапущено.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth зайнятий. Android Auto не перезапускатиме активний виклик або підключення.</string>
-    <string name="hct_aa_handoff_unavailable">Головний пристрій не надав підключення Android Auto. Tourdeck зупинив цю спробу.</string>
+    <string name="hct_aa_handoff_unavailable">Головний пристрій не надав підключення Android Auto. TOUR DECK зупинив цю спробу.</string>
     <string name="bt_manufacturer_devices_title">Пристрої, з’єднані через головний пристрій</string>
     <string name="bt_manufacturer_devices_message">Головний пристрій зберіг ці пристрої у власному списку Bluetooth:\n\n%1$s\n\nAndroid не показує їх як з’єднані. Тут їх не можна вибрати для тригерів Bluetooth Android або для пробудження телефона. Цей збережений список не показує, чи підключені пристрої і чи доступне підключення Android Auto.</string>
     <string name="bt_manufacturer_devices_android_unavailable">Головний пристрій зберіг ці пристрої у власному списку Bluetooth:\n\n%1$s\n\nСписок Bluetooth Android зараз недоступний. Лише цей збережений список не можна використовувати для тригерів Bluetooth Android або пробудження телефона. Він не показує, чи підключені пристрої і чи доступне підключення Android Auto.</string>
@@ -529,7 +529,7 @@
     <string name="wifi_scan_summary_unsupported">Не підтримується в цій версії Android із цим способом підключення</string>
     <string name="wifi_scan_summary_wifi_off">Під час використання точки доступу звичайний Wi-Fi має бути вимкнений</string>
     <string name="wifi_scan_summary_start">Службу Shizuku не запущено</string>
-    <string name="wifi_scan_summary_permission">Дозвольте Tourdeck у Shizuku</string>
+    <string name="wifi_scan_summary_permission">Дозвольте TOUR DECK у Shizuku</string>
     <string name="wifi_scan_summary_update">Оновіть Shizuku, щоб використовувати цю опцію</string>
     <string name="wifi_scan_status_working">Оновлення…</string>
     <string name="wifi_scan_summary_install">Shizuku не установлено</string>
@@ -538,7 +538,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Готово</string>
     <string name="wifi_scan_step_install">Установити Shizuku</string>
     <string name="wifi_scan_step_start">Запустити службу Shizuku</string>
-    <string name="wifi_scan_step_allow">Дозволити Tourdeck у Shizuku</string>
+    <string name="wifi_scan_step_allow">Дозволити TOUR DECK у Shizuku</string>
 
     <!-- Bluetooth relay (ESP32) -->
     <string name="esp32_relay_settings_disabled">Вимк.</string>
@@ -567,7 +567,7 @@
     <string name="device_specific_lynk_co_wifi_help">Перевірено лише на Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Виправити відсутність звуку Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Перемикає звук пристрою з радіо на Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Увімкніть, якщо Android Auto під’єднується, але звуку немає, або якщо радіо продовжує грати. Під час кожного відкриття Android Auto застосунок Tourdeck перемикає звук пристрою на Android. Залиште вимкненим, якщо слухаєте через власний Bluetooth автомобіля.</string>
+    <string name="device_specific_tengshi_sound_help">Увімкніть, якщо Android Auto під’єднується, але звуку немає, або якщо радіо продовжує грати. Під час кожного відкриття Android Auto застосунок TOUR DECK перемикає звук пристрою на Android. Залиште вимкненим, якщо слухаєте через власний Bluetooth автомобіля.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Підключіть iPhone</string>

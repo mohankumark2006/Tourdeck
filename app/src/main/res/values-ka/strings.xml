@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">მენიუ</string>
     <string name="settings">პარამეტრები</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">აპები ვერ მოიძებნა</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">ავტონომიური რეჟიმი</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">წაშლა</string>
     <string name="usb">USB</string>
     <string name="wifi">WiFi</string>
@@ -158,7 +158,7 @@
     <string name="usb_disconnect_toast">Android Auto გაითიშა. ტელეფონთან USB კავშირი ვერ შედგა. თუ ეს ხშირად ხდება, სცადეთ სხვა კაბელი, სხვა USB პორტი ან USB ჰაბი.</string>
     <string name="reset_usb_option">USB კავშირის გადატვირთვა</string>
     <string name="reset_usb_timeout">USB მოწყობილობა ვერ მოიძებნა. შეამოწმეთ კავშირი.</string>
-    <string name="notification_service_running">Tourdeck გაშვებულია</string>
+    <string name="notification_service_running">TOUR DECK გაშვებულია</string>
     <string name="notification_projection_active">Android Auto-ს პროეცირება აქტიურია</string>
     <string name="shortcut_connect_title">დაკავშირება</string>
     <string name="shortcut_connect_desc">ბოლო ტელეფონთან ავტომატური დაკავშირება</string>
@@ -207,7 +207,7 @@
     <string name="nav_action_destination">დანიშნულების ადგილი</string>
 
     <string name="overlay_permission_required">ავტოგაშვებისთვის საჭიროა ნებართვა „სხვა აპების ზემოდან გამოჩენა“</string>
-    <string name="usb_access_needed">Tourdeck-ს ამ USB მოწყობილობაზე წვდომა არ აქვს. დასაშვებად დააჭირეთ USB-ს. თუ ამ მოწყობილობისთვის სხვა აპი იხსნება, Android-ის პარამეტრებში გაასუფთავეთ ამ აპის USB-ის ნაგულისხმევი პარამეტრი.</string>
+    <string name="usb_access_needed">TOUR DECK-ს ამ USB მოწყობილობაზე წვდომა არ აქვს. დასაშვებად დააჭირეთ USB-ს. თუ ამ მოწყობილობისთვის სხვა აპი იხსნება, Android-ის პარამეტრებში გაასუფთავეთ ამ აპის USB-ის ნაგულისხმევი პარამეტრი.</string>
     <string name="usb_permission_denied">USB ნებართვა უარყოფილია. ავტომატური დაკავშირებისთვის დაუშვით USB წვდომა.</string>
 
     <string name="wifi_disabled_info">ინფორმაცია: Wi-Fi გათიშულია.</string>
@@ -316,8 +316,8 @@
     <string name="perm_storage_help">საჭიროა პარამეტრების სარეზერვო ასლისა და აღდგენისთვის, ასევე ჩატვირთვის საკუთარი სურათის ასარჩევად.</string>
     <string name="static_bssid_enter_value">შეიყვანეთ BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">უსადენო გაშვება შეჩერებულია</string>
-    <string name="boot_loop_paused_generic">Tourdeck-მა უსადენო რეჟიმი რომ გაუშვა, ამ მოწყობილობამ მალევე სამჯერ ზედიზედ გადაიტვირთა, ამიტომ უსადენო რეჟიმი ამჯერად გამორთული დარჩა. USB კვლავ მუშაობს. ხელახლა ჩასართავად გახსენით აპი.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Tourdeck-მა უსადენო რეჟიმი რომ გაუშვა, ამ მოწყობილობამ მალევე სამჯერ ზედიზედ გადაიტვირთა, ამიტომ უსადენო რეჟიმი ამჯერად გამორთული დარჩა. ზოგ მაგნიტოლაზე Wi-Fi ჩიპი მთელ სისტემას აჩერებს, როცა ტელეფონი Wi-Fi Direct ქსელს უერთდება. სცადეთ Android Auto-ს რეჟიმის გადართვა მაგნიტოლას ჰოტსპოტზე. USB კვლავ მუშაობს.</string>
+    <string name="boot_loop_paused_generic">TOUR DECK-მა უსადენო რეჟიმი რომ გაუშვა, ამ მოწყობილობამ მალევე სამჯერ ზედიზედ გადაიტვირთა, ამიტომ უსადენო რეჟიმი ამჯერად გამორთული დარჩა. USB კვლავ მუშაობს. ხელახლა ჩასართავად გახსენით აპი.</string>
+    <string name="boot_loop_paused_native_wifi_direct">TOUR DECK-მა უსადენო რეჟიმი რომ გაუშვა, ამ მოწყობილობამ მალევე სამჯერ ზედიზედ გადაიტვირთა, ამიტომ უსადენო რეჟიმი ამჯერად გამორთული დარჩა. ზოგ მაგნიტოლაზე Wi-Fi ჩიპი მთელ სისტემას აჩერებს, როცა ტელეფონი Wi-Fi Direct ქსელს უერთდება. სცადეთ Android Auto-ს რეჟიმის გადართვა მაგნიტოლას ჰოტსპოტზე. USB კვლავ მუშაობს.</string>
     <string name="external_bt_blink_refused_stock_enabled">გარე Bluetooth მოდული: ორიგინალი Car Link აპი ჯერ კიდევ ჩართულია. გამორთეთ (pm disable-user com.syu.carlink) ან აირჩიეთ სხვა Bluetooth კავშირი.</string>
     <string name="external_bt_blink_refused_stock_running">გარე Bluetooth მოდული: სტანდარტული Car Link აპი გამორთულია, მაგრამ ჯერ კიდევ მუშაობს. გადატვირთეთ მოწყობილობა.</string>
     <string name="external_bt_blink_refused_root">გარე Bluetooth მოდული: მოდულის არხის გასახსნელად ამ მოწყობილობაზე root არის საჭირო, root წვდომა კი უარყოფილია ან მიუწვდომელია.</string>
@@ -386,7 +386,7 @@
     <string name="show_only_phones">მხოლოდ ტელეფონების ჩვენება</string>
     <string name="no_paired_bt_devices">დაწყვილებული Bluetooth მოწყობილობები ვერ მოიძებნა</string>
     <string name="screen_off_admin_label">ეკრანის გამორთვა</string>
-    <string name="screen_off_admin_description">აძლევს Tourdeck-ს ეკრანის გამორთვის საშუალებას გარე კვების დაკარგვისას.</string>
+    <string name="screen_off_admin_description">აძლევს TOUR DECK-ს ეკრანის გამორთვის საშუალებას გარე კვების დაკარგვისას.</string>
 
     <string name="device_specific_mcu_checking">MCU-ზე წვდომის შემოწმება...</string>
     <string name="device_specific_mcu_unavailable">MCU-ზე წვდომა მიუწვდომელია. ამ მოწყობილობაზე უკუსვლისას პროექციის შეჩერების ფუნქცია გამორთულია.</string>
@@ -484,11 +484,11 @@
     <string name="bt_manufacturer_devices_title">მაგნიტოლის მეშვეობით დაწყვილებული მოწყობილობები</string>
     <string name="connection_issue_banner_wifi_direct_stuck">ამ მაგნიტოლაზე Wi-Fi Direct გაიჭედა და მხოლოდ Wi-Fi-ის გადატვირთვა ათავისუფლებს. შეეხეთ Wi-Fi-ის გადასატვირთად.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth დაკავებულია. Android Auto არ გადატვირთავს მიმდინარე ზარს ან კავშირს.</string>
-    <string name="hct_aa_handoff_unavailable">მაგნიტოლამ Android Auto-ს კავშირი არ უზრუნველყო. Tourdeck-მა ეს მცდელობა შეწყვიტა.</string>
+    <string name="hct_aa_handoff_unavailable">მაგნიტოლამ Android Auto-ს კავშირი არ უზრუნველყო. TOUR DECK-მა ეს მცდელობა შეწყვიტა.</string>
     <string name="hct_aa_no_paired_phone">მაგნიტოლის Bluetooth სიაში შენახული ტელეფონი ვერ მოიძებნა. დააწყვილეთ ტელეფონი მაგნიტოლის Bluetooth აპით და აირჩიეთ აქ.</string>
     <string name="hct_aa_selection_pending">ტელეფონის წინა კავშირი ჯერ მუშავდება. ამ არჩევანმა ის არ ჩაანაცვლა.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth უკვე დაკავშირებულია. ველოდებით, სანამ მაგნიტოლა Android Auto-ს გახსნის; არსებული კავშირი არ გადაიტვირთება.</string>
-    <string name="hct_aa_wake_unconfirmed">მაგნიტოლამ Android Auto-ს კავშირი ბოლომდე ვერ დაამყარა. ხელახლა სცადეთ ტელეფონის ხელახლა არჩევით, ან თავიდან დააკავშირეთ ტელეფონის Bluetooth პარამეტრებიდან. Tourdeck კვლავ Android Auto-ს ელოდება.</string>
+    <string name="hct_aa_wake_unconfirmed">მაგნიტოლამ Android Auto-ს კავშირი ბოლომდე ვერ დაამყარა. ხელახლა სცადეთ ტელეფონის ხელახლა არჩევით, ან თავიდან დააკავშირეთ ტელეფონის Bluetooth პარამეტრებიდან. TOUR DECK კვლავ Android Auto-ს ელოდება.</string>
     <string name="wifi_restart_failed">Wi-Fi-ის გადატვირთვა ვერ მოხერხდა. გამორთეთ და ისევ ჩართეთ აქ.</string>
     <string name="wifi_restart_running">Wi-Fi გადაიტვირთება…</string>
     <string name="hct_aa_wake_not_sent">კავშირის მდგომარეობა შეიცვალა, ამიტომ ტელეფონის ხელახალი დაკავშირება არ დაწყებულა. სცადეთ ხელახლა, როცა მიმდინარე კავშირის პროცესი დასრულდება.</string>
@@ -498,7 +498,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · მზადაა</string>
     <string name="wifi_scan_step_install">Shizuku-ს დაყენება</string>
     <string name="wifi_scan_step_start">Shizuku სერვისის გაშვება</string>
-    <string name="wifi_scan_step_allow">Tourdeck-ის დაშვება Shizuku-ში</string>
+    <string name="wifi_scan_step_allow">TOUR DECK-ის დაშვება Shizuku-ში</string>
     <string name="wifi_scan_recovery_notice">აღადგინეთ Wi-Fi-ის პარამეტრი, რომელიც ბოლო კავშირისთვის შეიცვალა.</string>
     <string name="wifi_scan_enable_debugging">ჯერ დეველოპერის პარამეტრებში ჩართეთ USB გამართვა, შემდეგ დაბრუნდით აქ. Shizuku-ს გაშვებისას დაადასტურეთ გამართვის ავტორიზაციის მოთხოვნა.</string>
     <string name="wifi_scan_status_enabled">ჩართულია</string>
@@ -508,7 +508,7 @@
     <string name="wifi_scan_summary_failed">Wi-Fi სკანირების პარამეტრის შეცვლა ვერ მოხერხდა</string>
     <string name="wifi_scan_summary_install">Shizuku დაინსტალირებული არ არის</string>
     <string name="wifi_scan_summary_native">საჭიროა Native კავშირის რეჟიმი</string>
-    <string name="wifi_scan_summary_permission">დაუშვით Tourdeck Shizuku-ში</string>
+    <string name="wifi_scan_summary_permission">დაუშვით TOUR DECK Shizuku-ში</string>
     <string name="wifi_scan_summary_recovery">Wi-Fi-ის წინა პარამეტრი უნდა აღდგეს</string>
     <string name="wifi_scan_summary_start">Shizuku სერვისი არ მუშაობს</string>
     <string name="wifi_scan_summary_unsupported">არ არის მხარდაჭერილი Android-ის ამ ვერსიაზე კავშირის ამ მეთოდით</string>
@@ -542,7 +542,7 @@
     <string name="device_specific_lynk_co_wifi_help">შემოწმებულია მხოლოდ Lynk &amp; Co 09-ზე.</string>
     <string name="device_specific_tengshi_sound">Android Auto-ს ხმის არარსებობის გასწორება</string>
     <string name="device_specific_tengshi_sound_summary">მაგნიტოლის ხმას რადიოდან Android Auto-ზე გადართავს.</string>
-    <string name="device_specific_tengshi_sound_help">ჩართეთ, თუ Android Auto უკავშირდება, მაგრამ ხმა არ ისმის, ან თუ რადიო კვლავ უკრავს. Android Auto-ს ყოველ გახსნაზე Tourdeck მაგნიტოლის ხმას Android-ზე გადართავს. დატოვეთ გამორთული, თუ მანქანის საკუთარი Bluetooth-ით უსმენთ.</string>
+    <string name="device_specific_tengshi_sound_help">ჩართეთ, თუ Android Auto უკავშირდება, მაგრამ ხმა არ ისმის, ან თუ რადიო კვლავ უკრავს. Android Auto-ს ყოველ გახსნაზე TOUR DECK მაგნიტოლის ხმას Android-ზე გადართავს. დატოვეთ გამორთული, თუ მანქანის საკუთარი Bluetooth-ით უსმენთ.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">დააკავშირეთ iPhone</string>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Trình đơn</string>
     <string name="settings">Cài đặt</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">Không tìm thấy ứng dụng nào</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Chế độ độc lập</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Xoá</string>
     <string name="usb">USB</string>
     <string name="wifi">WiFi</string>
@@ -165,7 +165,7 @@
     <string name="usb_disconnect_toast">Android Auto đã ngắt kết nối. Kết nối USB với điện thoại không thành công. Nếu thường xuyên xảy ra, hãy thử cáp khác, cổng USB khác hoặc bộ chia USB.</string>
     <string name="reset_usb_option">Đặt lại kết nối USB</string>
     <string name="reset_usb_timeout">Không tìm thấy thiết bị USB. Hãy kiểm tra kết nối.</string>
-    <string name="notification_service_running">Tourdeck đang chạy</string>
+    <string name="notification_service_running">TOUR DECK đang chạy</string>
     <string name="notification_projection_active">Đang chiếu Android Auto</string>
     <string name="shortcut_connect_title">Kết nối</string>
     <string name="shortcut_connect_desc">Tự kết nối với điện thoại gần nhất</string>
@@ -216,7 +216,7 @@
 
     <!-- Auto-start permission strings -->
     <string name="overlay_permission_required">Tự khởi động cần quyền \'Hiện trên các ứng dụng khác\'</string>
-    <string name="usb_access_needed">Tourdeck không có quyền truy cập thiết bị USB này. Hãy nhấn USB để cho phép. Nếu một ứng dụng khác mở ra cho thiết bị này, hãy xóa mặc định USB của ứng dụng đó trong cài đặt Android.</string>
+    <string name="usb_access_needed">TOUR DECK không có quyền truy cập thiết bị USB này. Hãy nhấn USB để cho phép. Nếu một ứng dụng khác mở ra cho thiết bị này, hãy xóa mặc định USB của ứng dụng đó trong cài đặt Android.</string>
     <string name="usb_permission_denied">Đã từ chối quyền USB. Hãy cho phép truy cập USB để tự kết nối.</string>
 
     <!-- Theme -->
@@ -352,8 +352,8 @@
     <string name="perm_storage_help">Cần thiết để sao lưu và khôi phục cài đặt của bạn, và để chọn hình ảnh chờ tùy chỉnh.</string>
     <string name="static_bssid_enter_value">Nhập BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Đã tạm dừng khởi động không dây</string>
-    <string name="boot_loop_paused_generic">Thiết bị này đã khởi động lại ba lần liên tiếp ngay sau khi Tourdeck bật chế độ không dây, nên lần này chế độ không dây được để tắt. USB vẫn hoạt động. Hãy mở ứng dụng để bật lại.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Thiết bị này đã khởi động lại ba lần liên tiếp ngay sau khi Tourdeck bật chế độ không dây, nên lần này chế độ không dây được để tắt. Trên một số đầu máy, chip Wi-Fi làm sập cả hệ thống khi điện thoại vào mạng Wi-Fi Direct. Hãy thử chuyển chế độ Android Auto sang điểm phát sóng của đầu máy. USB vẫn hoạt động.</string>
+    <string name="boot_loop_paused_generic">Thiết bị này đã khởi động lại ba lần liên tiếp ngay sau khi TOUR DECK bật chế độ không dây, nên lần này chế độ không dây được để tắt. USB vẫn hoạt động. Hãy mở ứng dụng để bật lại.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Thiết bị này đã khởi động lại ba lần liên tiếp ngay sau khi TOUR DECK bật chế độ không dây, nên lần này chế độ không dây được để tắt. Trên một số đầu máy, chip Wi-Fi làm sập cả hệ thống khi điện thoại vào mạng Wi-Fi Direct. Hãy thử chuyển chế độ Android Auto sang điểm phát sóng của đầu máy. USB vẫn hoạt động.</string>
     <string name="external_bt_blink_refused_stock_enabled">Mô-đun Bluetooth ngoài: ứng dụng Car Link gốc vẫn đang bật. Hãy vô hiệu hóa (pm disable-user com.syu.carlink) hoặc chọn kết nối Bluetooth khác.</string>
     <string name="external_bt_blink_refused_stock_running">Mô-đun Bluetooth ngoài: ứng dụng Car Link gốc đã tắt nhưng vẫn đang chạy. Hãy khởi động lại thiết bị.</string>
     <string name="external_bt_blink_refused_root">Mô-đun Bluetooth ngoài: mở kênh của mô-đun cần quyền root trên thiết bị này, nhưng quyền root bị từ chối hoặc không có.</string>
@@ -410,7 +410,7 @@
     <string name="show_only_phones">Chỉ hiển thị điện thoại</string>
     <string name="no_paired_bt_devices">Không tìm thấy thiết bị Bluetooth đã ghép nối</string>
     <string name="screen_off_admin_label">Tắt màn hình</string>
-    <string name="screen_off_admin_description">Cho phép Tourdeck tắt màn hình khi mất nguồn điện ngoài.</string>
+    <string name="screen_off_admin_description">Cho phép TOUR DECK tắt màn hình khi mất nguồn điện ngoài.</string>
 
     <string name="device_specific_mcu_checking">Đang kiểm tra quyền truy cập MCU…</string>
     <string name="device_specific_mcu_unavailable">Không thể truy cập MCU. Chức năng tạm dừng trình chiếu khi vào số lùi bị tắt trên thiết bị này.</string>
@@ -507,11 +507,11 @@
     <!-- Wi-Fi restart, Shizuku scan control and head unit Bluetooth -->
     <string name="hct_aa_wake_not_sent">Trạng thái kết nối đã thay đổi nên chưa kết nối lại điện thoại. Hãy thử lại sau khi hoạt động kết nối hiện tại kết thúc.</string>
     <string name="hct_aa_selection_pending">Kết nối điện thoại trước đó vẫn đang được xử lý. Lựa chọn này chưa thay thế nó.</string>
-    <string name="hct_aa_wake_unconfirmed">Đầu phát chưa hoàn tất kết nối Android Auto. Hãy chọn lại điện thoại để thử lại, hoặc kết nối lại từ cài đặt Bluetooth của điện thoại. Tourdeck vẫn đang chờ Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">Đầu phát chưa hoàn tất kết nối Android Auto. Hãy chọn lại điện thoại để thử lại, hoặc kết nối lại từ cài đặt Bluetooth của điện thoại. TOUR DECK vẫn đang chờ Android Auto.</string>
     <string name="hct_aa_no_paired_phone">Không tìm thấy điện thoại đã lưu trong danh sách Bluetooth của đầu phát. Hãy ghép nối điện thoại bằng ứng dụng Bluetooth của đầu phát, rồi chọn điện thoại tại đây.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth đã được kết nối. Đang chờ đầu phát mở Android Auto; kết nối hiện có sẽ không bị khởi động lại.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth đang bận. Android Auto sẽ không khởi động lại cuộc gọi hoặc kết nối đang hoạt động.</string>
-    <string name="hct_aa_handoff_unavailable">Đầu phát chưa cung cấp kết nối Android Auto. Tourdeck đã dừng lần thử này.</string>
+    <string name="hct_aa_handoff_unavailable">Đầu phát chưa cung cấp kết nối Android Auto. TOUR DECK đã dừng lần thử này.</string>
     <string name="bt_manufacturer_devices_title">Thiết bị ghép nối qua đầu phát</string>
     <string name="bt_manufacturer_devices_message">Đầu phát đã lưu các thiết bị này trong danh sách Bluetooth riêng:\n\n%1$s\n\nAndroid không liệt kê chúng là đã ghép nối. Tại đây không thể chọn chúng cho trình kích hoạt Bluetooth của Android hoặc đánh thức điện thoại. Danh sách đã lưu này không cho biết thiết bị có đang kết nối hay không, hoặc có kết nối Android Auto hay không.</string>
     <string name="bt_manufacturer_devices_android_unavailable">Đầu phát đã lưu các thiết bị này trong danh sách Bluetooth riêng:\n\n%1$s\n\nHiện không có danh sách Bluetooth của Android. Chỉ riêng danh sách đã lưu này không thể dùng cho trình kích hoạt Bluetooth của Android hoặc đánh thức điện thoại. Danh sách không cho biết thiết bị có đang kết nối hay không, hoặc có kết nối Android Auto hay không.</string>
@@ -530,7 +530,7 @@
     <string name="wifi_scan_summary_unsupported">Không hỗ trợ trên phiên bản Android này với cách kết nối này</string>
     <string name="wifi_scan_summary_wifi_off">Wi-Fi thông thường phải tắt khi dùng điểm phát sóng</string>
     <string name="wifi_scan_summary_start">Dịch vụ Shizuku không chạy</string>
-    <string name="wifi_scan_summary_permission">Cho phép Tourdeck trong Shizuku</string>
+    <string name="wifi_scan_summary_permission">Cho phép TOUR DECK trong Shizuku</string>
     <string name="wifi_scan_summary_update">Cập nhật Shizuku để dùng tùy chọn này</string>
     <string name="wifi_scan_status_working">Đang cập nhật…</string>
     <string name="wifi_scan_summary_install">Chưa cài đặt Shizuku</string>
@@ -539,7 +539,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Xong</string>
     <string name="wifi_scan_step_install">Cài đặt Shizuku</string>
     <string name="wifi_scan_step_start">Khởi chạy dịch vụ Shizuku</string>
-    <string name="wifi_scan_step_allow">Cho phép Tourdeck trong Shizuku</string>
+    <string name="wifi_scan_step_allow">Cho phép TOUR DECK trong Shizuku</string>
 
     <!-- Bluetooth relay (ESP32) -->
     <string name="esp32_relay_settings_disabled">Tắt</string>
@@ -568,7 +568,7 @@
     <string name="device_specific_lynk_co_wifi_help">Chỉ mới thử nghiệm trên Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Khắc phục Android Auto không có tiếng</string>
     <string name="device_specific_tengshi_sound_summary">Chuyển âm thanh của thiết bị từ radio sang Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Bật nếu Android Auto đã kết nối nhưng không có tiếng, hoặc nếu radio vẫn phát. Mỗi khi Android Auto mở, Tourdeck chuyển âm thanh của thiết bị sang Android. Hãy để tắt nếu bạn nghe qua Bluetooth của chính chiếc xe.</string>
+    <string name="device_specific_tengshi_sound_help">Bật nếu Android Auto đã kết nối nhưng không có tiếng, hoặc nếu radio vẫn phát. Mỗi khi Android Auto mở, TOUR DECK chuyển âm thanh của thiết bị sang Android. Hãy để tắt nếu bạn nghe qua Bluetooth của chính chiếc xe.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Kết nối iPhone của bạn</string>

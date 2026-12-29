@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Menu</string>
     <string name="settings">Configurações</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">Nenhum aplicativo encontrado</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Modo autônomo</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Remover</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -163,7 +163,7 @@
     <string name="usb_disconnect_toast">Android Auto desconectado. A conexão USB com o celular falhou. Se isso acontecer com frequência, tente outro cabo, outra porta USB ou um hub USB.</string>
     <string name="reset_usb_option">Redefinir conexão USB</string>
     <string name="reset_usb_timeout">Dispositivo USB não encontrado. Verifique a conexão.</string>
-    <string name="notification_service_running">Tourdeck está em execução</string>
+    <string name="notification_service_running">TOUR DECK está em execução</string>
     <string name="notification_projection_active">Projetando o Android Auto</string>
     <string name="shortcut_connect_title">Conectar</string>
     <string name="shortcut_connect_desc">Conectar automaticamente ao último celular</string>
@@ -212,7 +212,7 @@
     <string name="nav_action_destination">Chegada</string>
     <string name="monochrome_icons_description">Usar ícones em tons de cinza na tela inicial no modo Escuro ou Escuro Extremo.</string>
     <string name="overlay_permission_required">O início automático requer a permissão \'Sobrepor a outros apps\'</string>
-    <string name="usb_access_needed">O Tourdeck não tem acesso a este dispositivo USB. Toque em USB para permitir. Se outro app abrir para ele, limpe o padrão de USB desse app nas configurações do Android.</string>
+    <string name="usb_access_needed">O TOUR DECK não tem acesso a este dispositivo USB. Toque em USB para permitir. Se outro app abrir para ele, limpe o padrão de USB desse app nas configurações do Android.</string>
     <string name="usb_permission_denied">Permissão USB negada. Permita o acesso USB para conectar automaticamente.</string>
     <string name="use_white_background">Usar papel de parede branco na tela inicial</string>
 
@@ -348,8 +348,8 @@
 
     <string name="static_bssid_enter_value">Insira o BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Início sem fio pausado</string>
-    <string name="boot_loop_paused_generic">Este dispositivo reiniciou três vezes seguidas logo após o Tourdeck iniciar o modo sem fio, então ele foi deixado desativado desta vez. O USB continua funcionando. Abra o app para ativá-lo de novo.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Este dispositivo reiniciou três vezes seguidas logo após o Tourdeck iniciar o modo sem fio, então ele foi deixado desativado desta vez. Em algumas centrais multimídia, o chip de Wi-Fi derruba o sistema inteiro quando um celular entra em uma rede Wi-Fi Direct. Tente mudar o modo do Android Auto para o hotspot da central. O USB continua funcionando.</string>
+    <string name="boot_loop_paused_generic">Este dispositivo reiniciou três vezes seguidas logo após o TOUR DECK iniciar o modo sem fio, então ele foi deixado desativado desta vez. O USB continua funcionando. Abra o app para ativá-lo de novo.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Este dispositivo reiniciou três vezes seguidas logo após o TOUR DECK iniciar o modo sem fio, então ele foi deixado desativado desta vez. Em algumas centrais multimídia, o chip de Wi-Fi derruba o sistema inteiro quando um celular entra em uma rede Wi-Fi Direct. Tente mudar o modo do Android Auto para o hotspot da central. O USB continua funcionando.</string>
     <string name="external_bt_blink_refused_stock_enabled">Módulo Bluetooth externo: o app Car Link original ainda está ativado. Desative-o (pm disable-user com.syu.carlink) ou escolha outro link Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Módulo Bluetooth externo: o app Car Link original está desativado, mas ainda em execução. Reinicie a unidade.</string>
     <string name="external_bt_blink_refused_root">Módulo Bluetooth externo: abrir o canal do módulo exige root nesta unidade, e o acesso root foi negado ou não está disponível.</string>
@@ -407,7 +407,7 @@
     <string name="show_only_phones">Mostrar apenas telefones</string>
     <string name="no_paired_bt_devices">Nenhum dispositivo Bluetooth pareado encontrado</string>
     <string name="screen_off_admin_label">Desligar a tela</string>
-    <string name="screen_off_admin_description">Permite que o Tourdeck desligue a tela quando a alimentação externa é perdida.</string>
+    <string name="screen_off_admin_description">Permite que o TOUR DECK desligue a tela quando a alimentação externa é perdida.</string>
 
     <string name="device_specific_mcu_checking">Verificando o acesso à MCU…</string>
     <string name="device_specific_mcu_unavailable">O acesso à MCU não está disponível. A função de pausa da projeção ao engatar a ré está desativada neste dispositivo.</string>
@@ -505,11 +505,11 @@
     <string name="bt_manufacturer_devices_title">Dispositivos pareados pela central</string>
     <string name="connection_issue_banner_wifi_direct_stuck">O Wi-Fi Direct desta central travou e só reiniciar o Wi-Fi resolve. Toque para reiniciar o Wi-Fi.</string>
     <string name="hct_aa_bluetooth_busy">O Bluetooth está ocupado. O Android Auto não vai reiniciar uma chamada ou conexão ativa.</string>
-    <string name="hct_aa_handoff_unavailable">A central não forneceu uma conexão do Android Auto. O Tourdeck interrompeu esta tentativa.</string>
+    <string name="hct_aa_handoff_unavailable">A central não forneceu uma conexão do Android Auto. O TOUR DECK interrompeu esta tentativa.</string>
     <string name="hct_aa_no_paired_phone">Nenhum celular salvo na lista de Bluetooth da central. Pareie o celular pelo app de Bluetooth da central e selecione-o aqui.</string>
     <string name="hct_aa_selection_pending">A conexão anterior do celular ainda está sendo tratada. Esta seleção não a substituiu.</string>
     <string name="hct_aa_waiting_existing_bluetooth">O Bluetooth já está conectado. Aguardando a central abrir o Android Auto; a conexão existente não será reiniciada.</string>
-    <string name="hct_aa_wake_unconfirmed">A central não concluiu a conexão do Android Auto. Selecione o celular novamente para tentar de novo ou reconecte-o pelas configurações de Bluetooth dele. O Tourdeck continua aguardando o Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">A central não concluiu a conexão do Android Auto. Selecione o celular novamente para tentar de novo ou reconecte-o pelas configurações de Bluetooth dele. O TOUR DECK continua aguardando o Android Auto.</string>
     <string name="wifi_restart_failed">Não foi possível reiniciar o Wi-Fi. Desative e ative aqui.</string>
     <string name="wifi_restart_running">Reiniciando o Wi-Fi…</string>
     <string name="hct_aa_wake_not_sent">O estado da conexão mudou, então a reconexão do celular não foi iniciada. Tente de novo quando a atividade de conexão atual terminar.</string>
@@ -519,7 +519,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Concluído</string>
     <string name="wifi_scan_step_install">Instalar o Shizuku</string>
     <string name="wifi_scan_step_start">Iniciar o serviço do Shizuku</string>
-    <string name="wifi_scan_step_allow">Permitir o Tourdeck no Shizuku</string>
+    <string name="wifi_scan_step_allow">Permitir o TOUR DECK no Shizuku</string>
     <string name="wifi_scan_recovery_notice">Restaure a configuração de Wi-Fi alterada na sua última conexão.</string>
     <string name="wifi_scan_enable_debugging">Primeiro, ative a depuração USB nas opções do desenvolvedor e depois volte aqui. Aceite o pedido de autorização de depuração ao iniciar o Shizuku.</string>
     <string name="wifi_scan_status_enabled">Ativado</string>
@@ -529,7 +529,7 @@
     <string name="wifi_scan_summary_failed">Não foi possível alterar a configuração de varredura de Wi-Fi</string>
     <string name="wifi_scan_summary_install">Shizuku não instalado</string>
     <string name="wifi_scan_summary_native">Modo de conexão Native necessário</string>
-    <string name="wifi_scan_summary_permission">Permita o Tourdeck no Shizuku</string>
+    <string name="wifi_scan_summary_permission">Permita o TOUR DECK no Shizuku</string>
     <string name="wifi_scan_summary_recovery">A configuração anterior de Wi-Fi precisa ser restaurada</string>
     <string name="wifi_scan_summary_start">Serviço Shizuku parado</string>
     <string name="wifi_scan_summary_unsupported">Sem suporte nesta versão do Android com este método de conexão</string>
@@ -563,7 +563,7 @@
     <string name="device_specific_lynk_co_wifi_help">Testado apenas no Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Corrigir a falta de som do Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Muda o som da unidade do rádio para o Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Ative se o Android Auto conectar, mas não houver som, ou se o rádio continuar tocando. Sempre que o Android Auto abre, o Tourdeck muda o som da unidade para o Android. Deixe desativado se você ouve pelo Bluetooth do próprio carro.</string>
+    <string name="device_specific_tengshi_sound_help">Ative se o Android Auto conectar, mas não houver som, ou se o rádio continuar tocando. Sempre que o Android Auto abre, o TOUR DECK muda o som da unidade para o Android. Deixe desativado se você ouve pelo Bluetooth do próprio carro.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Conecte seu iPhone</string>

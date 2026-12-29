@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Menu</string>
     <string name="settings">Setelan</string>
 
@@ -92,7 +92,7 @@
     <string name="no_apps_found">Tidak ada aplikasi yang ditemukan</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Mode Mandiri</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Hapus</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -179,7 +179,7 @@
     <string name="auto_start_offer_countdown">Tidak (%1$ds)</string>
     <string name="no_paired_bt_devices">Tidak ada perangkat Bluetooth tersanding yang ditemukan</string>
     <string name="screen_off_admin_label">Matikan layar</string>
-    <string name="screen_off_admin_description">Mengizinkan Tourdeck mematikan layar saat daya eksternal hilang.</string>
+    <string name="screen_off_admin_description">Mengizinkan TOUR DECK mematikan layar saat daya eksternal hilang.</string>
     <string name="auto_start_wifi_ssid_description">Mulai hanya jika tersambung ke SSID Wi-Fi ini.</string>
     <string name="overlay_permission_title">Izin Mulai di Latar Belakang</string>
     <string name="open_settings">Pengaturan</string>
@@ -297,10 +297,10 @@
     <string name="usb_disconnect_toast">Android Auto terputus. Koneksi USB ke ponsel gagal. Jika sering terjadi, coba kabel lain, port USB lain, atau hub USB.</string>
     <string name="reset_usb_option">Atur Ulang Koneksi USB</string>
     <string name="reset_usb_timeout">Perangkat USB tidak ditemukan. Periksa koneksi.</string>
-    <string name="notification_service_running">Tourdeck sedang berjalan</string>
+    <string name="notification_service_running">TOUR DECK sedang berjalan</string>
     <string name="boot_loop_paused_title">Pengaktifan nirkabel dijeda</string>
-    <string name="boot_loop_paused_generic">Perangkat ini dimulai ulang tiga kali berturut-turut sesaat setelah Tourdeck mengaktifkan nirkabel, jadi nirkabel dinonaktifkan kali ini. USB tetap berfungsi. Buka aplikasi untuk mengaktifkannya kembali.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Perangkat ini dimulai ulang tiga kali berturut-turut sesaat setelah Tourdeck mengaktifkan nirkabel, jadi nirkabel dinonaktifkan kali ini. Pada beberapa head unit, chipset Wi-Fi membuat seluruh sistem mati saat ponsel bergabung ke jaringan Wi-Fi Direct. Coba alihkan mode Android Auto ke hotspot head unit. USB tetap berfungsi.</string>
+    <string name="boot_loop_paused_generic">Perangkat ini dimulai ulang tiga kali berturut-turut sesaat setelah TOUR DECK mengaktifkan nirkabel, jadi nirkabel dinonaktifkan kali ini. USB tetap berfungsi. Buka aplikasi untuk mengaktifkannya kembali.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Perangkat ini dimulai ulang tiga kali berturut-turut sesaat setelah TOUR DECK mengaktifkan nirkabel, jadi nirkabel dinonaktifkan kali ini. Pada beberapa head unit, chipset Wi-Fi membuat seluruh sistem mati saat ponsel bergabung ke jaringan Wi-Fi Direct. Coba alihkan mode Android Auto ke hotspot head unit. USB tetap berfungsi.</string>
     <string name="notification_projection_active">Proyeksi Android Auto aktif</string>
     <string name="shortcut_connect_title">Hubungkan</string>
     <string name="shortcut_connect_desc">Hubungkan otomatis ke ponsel terakhir</string>
@@ -351,7 +351,7 @@
 
     <!-- Auto-start permission strings -->
     <string name="overlay_permission_required">Mulai otomatis memerlukan izin \'Tampilkan di atas apl lain\'</string>
-    <string name="usb_access_needed">Tourdeck tidak punya akses ke perangkat USB ini. Tekan USB untuk mengizinkan. Jika aplikasi lain terbuka untuk perangkat ini, hapus pengaturan default USB aplikasi tersebut di pengaturan Android.</string>
+    <string name="usb_access_needed">TOUR DECK tidak punya akses ke perangkat USB ini. Tekan USB untuk mengizinkan. Jika aplikasi lain terbuka untuk perangkat ini, hapus pengaturan default USB aplikasi tersebut di pengaturan Android.</string>
     <string name="usb_permission_denied">Izin USB ditolak. Izinkan akses USB agar terhubung otomatis.</string>
 
     <!-- Theme -->
@@ -554,11 +554,11 @@
     <string name="bt_manufacturer_devices_title">Perangkat yang dipasangkan lewat head unit</string>
     <string name="connection_issue_banner_wifi_direct_stuck">Wi-Fi Direct di unit ini macet dan hanya bisa dibebaskan dengan memulai ulang Wi-Fi. Ketuk untuk memulai ulang Wi-Fi.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth sedang sibuk. Android Auto tidak akan memulai ulang panggilan atau koneksi yang sedang aktif.</string>
-    <string name="hct_aa_handoff_unavailable">Head unit belum menyediakan koneksi Android Auto. Tourdeck telah menghentikan percobaan ini.</string>
+    <string name="hct_aa_handoff_unavailable">Head unit belum menyediakan koneksi Android Auto. TOUR DECK telah menghentikan percobaan ini.</string>
     <string name="hct_aa_no_paired_phone">Tidak ada ponsel tersimpan di daftar Bluetooth head unit. Pasangkan ponsel Anda lewat aplikasi Bluetooth head unit, lalu pilih di sini.</string>
     <string name="hct_aa_selection_pending">Koneksi ponsel sebelumnya masih diproses. Pilihan ini belum menggantikannya.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth sudah tersambung. Menunggu head unit membuka Android Auto; koneksi yang ada tidak akan dimulai ulang.</string>
-    <string name="hct_aa_wake_unconfirmed">Head unit belum menyelesaikan koneksi Android Auto. Pilih ponsel lagi untuk mencoba kembali, atau sambungkan ulang dari pengaturan Bluetooth ponsel. Tourdeck masih menunggu Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">Head unit belum menyelesaikan koneksi Android Auto. Pilih ponsel lagi untuk mencoba kembali, atau sambungkan ulang dari pengaturan Bluetooth ponsel. TOUR DECK masih menunggu Android Auto.</string>
     <string name="wifi_restart_failed">Tidak dapat memulai ulang Wi-Fi. Matikan lalu nyalakan di sini.</string>
     <string name="wifi_restart_running">Memulai ulang Wi-Fi…</string>
     <string name="hct_aa_wake_not_sent">Status koneksi berubah, sehingga penyambungan ulang ponsel tidak dimulai. Coba lagi setelah aktivitas koneksi saat ini selesai.</string>
@@ -568,7 +568,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Selesai</string>
     <string name="wifi_scan_step_install">Instal Shizuku</string>
     <string name="wifi_scan_step_start">Mulai layanan Shizuku</string>
-    <string name="wifi_scan_step_allow">Izinkan Tourdeck di Shizuku</string>
+    <string name="wifi_scan_step_allow">Izinkan TOUR DECK di Shizuku</string>
     <string name="wifi_scan_recovery_notice">Pulihkan pengaturan Wi-Fi yang diubah untuk koneksi terakhir Anda.</string>
     <string name="wifi_scan_enable_debugging">Aktifkan debugging USB di pengaturan pengembang terlebih dahulu, lalu kembali ke sini. Setujui permintaan otorisasi debugging saat memulai Shizuku.</string>
     <string name="wifi_scan_status_enabled">Aktif</string>
@@ -578,7 +578,7 @@
     <string name="wifi_scan_summary_failed">Tidak dapat mengubah pengaturan pemindaian Wi-Fi</string>
     <string name="wifi_scan_summary_install">Shizuku belum terinstal</string>
     <string name="wifi_scan_summary_native">Perlu mode koneksi Native</string>
-    <string name="wifi_scan_summary_permission">Izinkan Tourdeck di Shizuku</string>
+    <string name="wifi_scan_summary_permission">Izinkan TOUR DECK di Shizuku</string>
     <string name="wifi_scan_summary_recovery">Pengaturan Wi-Fi sebelumnya perlu dipulihkan</string>
     <string name="wifi_scan_summary_start">Layanan Shizuku tidak berjalan</string>
     <string name="wifi_scan_summary_unsupported">Tidak didukung di versi Android ini dengan metode koneksi ini</string>
@@ -612,7 +612,7 @@
     <string name="device_specific_lynk_co_wifi_help">Hanya diuji pada Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Perbaiki suara Android Auto yang hilang</string>
     <string name="device_specific_tengshi_sound_summary">Mengalihkan suara unit dari radio ke Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Aktifkan jika Android Auto terhubung tetapi tidak ada suara, atau jika radio tetap menyala. Setiap kali Android Auto dibuka, Tourdeck mengalihkan suara unit ke Android. Biarkan nonaktif jika Anda mendengarkan lewat Bluetooth bawaan mobil.</string>
+    <string name="device_specific_tengshi_sound_help">Aktifkan jika Android Auto terhubung tetapi tidak ada suara, atau jika radio tetap menyala. Setiap kali Android Auto dibuka, TOUR DECK mengalihkan suara unit ke Android. Biarkan nonaktif jika Anda mendengarkan lewat Bluetooth bawaan mobil.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Hubungkan iPhone Anda</string>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Menü</string>
     <string name="settings">Beállítások</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">Nem találhatók alkalmazások</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Önálló mód</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Eltávolítás</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -160,7 +160,7 @@
     <string name="connection_interrupted_detail">Újrapróbálkozás…</string>
     <string name="wifi_disconnect_toast">Android Auto leválasztva: ha vezeték nélküli AA-t használ, tiltsa le a „Hálózatok közötti váltás” vagy a „Hálózatgyorsítás” opciót a telefon Wi-Fi-beállításaiban</string>
     <string name="usb_disconnect_toast">Android Auto leválasztva: a telefonnal létesített USB-kapcsolat megszakadt. Ha ez gyakran előfordul, próbáljon másik kábelt, másik USB-portot vagy USB-elosztót.</string>
-    <string name="notification_service_running">Tourdeck fut</string>
+    <string name="notification_service_running">TOUR DECK fut</string>
     <string name="notification_projection_active">Android Auto vetítése aktív</string>
     <string name="shortcut_connect_title">Csatlakozás</string>
     <string name="shortcut_connect_desc">Automatikus csatlakozás az utolsó telefonhoz</string>
@@ -213,7 +213,7 @@
     <string name="nav_action_destination">Megérkezés</string>
     <string name="monochrome_icons_description">Szürkeárnyalatos ikonok használata a kezdőképernyőn Sötét vagy Extrém sötét módban.</string>
     <string name="overlay_permission_required">Az automatikus indításhoz szükséges a „A több alkalmazás feletti megjelenítés” engedély</string>
-    <string name="usb_access_needed">Az Tourdeck nem fér hozzá ehhez az USB-eszközhöz. Az engedélyezéshez nyomja meg az USB gombot. Ha az eszközhöz egy másik alkalmazás nyílik meg, törölje annak alapértelmezett USB-beállítását az Android beállításaiban.</string>
+    <string name="usb_access_needed">Az TOUR DECK nem fér hozzá ehhez az USB-eszközhöz. Az engedélyezéshez nyomja meg az USB gombot. Ha az eszközhöz egy másik alkalmazás nyílik meg, törölje annak alapértelmezett USB-beállítását az Android beállításaiban.</string>
     <string name="usb_permission_denied">USB-engedély megtagadva. Kérjük, engedélyezze az USB-hozzáférést az automatikus csatlakozáshoz.</string>
     <string name="use_white_background">Fehér háttér a főképernyőn</string>
 
@@ -345,8 +345,8 @@
     <string name="perm_storage_help">Szükséges a beállítások mentéséhez és visszaállításához, valamint egyéni betöltőkép kiválasztásához.</string>
     <string name="static_bssid_enter_value">Adja meg a BSSID-t (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Vezeték nélküli indítás szüneteltetve</string>
-    <string name="boot_loop_paused_generic">Az eszköz háromszor egymás után újraindult, röviddel azután, hogy az Tourdeck elindította a vezeték nélküli kapcsolatot, ezért most ki lett kapcsolva. Az USB továbbra is működik. A visszakapcsoláshoz nyissa meg az alkalmazást.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Az eszköz háromszor egymás után újraindult, röviddel azután, hogy az Tourdeck elindította a vezeték nélküli kapcsolatot, ezért most ki lett kapcsolva. Egyes fejegységeken a Wi-Fi-lapka az egész rendszert leállítja, amikor egy telefon csatlakozik egy Wi-Fi Direct hálózathoz. Próbálja meg az Android Auto módot a fejegység hotspotjára váltani. Az USB továbbra is működik.</string>
+    <string name="boot_loop_paused_generic">Az eszköz háromszor egymás után újraindult, röviddel azután, hogy az TOUR DECK elindította a vezeték nélküli kapcsolatot, ezért most ki lett kapcsolva. Az USB továbbra is működik. A visszakapcsoláshoz nyissa meg az alkalmazást.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Az eszköz háromszor egymás után újraindult, röviddel azután, hogy az TOUR DECK elindította a vezeték nélküli kapcsolatot, ezért most ki lett kapcsolva. Egyes fejegységeken a Wi-Fi-lapka az egész rendszert leállítja, amikor egy telefon csatlakozik egy Wi-Fi Direct hálózathoz. Próbálja meg az Android Auto módot a fejegység hotspotjára váltani. Az USB továbbra is működik.</string>
     <string name="external_bt_blink_refused_stock_enabled">Külső Bluetooth-modul: a gyári Car Link alkalmazás még engedélyezve van. Tiltsa le (pm disable-user com.syu.carlink), vagy válasszon másik Bluetooth-kapcsolatot.</string>
     <string name="external_bt_blink_refused_stock_running">Külső Bluetooth-modul: a gyári Car Link alkalmazás le van tiltva, de még fut. Indítsa újra az egységet.</string>
     <string name="external_bt_blink_refused_root">Külső Bluetooth-modul: a modul csatornájának megnyitásához root szükséges ezen az egységen, a rootozáshoz való hozzáférést pedig megtagadták, vagy nem érhető el.</string>
@@ -403,7 +403,7 @@
     <string name="show_only_phones">Csak telefonok megjelenítése</string>
     <string name="no_paired_bt_devices">Nem találhatók párosított Bluetooth-eszközök</string>
     <string name="screen_off_admin_label">Képernyő kikapcsolása</string>
-    <string name="screen_off_admin_description">Lehetővé teszi, hogy az Tourdeck kikapcsolja a képernyőt, ha megszűnik a külső áramellátás.</string>
+    <string name="screen_off_admin_description">Lehetővé teszi, hogy az TOUR DECK kikapcsolja a képernyőt, ha megszűnik a külső áramellátás.</string>
 
     <string name="device_specific_mcu_checking">MCU-hozzáférés ellenőrzése...</string>
     <string name="device_specific_mcu_unavailable">Az MCU nem érhető el. A kivetítés hátramenetben történő szüneteltetése ezen az eszközön le van tiltva.</string>
@@ -499,11 +499,11 @@
     <string name="bt_manufacturer_devices_title">A fejegységen keresztül párosított eszközök</string>
     <string name="connection_issue_banner_wifi_direct_stuck">A Wi-Fi Direct elakadt ezen az egységen, és csak a Wi-Fi újraindítása oldja fel. Érintse meg a Wi-Fi újraindításához.</string>
     <string name="hct_aa_bluetooth_busy">A Bluetooth foglalt. Az Android Auto nem indítja újra a folyamatban lévő hívást vagy kapcsolatot.</string>
-    <string name="hct_aa_handoff_unavailable">A fejegység nem biztosított Android Auto-kapcsolatot. Az Tourdeck leállította ezt a kísérletet.</string>
+    <string name="hct_aa_handoff_unavailable">A fejegység nem biztosított Android Auto-kapcsolatot. Az TOUR DECK leállította ezt a kísérletet.</string>
     <string name="hct_aa_no_paired_phone">A fejegység Bluetooth-listájában nem található mentett telefon. Párosítsa a telefonját a fejegység Bluetooth-alkalmazásával, majd válassza ki itt.</string>
     <string name="hct_aa_selection_pending">Az előző telefonkapcsolat feldolgozása még tart. Ez a kiválasztás nem váltotta le.</string>
     <string name="hct_aa_waiting_existing_bluetooth">A Bluetooth már csatlakoztatva van. Várakozás, amíg a fejegység megnyitja az Android Autót. A meglévő kapcsolat nem indul újra.</string>
-    <string name="hct_aa_wake_unconfirmed">A fejegység nem fejezte be az Android Auto-kapcsolatot. Az újrapróbáláshoz válassza ki újra a telefont, vagy csatlakoztassa újra a Bluetooth-beállításaiban. Az Tourdeck továbbra is az Android Autóra vár.</string>
+    <string name="hct_aa_wake_unconfirmed">A fejegység nem fejezte be az Android Auto-kapcsolatot. Az újrapróbáláshoz válassza ki újra a telefont, vagy csatlakoztassa újra a Bluetooth-beállításaiban. Az TOUR DECK továbbra is az Android Autóra vár.</string>
     <string name="wifi_restart_failed">A Wi-Fi újraindítása nem sikerült. Kapcsolja ki, majd be itt.</string>
     <string name="wifi_restart_running">Wi-Fi újraindítása…</string>
     <string name="hct_aa_wake_not_sent">A kapcsolat állapota megváltozott, ezért a telefon újracsatlakoztatása nem indult el. Próbálja újra, amint befejeződött a jelenlegi kapcsolati tevékenység.</string>
@@ -513,7 +513,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Kész</string>
     <string name="wifi_scan_step_install">Shizuku telepítése</string>
     <string name="wifi_scan_step_start">A Shizuku szolgáltatás indítása</string>
-    <string name="wifi_scan_step_allow">Tourdeck engedélyezése a Shizukuban</string>
+    <string name="wifi_scan_step_allow">TOUR DECK engedélyezése a Shizukuban</string>
     <string name="wifi_scan_recovery_notice">Állítsa vissza az utolsó kapcsolathoz módosított Wi-Fi-beállítást.</string>
     <string name="wifi_scan_enable_debugging">Először kapcsolja be az USB-hibakeresést a fejlesztői beállításokban, majd térjen vissza ide. A Shizuku indításakor fogadja el a hibakeresési engedélykérést.</string>
     <string name="wifi_scan_status_enabled">Bekapcsolva</string>
@@ -523,7 +523,7 @@
     <string name="wifi_scan_summary_failed">A Wi-Fi-keresési beállítást nem sikerült módosítani</string>
     <string name="wifi_scan_summary_install">A Shizuku nincs telepítve</string>
     <string name="wifi_scan_summary_native">Native kapcsolati mód szükséges</string>
-    <string name="wifi_scan_summary_permission">Engedélyezze az Tourdeckot a Shizukuban</string>
+    <string name="wifi_scan_summary_permission">Engedélyezze a TOUR DECK alkalmazást a Shizukuban</string>
     <string name="wifi_scan_summary_recovery">A korábbi Wi-Fi-beállítást vissza kell állítani</string>
     <string name="wifi_scan_summary_start">A Shizuku szolgáltatás nem fut</string>
     <string name="wifi_scan_summary_unsupported">Ezen az Android-verzión ezzel a kapcsolati móddal nem támogatott</string>
@@ -559,7 +559,7 @@
     <string name="device_specific_lynk_co_wifi_help">Csak Lynk &amp; Co 09 modellen tesztelve.</string>
     <string name="device_specific_tengshi_sound">Hiányzó Android Auto-hang javítása</string>
     <string name="device_specific_tengshi_sound_summary">Az egység hangját a rádióról az Android Autóra kapcsolja.</string>
-    <string name="device_specific_tengshi_sound_help">Kapcsolja be, ha az Android Auto csatlakozik, de nincs hang, vagy ha a rádió tovább szól. Az Android Auto minden megnyitásakor az Tourdeck az egység hangját az Androidra kapcsolja. Hagyja kikapcsolva, ha az autó saját Bluetooth-kapcsolatán hallgatja a hangot.</string>
+    <string name="device_specific_tengshi_sound_help">Kapcsolja be, ha az Android Auto csatlakozik, de nincs hang, vagy ha a rádió tovább szól. Az Android Auto minden megnyitásakor az TOUR DECK az egység hangját az Androidra kapcsolja. Hagyja kikapcsolva, ha az autó saját Bluetooth-kapcsolatán hallgatja a hangot.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Csatlakoztasd az iPhone-t</string>

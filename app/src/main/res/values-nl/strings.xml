@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Menu</string>
     <string name="settings">Instellingen</string>
     <string name="title_activity_settings">Instellingen</string>
@@ -19,7 +19,7 @@
     <string name="no_apps_found">Geen apps gevonden</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Zelfstandige modus</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Verwijderen</string>
     <string name="usb">USB</string>
     <string name="wifi">WiFi</string>
@@ -162,7 +162,7 @@
     <string name="usb_disconnect_toast">Android Auto is losgekoppeld. De USB-verbinding met de telefoon is mislukt. Gebeurt dit vaak? Probeer dan een andere kabel, een andere USB-poort of een USB-hub.</string>
     <string name="reset_usb_option">USB-verbinding resetten</string>
     <string name="reset_usb_timeout">USB-apparaat niet gevonden. Controleer de verbinding.</string>
-    <string name="notification_service_running">Tourdeck is actief</string>
+    <string name="notification_service_running">TOUR DECK is actief</string>
     <string name="notification_projection_active">Android Auto wordt geprojecteerd</string>
     <string name="shortcut_connect_title">Verbinden</string>
     <string name="shortcut_connect_desc">Automatisch verbinden met de laatste telefoon</string>
@@ -211,7 +211,7 @@
     <string name="nav_action_destination">Aankomst</string>
     <string name="monochrome_icons_description">Gebruik grijze pictogrammen op het startscherm in de modus Donker of Extra donker.</string>
     <string name="overlay_permission_required">Automatisch starten vereist de machtiging \'Weergeven vóór andere apps\'</string>
-    <string name="usb_access_needed">Tourdeck heeft geen toegang tot dit USB-apparaat. Druk op USB om toegang toe te staan. Als er een andere app voor opent, wis dan de USB-standaard van die app in de Android-instellingen.</string>
+    <string name="usb_access_needed">TOUR DECK heeft geen toegang tot dit USB-apparaat. Druk op USB om toegang toe te staan. Als er een andere app voor opent, wis dan de USB-standaard van die app in de Android-instellingen.</string>
     <string name="usb_permission_denied">USB-machtiging geweigerd. Sta USB-toegang toe om automatisch te verbinden.</string>
     <string name="use_white_background">Witte achtergrond voor startscherm gebruiken</string>
 
@@ -350,8 +350,8 @@
 
     <string name="static_bssid_enter_value">BSSID invoeren (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Draadloos opstarten gepauzeerd</string>
-    <string name="boot_loop_paused_generic">Dit apparaat is drie keer achter elkaar opnieuw opgestart kort nadat Tourdeck draadloos was gestart. Daarom blijft draadloos deze keer uit. USB werkt nog. Open de app om draadloos weer in te schakelen.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Dit apparaat is drie keer achter elkaar opnieuw opgestart kort nadat Tourdeck draadloos was gestart. Daarom blijft draadloos deze keer uit. Bij sommige head-units laat de Wi-Fi-chip het hele systeem crashen als een telefoon verbinding maakt met een Wi-Fi Direct-netwerk. Probeer de Android Auto-modus te wisselen naar de hotspot van de head-unit. USB werkt nog.</string>
+    <string name="boot_loop_paused_generic">Dit apparaat is drie keer achter elkaar opnieuw opgestart kort nadat TOUR DECK draadloos was gestart. Daarom blijft draadloos deze keer uit. USB werkt nog. Open de app om draadloos weer in te schakelen.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Dit apparaat is drie keer achter elkaar opnieuw opgestart kort nadat TOUR DECK draadloos was gestart. Daarom blijft draadloos deze keer uit. Bij sommige head-units laat de Wi-Fi-chip het hele systeem crashen als een telefoon verbinding maakt met een Wi-Fi Direct-netwerk. Probeer de Android Auto-modus te wisselen naar de hotspot van de head-unit. USB werkt nog.</string>
     <string name="external_bt_blink_refused_stock_enabled">Externe Bluetooth-module: de standaard Car Link-app is nog ingeschakeld. Schakel die uit (pm disable-user com.syu.carlink) of kies een andere Bluetooth-verbinding.</string>
     <string name="external_bt_blink_refused_stock_running">Externe Bluetooth-module: de standaard Car Link-app is uitgeschakeld maar draait nog. Start het apparaat opnieuw op.</string>
     <string name="external_bt_blink_refused_root">Externe Bluetooth-module: voor het openen van het kanaal van de module is root nodig op dit apparaat, en roottoegang is geweigerd of niet beschikbaar.</string>
@@ -408,7 +408,7 @@
     <string name="show_only_phones">Alleen telefoons tonen</string>
     <string name="no_paired_bt_devices">Geen gekoppelde Bluetooth-apparaten gevonden</string>
     <string name="screen_off_admin_label">Scherm uitschakelen</string>
-    <string name="screen_off_admin_description">Staat Tourdeck toe het scherm uit te schakelen als de externe voeding wegvalt.</string>
+    <string name="screen_off_admin_description">Staat TOUR DECK toe het scherm uit te schakelen als de externe voeding wegvalt.</string>
 
     <string name="device_specific_mcu_checking">MCU-toegang controleren...</string>
     <string name="device_specific_mcu_unavailable">MCU-toegang is niet beschikbaar. Het pauzeren van de projectie in de achteruitversnelling is op dit apparaat uitgeschakeld.</string>
@@ -506,11 +506,11 @@
     <string name="bt_manufacturer_devices_title">Apparaten gekoppeld via de headunit</string>
     <string name="connection_issue_banner_wifi_direct_stuck">Wi-Fi Direct op deze headunit is vastgelopen en komt alleen vrij na een herstart van wifi. Tik om wifi te herstarten.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth is bezig. Android Auto start een actief gesprek of een actieve verbinding niet opnieuw.</string>
-    <string name="hct_aa_handoff_unavailable">De headunit heeft geen Android Auto-verbinding geleverd. Tourdeck heeft deze poging gestopt.</string>
+    <string name="hct_aa_handoff_unavailable">De headunit heeft geen Android Auto-verbinding geleverd. TOUR DECK heeft deze poging gestopt.</string>
     <string name="hct_aa_no_paired_phone">Geen opgeslagen telefoon gevonden in de Bluetooth-lijst van de headunit. Koppel je telefoon via de Bluetooth-app van de headunit en kies hem dan hier.</string>
     <string name="hct_aa_selection_pending">De vorige telefoonverbinding wordt nog afgehandeld. Deze keuze heeft die niet vervangen.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth is al verbonden. Wachten tot de headunit Android Auto opent; de bestaande verbinding wordt niet opnieuw gestart.</string>
-    <string name="hct_aa_wake_unconfirmed">De headunit heeft de Android Auto-verbinding niet voltooid. Kies de telefoon opnieuw om het nog eens te proberen, of verbind hem opnieuw via de Bluetooth-instellingen. Tourdeck blijft luisteren naar Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">De headunit heeft de Android Auto-verbinding niet voltooid. Kies de telefoon opnieuw om het nog eens te proberen, of verbind hem opnieuw via de Bluetooth-instellingen. TOUR DECK blijft luisteren naar Android Auto.</string>
     <string name="wifi_restart_failed">Wifi kon niet worden herstart. Zet wifi hier uit en weer aan.</string>
     <string name="wifi_restart_running">Wifi herstarten…</string>
     <string name="hct_aa_wake_not_sent">De verbindingsstatus is veranderd, dus het opnieuw verbinden van de telefoon is niet gestart. Probeer het opnieuw als de huidige verbindingsactiviteit klaar is.</string>
@@ -520,7 +520,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Klaar</string>
     <string name="wifi_scan_step_install">Shizuku installeren</string>
     <string name="wifi_scan_step_start">Shizuku-service starten</string>
-    <string name="wifi_scan_step_allow">Tourdeck toestaan in Shizuku</string>
+    <string name="wifi_scan_step_allow">TOUR DECK toestaan in Shizuku</string>
     <string name="wifi_scan_recovery_notice">Herstel de wifi-instelling die voor je laatste verbinding is gewijzigd.</string>
     <string name="wifi_scan_enable_debugging">Zet eerst USB-foutopsporing aan in de ontwikkelaarsinstellingen en kom dan hier terug. Accepteer het autorisatieverzoek voor foutopsporing bij het starten van Shizuku.</string>
     <string name="wifi_scan_status_enabled">Aan</string>
@@ -530,7 +530,7 @@
     <string name="wifi_scan_summary_failed">Wifi-scaninstelling kon niet worden gewijzigd</string>
     <string name="wifi_scan_summary_install">Shizuku niet geïnstalleerd</string>
     <string name="wifi_scan_summary_native">Native-verbindingsmodus vereist</string>
-    <string name="wifi_scan_summary_permission">Sta Tourdeck toe in Shizuku</string>
+    <string name="wifi_scan_summary_permission">Sta TOUR DECK toe in Shizuku</string>
     <string name="wifi_scan_summary_recovery">Vorige wifi-instelling moet worden hersteld</string>
     <string name="wifi_scan_summary_start">Shizuku-service draait niet</string>
     <string name="wifi_scan_summary_unsupported">Niet ondersteund op deze Android-versie met deze verbindingsmethode</string>
@@ -564,7 +564,7 @@
     <string name="device_specific_lynk_co_wifi_help">Alleen getest op Lynk &amp; Co 09.</string>
     <string name="device_specific_tengshi_sound">Ontbrekend Android Auto-geluid herstellen</string>
     <string name="device_specific_tengshi_sound_summary">Schakelt het geluid van de unit van de radio naar Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Zet dit aan als Android Auto verbinding maakt maar je geen geluid hoort, of als de radio blijft spelen. Telkens als Android Auto opent, schakelt Tourdeck het geluid van de unit naar Android. Laat het uit als je via de eigen Bluetooth van de auto luistert.</string>
+    <string name="device_specific_tengshi_sound_help">Zet dit aan als Android Auto verbinding maakt maar je geen geluid hoort, of als de radio blijft spelen. Telkens als Android Auto opent, schakelt TOUR DECK het geluid van de unit naar Android. Laat het uit als je via de eigen Bluetooth van de auto luistert.</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">Verbind je iPhone</string>

@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Меню</string>
     <string name="settings">Настройки</string>
 
@@ -20,7 +20,7 @@
     <string name="no_apps_found">Приложения не найдены</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Автономный режим</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Удалить</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi‑Fi</string>
@@ -161,7 +161,7 @@
     <string name="connection_interrupted_detail">Повторное подключение…</string>
     <string name="wifi_disconnect_toast">Android Auto отключён. При беспроводном подключении отключите «Переключение между сетями» или «Ускорение сети» в настройках Wi-Fi на телефоне</string>
     <string name="usb_disconnect_toast">Android Auto отключён: сбой USB-подключения к телефону. Если это происходит часто, попробуйте другой кабель, другой USB-порт или USB-концентратор.</string>
-    <string name="notification_service_running">Tourdeck запущен</string>
+    <string name="notification_service_running">TOUR DECK запущен</string>
     <string name="notification_projection_active">Трансляция Android Auto активна</string>
     <string name="shortcut_connect_title">Подключить</string>
     <string name="shortcut_connect_desc">Автоподключение к последнему телефону</string>
@@ -213,7 +213,7 @@
     <string name="nav_action_destination">Прибытие</string>
     <string name="monochrome_icons_description">Использовать серые значки на главном экране в тёмном или сверхтёмном режиме.</string>
     <string name="overlay_permission_required">Для автозапуска нужно разрешение «Поверх других приложений»</string>
-    <string name="usb_access_needed">У Tourdeck нет доступа к этому USB-устройству. Нажмите USB, чтобы разрешить его. Если для него открывается другое приложение, сбросьте в настройках Android параметры USB по умолчанию для этого приложения.</string>
+    <string name="usb_access_needed">У TOUR DECK нет доступа к этому USB-устройству. Нажмите USB, чтобы разрешить его. Если для него открывается другое приложение, сбросьте в настройках Android параметры USB по умолчанию для этого приложения.</string>
     <string name="usb_permission_denied">Разрешение USB отклонено. Разрешите доступ к USB для автоматического подключения.</string>
     <string name="use_white_background">Использовать белые обои главного экрана</string>
 
@@ -349,8 +349,8 @@
 
     <string name="static_bssid_enter_value">Введите BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">Беспроводной запуск приостановлен</string>
-    <string name="boot_loop_paused_generic">Устройство трижды подряд перезагрузилось вскоре после того, как Tourdeck запустило беспроводное подключение, поэтому на этот раз оно отключено. USB работает. Откройте приложение, чтобы включить его снова.</string>
-    <string name="boot_loop_paused_native_wifi_direct">Устройство трижды подряд перезагрузилось вскоре после того, как Tourdeck запустило беспроводное подключение, поэтому на этот раз оно отключено. На некоторых магнитолах чипсет Wi-Fi вызывает сбой всей системы, когда телефон подключается к сети Wi-Fi Direct. Переключите режим Android Auto на точку доступа магнитолы. USB работает.</string>
+    <string name="boot_loop_paused_generic">Устройство трижды подряд перезагрузилось вскоре после того, как TOUR DECK запустило беспроводное подключение, поэтому на этот раз оно отключено. USB работает. Откройте приложение, чтобы включить его снова.</string>
+    <string name="boot_loop_paused_native_wifi_direct">Устройство трижды подряд перезагрузилось вскоре после того, как TOUR DECK запустило беспроводное подключение, поэтому на этот раз оно отключено. На некоторых магнитолах чипсет Wi-Fi вызывает сбой всей системы, когда телефон подключается к сети Wi-Fi Direct. Переключите режим Android Auto на точку доступа магнитолы. USB работает.</string>
     <string name="external_bt_blink_refused_stock_enabled">Внешний Bluetooth-модуль: штатное приложение Car Link всё ещё включено. Отключите его (pm disable-user com.syu.carlink) или выберите другой канал Bluetooth.</string>
     <string name="external_bt_blink_refused_stock_running">Внешний модуль Bluetooth: штатное приложение Car Link отключено, но всё ещё работает. Перезагрузите устройство.</string>
     <string name="external_bt_blink_refused_root">Внешний модуль Bluetooth: для открытия канала модуля нужен root, но доступ root отклонён или недоступен.</string>
@@ -407,7 +407,7 @@
     <string name="show_only_phones">Показать только телефоны</string>
     <string name="no_paired_bt_devices">Сопряженные Bluetooth-устройства не найдены</string>
     <string name="screen_off_admin_label">Выключить экран</string>
-    <string name="screen_off_admin_description">Позволяет Tourdeck выключать экран при пропадании внешнего питания.</string>
+    <string name="screen_off_admin_description">Позволяет TOUR DECK выключать экран при пропадании внешнего питания.</string>
 
     <string name="device_specific_mcu_checking">Проверка доступа к MCU…</string>
     <string name="device_specific_mcu_unavailable">Доступ к MCU недоступен. Функция приостановки проекции при включении задней передачи отключена на этом устройстве.</string>
@@ -422,7 +422,7 @@
     <string name="device_specific_lynk_co_wifi_help">Проверено только на Lynk &amp; Co 09</string>
     <string name="device_specific_tengshi_sound">Исправить отсутствие звука Android Auto</string>
     <string name="device_specific_tengshi_sound_summary">Переключает звук устройства с радио на Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Включите, если Android Auto подключается, но звука нет, или если радио продолжает играть. При каждом открытии Android Auto приложение Tourdeck переключает звук устройства на Android. Оставьте выключенным, если слушаете через собственный Bluetooth автомобиля.</string>
+    <string name="device_specific_tengshi_sound_help">Включите, если Android Auto подключается, но звука нет, или если радио продолжает играть. При каждом открытии Android Auto приложение TOUR DECK переключает звук устройства на Android. Оставьте выключенным, если слушаете через собственный Bluetooth автомобиля.</string>
     <string name="device_specific_pause_projection_reverse">Приостанавливать проекцию Android Auto на задней передаче</string>
     <string name="device_specific_pause_projection_reverse_summary">Приостанавливать Android Auto при движении задним ходом.</string>
     <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto остаётся за изображением камеры, пока автомобиль едет задним ходом, и возвращается после. Для этого исправления нужна служба MainUI в ГУ.</string>
@@ -514,11 +514,11 @@
     <!-- Wi-Fi restart, Shizuku scan control and head unit Bluetooth -->
     <string name="hct_aa_wake_not_sent">Состояние подключения изменилось, поэтому повторное подключение телефона не началось. Повторите попытку, когда текущее подключение завершится.</string>
     <string name="hct_aa_selection_pending">Предыдущее подключение телефона ещё обрабатывается. Этот выбор его не заменил.</string>
-    <string name="hct_aa_wake_unconfirmed">Головное устройство не завершило подключение Android Auto. Выберите телефон ещё раз или подключите его заново в настройках Bluetooth. Tourdeck по-прежнему ожидает Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">Головное устройство не завершило подключение Android Auto. Выберите телефон ещё раз или подключите его заново в настройках Bluetooth. TOUR DECK по-прежнему ожидает Android Auto.</string>
     <string name="hct_aa_no_paired_phone">В списке Bluetooth головного устройства нет сохранённого телефона. Подключите телефон через приложение Bluetooth на головном устройстве, затем выберите его здесь.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth уже подключён. Ожидание, пока головное устройство откроет Android Auto. Текущее подключение не будет перезапущено.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth занят. Android Auto не будет перезапускать активный вызов или подключение.</string>
-    <string name="hct_aa_handoff_unavailable">Головное устройство не предоставило подключение Android Auto. Tourdeck остановил эту попытку.</string>
+    <string name="hct_aa_handoff_unavailable">Головное устройство не предоставило подключение Android Auto. TOUR DECK остановил эту попытку.</string>
     <string name="bt_manufacturer_devices_title">Устройства, сопряжённые через головное устройство</string>
     <string name="bt_manufacturer_devices_message">Головное устройство сохранило эти устройства в собственном списке Bluetooth:\n\n%1$s\n\nAndroid не показывает их как сопряжённые. Здесь их нельзя выбрать для триггеров Bluetooth Android или для пробуждения телефона. Этот сохранённый список не показывает, подключены ли устройства и доступно ли подключение Android Auto.</string>
     <string name="bt_manufacturer_devices_android_unavailable">Головное устройство сохранило эти устройства в собственном списке Bluetooth:\n\n%1$s\n\nСписок Bluetooth Android сейчас недоступен. Один этот сохранённый список нельзя использовать для триггеров Bluetooth Android или пробуждения телефона. Он не показывает, подключены ли устройства и доступно ли подключение Android Auto.</string>
@@ -537,7 +537,7 @@
     <string name="wifi_scan_summary_unsupported">Не поддерживается в этой версии Android при этом способе подключения</string>
     <string name="wifi_scan_summary_wifi_off">При использовании точки доступа обычный Wi-Fi должен быть выключен</string>
     <string name="wifi_scan_summary_start">Служба Shizuku не работает</string>
-    <string name="wifi_scan_summary_permission">Разрешите Tourdeck в Shizuku</string>
+    <string name="wifi_scan_summary_permission">Разрешите TOUR DECK в Shizuku</string>
     <string name="wifi_scan_summary_update">Обновите Shizuku, чтобы использовать эту опцию</string>
     <string name="wifi_scan_status_working">Обновление…</string>
     <string name="wifi_scan_summary_install">Shizuku не установлен</string>
@@ -546,7 +546,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Готово</string>
     <string name="wifi_scan_step_install">Установить Shizuku</string>
     <string name="wifi_scan_step_start">Запустить службу Shizuku</string>
-    <string name="wifi_scan_step_allow">Разрешить Tourdeck в Shizuku</string>
+    <string name="wifi_scan_step_allow">Разрешить TOUR DECK в Shizuku</string>
 
     <!-- Bluetooth relay (ESP32) -->
     <string name="esp32_relay_settings_disabled">Выкл.</string>

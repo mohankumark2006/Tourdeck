@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">選單</string>
     <string name="settings">設定</string>
     <string name="title_activity_settings">設定</string>
@@ -19,7 +19,7 @@
     <string name="no_apps_found">找不到應用程式</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">本機模式</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">移除</string>
     <string name="usb">USB</string>
     <string name="wifi">Wi-Fi</string>
@@ -162,7 +162,7 @@
     <string name="usb_disconnect_toast">Android Auto 已中斷連線：與手機的 USB 連線失敗。如果經常發生，請嘗試更換傳輸線、USB 連接埠，或使用 USB 集線器。</string>
     <string name="reset_usb_option">重設 USB 連線</string>
     <string name="reset_usb_timeout">找不到 USB 裝置，請檢查連線。</string>
-    <string name="notification_service_running">Tourdeck 執行中</string>
+    <string name="notification_service_running">TOUR DECK 執行中</string>
     <string name="notification_projection_active">正在投射 Android Auto</string>
     <string name="shortcut_connect_title">連線</string>
     <string name="shortcut_connect_desc">自動連線至上次使用的手機</string>
@@ -211,7 +211,7 @@
     <string name="nav_action_destination">抵達</string>
     <string name="monochrome_icons_description">在深色或極致深色模式下，主畫面使用灰階圖示。</string>
     <string name="overlay_permission_required">自動啟動需要「重疊顯示於其他應用程式上方」權限</string>
-    <string name="usb_access_needed">Tourdeck 無法存取此 USB 裝置。請按 USB 以允許。若因此開啟了其他應用程式，請在 Android 設定中清除該應用程式的 USB 預設值。</string>
+    <string name="usb_access_needed">TOUR DECK 無法存取此 USB 裝置。請按 USB 以允許。若因此開啟了其他應用程式，請在 Android 設定中清除該應用程式的 USB 預設值。</string>
     <string name="usb_permission_denied">USB 權限遭拒。請允許 USB 存取權，以便自動連線。</string>
     <string name="use_white_background">使用白色主畫面桌布</string>
 
@@ -349,8 +349,8 @@
 
     <string name="static_bssid_enter_value">輸入 BSSID (XX:XX:XX:XX:XX:XX)</string>
     <string name="boot_loop_paused_title">無線啟動已暫停</string>
-    <string name="boot_loop_paused_generic">Tourdeck 啟動無線功能後不久，此裝置連續重新啟動了三次，因此這次沒有開啟無線功能。USB 仍可使用。開啟應用程式即可重新啟用。</string>
-    <string name="boot_loop_paused_native_wifi_direct">Tourdeck 啟動無線功能後不久，此裝置連續重新啟動了三次，因此這次沒有開啟無線功能。部分車機的 Wi-Fi 晶片在手機加入 Wi-Fi Direct 網路時，會讓整個系統當機。請嘗試將 Android Auto 模式改為車機熱點。USB 仍可使用。</string>
+    <string name="boot_loop_paused_generic">TOUR DECK 啟動無線功能後不久，此裝置連續重新啟動了三次，因此這次沒有開啟無線功能。USB 仍可使用。開啟應用程式即可重新啟用。</string>
+    <string name="boot_loop_paused_native_wifi_direct">TOUR DECK 啟動無線功能後不久，此裝置連續重新啟動了三次，因此這次沒有開啟無線功能。部分車機的 Wi-Fi 晶片在手機加入 Wi-Fi Direct 網路時，會讓整個系統當機。請嘗試將 Android Auto 模式改為車機熱點。USB 仍可使用。</string>
     <string name="external_bt_blink_refused_stock_enabled">外部藍牙模組：原廠 Car Link 應用程式仍為啟用狀態。請停用它(pm disable-user com.syu.carlink)，或選擇其他藍牙連線。</string>
     <string name="external_bt_blink_refused_stock_running">外接藍牙模組：原廠 Car Link 應用程式已停用但仍在執行。請重新啟動本機。</string>
     <string name="external_bt_blink_refused_root">外接藍牙模組：開啟模組通道需要本機的 root 權限，但 root 存取遭拒或無法使用。</string>
@@ -407,7 +407,7 @@
     <string name="show_only_phones">僅顯示手機</string>
     <string name="no_paired_bt_devices">找不到已配對的藍牙裝置</string>
     <string name="screen_off_admin_label">關閉螢幕</string>
-    <string name="screen_off_admin_description">允許 Tourdeck 在外部電源中斷時關閉螢幕。</string>
+    <string name="screen_off_admin_description">允許 TOUR DECK 在外部電源中斷時關閉螢幕。</string>
 
     <string name="device_specific_mcu_checking">正在檢查 MCU 存取權限...</string>
     <string name="device_specific_mcu_unavailable">無法存取 MCU。此裝置已停用排入倒車檔時暫停投影的功能。</string>
@@ -504,11 +504,11 @@
     <!-- Wi-Fi restart, Shizuku scan control and head unit Bluetooth -->
     <string name="hct_aa_wake_not_sent">連線狀態已變更，因此未開始重新連接手機。請在目前的連線作業結束後再試一次。</string>
     <string name="hct_aa_selection_pending">上一次的手機連線仍在處理中。這次的選擇並未取代它。</string>
-    <string name="hct_aa_wake_unconfirmed">主機尚未完成 Android Auto 連線。請重新選取手機以再試一次，或從手機的藍牙設定重新連線。Tourdeck 仍在等候 Android Auto。</string>
+    <string name="hct_aa_wake_unconfirmed">主機尚未完成 Android Auto 連線。請重新選取手機以再試一次，或從手機的藍牙設定重新連線。TOUR DECK 仍在等候 Android Auto。</string>
     <string name="hct_aa_no_paired_phone">主機的藍牙清單中找不到已儲存的手機。請使用主機的藍牙應用程式配對手機，再於此處選取。</string>
     <string name="hct_aa_waiting_existing_bluetooth">藍牙已連線。正在等候主機開啟 Android Auto，不會重新啟動現有連線。</string>
     <string name="hct_aa_bluetooth_busy">藍牙忙碌中。Android Auto 不會重新啟動進行中的通話或連線。</string>
-    <string name="hct_aa_handoff_unavailable">主機未提供 Android Auto 連線。Tourdeck 已停止這次嘗試。</string>
+    <string name="hct_aa_handoff_unavailable">主機未提供 Android Auto 連線。TOUR DECK 已停止這次嘗試。</string>
     <string name="bt_manufacturer_devices_title">透過主機配對的裝置</string>
     <string name="bt_manufacturer_devices_message">主機已將下列裝置儲存在自己的藍牙清單中：\n\n%1$s\n\nAndroid 並未將它們列為已配對。在此無法將它們選為 Android 藍牙觸發條件，也無法用來喚醒手機。這份儲存的清單無法顯示裝置是否已連線，也無法顯示 Android Auto 連線是否可用。</string>
     <string name="bt_manufacturer_devices_android_unavailable">主機已將下列裝置儲存在自己的藍牙清單中：\n\n%1$s\n\nAndroid 藍牙清單目前無法使用。光憑這份儲存的清單，無法用於 Android 藍牙觸發條件或喚醒手機。它也無法顯示裝置是否已連線，或 Android Auto 連線是否可用。</string>
@@ -527,7 +527,7 @@
     <string name="wifi_scan_summary_unsupported">此 Android 版本在這種連線方式下不受支援</string>
     <string name="wifi_scan_summary_wifi_off">使用無線基地台時必須關閉一般 Wi-Fi</string>
     <string name="wifi_scan_summary_start">Shizuku 服務未執行</string>
-    <string name="wifi_scan_summary_permission">在 Shizuku 中允許 Tourdeck</string>
+    <string name="wifi_scan_summary_permission">在 Shizuku 中允許 TOUR DECK</string>
     <string name="wifi_scan_summary_update">請更新 Shizuku 以使用此選項</string>
     <string name="wifi_scan_status_working">正在更新…</string>
     <string name="wifi_scan_summary_install">未安裝 Shizuku</string>
@@ -536,7 +536,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · 完成</string>
     <string name="wifi_scan_step_install">安裝 Shizuku</string>
     <string name="wifi_scan_step_start">啟動 Shizuku 服務</string>
-    <string name="wifi_scan_step_allow">在 Shizuku 中允許 Tourdeck</string>
+    <string name="wifi_scan_step_allow">在 Shizuku 中允許 TOUR DECK</string>
 
     <!-- Bluetooth relay (ESP32) -->
     <string name="esp32_relay_settings_disabled">關閉</string>
@@ -565,7 +565,7 @@
     <string name="device_specific_lynk_co_wifi_help">僅在 Lynk &amp; Co 09 上測試過。</string>
     <string name="device_specific_tengshi_sound">修正 Android Auto 沒有聲音</string>
     <string name="device_specific_tengshi_sound_summary">將主機的聲音從收音機切換到 Android Auto。</string>
-    <string name="device_specific_tengshi_sound_help">如果 Android Auto 已連線但沒有聲音，或收音機仍在播放，請開啟此項。每次開啟 Android Auto 時，Tourdeck 都會將主機的聲音切換到 Android。如果您透過車輛本身的藍牙收聽，請保持關閉。</string>
+    <string name="device_specific_tengshi_sound_help">如果 Android Auto 已連線但沒有聲音，或收音機仍在播放，請開啟此項。每次開啟 Android Auto 時，TOUR DECK 都會將主機的聲音切換到 Android。如果您透過車輛本身的藍牙收聽，請保持關閉。</string>
     <string name="category_carplay">Apple CarPlay</string>
     <string name="projection_platform_android_auto">Android Auto</string>
     <string name="home_title_carplay_ready">連接您的 iPhone</string>

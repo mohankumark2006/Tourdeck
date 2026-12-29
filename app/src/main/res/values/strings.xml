@@ -1,15 +1,15 @@
 <resources>
     <string name="hct_aa_wake_not_sent">The connection state changed, so the phone reconnect was not started. Try again after the current connection activity finishes.</string>
     <string name="hct_aa_selection_pending">The previous phone connection is still being handled. This selection has not replaced it.</string>
-    <string name="hct_aa_wake_unconfirmed">The head unit has not completed the Android Auto connection. Select the phone again to retry, or reconnect it from its Bluetooth settings. Tourdeck is still listening for Android Auto.</string>
+    <string name="hct_aa_wake_unconfirmed">The head unit has not completed the Android Auto connection. Select the phone again to retry, or reconnect it from its Bluetooth settings. TOUR DECK is still listening for Android Auto.</string>
     <string name="hct_aa_no_paired_phone">No saved phone was found in the head unit’s Bluetooth list. Pair your phone using the head unit’s Bluetooth app, then select it here.</string>
     <string name="hct_aa_waiting_existing_bluetooth">Bluetooth is already connected. Waiting for the head unit to open Android Auto; the existing connection will not be restarted.</string>
     <string name="hct_aa_bluetooth_busy">Bluetooth is busy. Android Auto will not restart an active call or connection.</string>
-    <string name="hct_aa_handoff_unavailable">The head unit has not provided an Android Auto connection. Tourdeck has stopped this attempt.</string>
+    <string name="hct_aa_handoff_unavailable">The head unit has not provided an Android Auto connection. TOUR DECK has stopped this attempt.</string>
     <string name="bt_manufacturer_devices_title">Devices paired through the head unit</string>
     <string name="bt_manufacturer_devices_message">The head unit saved these devices in its own Bluetooth list:\n\n%1$s\n\nAndroid does not list them as paired. They cannot be selected for Android Bluetooth triggers or phone wake-up here. This saved list does not tell us whether they are connected or whether an Android Auto connection is available.</string>
     <string name="bt_manufacturer_devices_android_unavailable">The head unit saved these devices in its own Bluetooth list:\n\n%1$s\n\nThe Android Bluetooth list is currently unavailable. This saved list alone cannot be used for Android Bluetooth triggers or phone wake-up. It does not tell us whether these devices are connected or whether an Android Auto connection is available.</string>
-    <string name="app_name">Tourdeck</string>
+    <string name="app_name">TOUR DECK</string>
     <string name="menu">Menu</string>
     <string name="settings">Settings</string>
 
@@ -106,7 +106,7 @@
     <string name="no_apps_found">No applications found</string>
     <string name="video">Android Auto</string>
     <string name="self_mode">Self Mode</string>
-    <string name="title">Tourdeck</string>
+    <string name="title">TOUR DECK</string>
     <string name="remove">Remove</string>
     <string name="usb">USB</string>
     <string name="wifi">WiFi</string>
@@ -193,7 +193,7 @@
     <string name="auto_start_offer_countdown">No in %1$ds</string>
     <string name="no_paired_bt_devices">No paired Bluetooth devices found</string>
     <string name="screen_off_admin_label">Turn the screen off</string>
-    <string name="screen_off_admin_description">Lets Tourdeck turn the screen off when external power is lost.</string>
+    <string name="screen_off_admin_description">Lets TOUR DECK turn the screen off when external power is lost.</string>
     <string name="auto_start_wifi_ssid_description">Start only when connected to this WiFi SSID.</string>
     <string name="overlay_permission_title">Background Start Permission</string>
     <string name="open_settings">Settings</string>
@@ -230,7 +230,7 @@
     <string name="device_specific_lynk_co_wifi_help">Tested on Lynk &amp; Co 09 only.</string>
     <string name="device_specific_tengshi_sound">Fix missing Android Auto sound</string>
     <string name="device_specific_tengshi_sound_summary">Switches the unit\'s sound from the radio to Android Auto.</string>
-    <string name="device_specific_tengshi_sound_help">Turn this on if Android Auto connects but you hear no sound, or if the radio keeps playing. Each time Android Auto opens, Tourdeck switches the unit\'s sound to Android. Leave it off if you listen through the car\'s own Bluetooth.</string>
+    <string name="device_specific_tengshi_sound_help">Turn this on if Android Auto connects but you hear no sound, or if the radio keeps playing. Each time Android Auto opens, TOUR DECK switches the unit\'s sound to Android. Leave it off if you listen through the car\'s own Bluetooth.</string>
     <string name="device_specific_pause_projection_reverse">Pause Android Auto projection on Reverse gear</string>
     <string name="device_specific_pause_projection_reverse_summary">Pause Android Auto while the car is in Reverse.</string>
     <string name="device_specific_pause_projection_reverse_tengshi_help">Android Auto stays behind the rear camera while the car is in Reverse and comes back after it. The fix needs the unit\'s MainUI service.</string>
@@ -337,10 +337,10 @@
     <string name="usb_disconnect_toast">Android Auto disconnected: the USB connection to the phone failed. If it happens often, try another cable, another USB port or a USB hub.</string>
     <string name="reset_usb_option">Reset USB Connection</string>
     <string name="reset_usb_timeout">USB device not found. Please check the connection.</string>
-    <string name="notification_service_running">Tourdeck is running</string>
+    <string name="notification_service_running">TOUR DECK is running</string>
     <string name="boot_loop_paused_title">Wireless start-up paused</string>
-    <string name="boot_loop_paused_generic">This device restarted three times in a row shortly after Tourdeck started wireless, so wireless was left off this time. USB still works. Open the app to turn it back on.</string>
-    <string name="boot_loop_paused_native_wifi_direct">This device restarted three times in a row shortly after Tourdeck started wireless, so wireless was left off this time. On some head units the WiFi chipset takes the whole system down when a phone joins a WiFi Direct network. Try switching Android Auto mode to the head unit hotspot. USB still works.</string>
+    <string name="boot_loop_paused_generic">This device restarted three times in a row shortly after TOUR DECK started wireless, so wireless was left off this time. USB still works. Open the app to turn it back on.</string>
+    <string name="boot_loop_paused_native_wifi_direct">This device restarted three times in a row shortly after TOUR DECK started wireless, so wireless was left off this time. On some head units the WiFi chipset takes the whole system down when a phone joins a WiFi Direct network. Try switching Android Auto mode to the head unit hotspot. USB still works.</string>
     <string name="notification_projection_active">Android Auto projection is active</string>
     <string name="shortcut_connect_title">Connect</string>
     <string name="shortcut_connect_desc">Auto-connect to last phone</string>
@@ -394,7 +394,7 @@
 
     <!-- Auto-start permission strings -->
     <string name="overlay_permission_required">Auto-start requires \'Display over other apps\' permission</string>
-    <string name="usb_access_needed">Tourdeck has no access to this USB device. Press USB to allow it. If another app opens for it, clear that app\'s USB default in Android settings.</string>
+    <string name="usb_access_needed">TOUR DECK has no access to this USB device. Press USB to allow it. If another app opens for it, clear that app\'s USB default in Android settings.</string>
     <string name="usb_permission_denied">USB permission denied. Please allow USB access to connect automatically.</string>
 
     <!-- Theme -->
@@ -623,7 +623,7 @@
     <string name="wifi_scan_summary_unsupported">Not supported on this Android version with this connection method</string>
     <string name="wifi_scan_summary_wifi_off">Regular Wi-Fi must be off when using the hotspot</string>
     <string name="wifi_scan_summary_start">Shizuku service not running</string>
-    <string name="wifi_scan_summary_permission">Allow Tourdeck in Shizuku</string>
+    <string name="wifi_scan_summary_permission">Allow TOUR DECK in Shizuku</string>
     <string name="wifi_scan_summary_update">Update Shizuku to use this option</string>
     <string name="wifi_scan_status_working">Updating…</string>
     <string name="wifi_scan_summary_install">Shizuku not installed</string>
@@ -632,7 +632,7 @@
     <string name="wifi_scan_step_done">%1$d. %2$s · Done</string>
     <string name="wifi_scan_step_install">Install Shizuku</string>
     <string name="wifi_scan_step_start">Start the Shizuku service</string>
-    <string name="wifi_scan_step_allow">Allow Tourdeck in Shizuku</string>
+    <string name="wifi_scan_step_allow">Allow TOUR DECK in Shizuku</string>
 
     <string name="home_wifi_not_connected">WiFi not connected</string>
     <string name="home_wifi_off">WiFi is off</string>
