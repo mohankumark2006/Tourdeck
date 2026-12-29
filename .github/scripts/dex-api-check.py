@@ -12,7 +12,7 @@ import tempfile
 import xml.etree.ElementTree as ET
 import zipfile
 
-OWN = "Lcom/andrerinas/"
+OWN = "Lapp/tourdeck/"
 REF = re.compile(r"\|[0-9a-f]+: (?:invoke-[a-z/-]+|new-instance|new-array|const-class|check-cast|instance-of|[si](?:get|put)[a-z-]*) [^L]*(L(?:java|javax)/[^;]+);(?:\.([^:\s]+):(\S+))?")
 METHOD = re.compile(r"\|\[[0-9a-f]+\] (\S+)$")
 

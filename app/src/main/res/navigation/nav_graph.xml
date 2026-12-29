@@ -6,7 +6,7 @@
 
     <fragment
         android:id="@+id/homeFragment"
-        android:name="com.andrerinas.openheadunit.main.HomeFragment"
+        android:name="app.tourdeck.main.HomeFragment"
         android:label="@string/app_name">
         <action
             android:id="@+id/action_homeFragment_to_usbListFragment"
@@ -33,7 +33,7 @@
 
     <fragment
         android:id="@+id/settingsFragment"
-        android:name="com.andrerinas.openheadunit.main.SettingsFragment"
+        android:name="app.tourdeck.main.SettingsFragment"
         android:label="@string/settings">
         <action
             android:id="@+id/action_settingsFragment_to_keymapFragment"
@@ -168,7 +168,7 @@
 
     <fragment
         android:id="@+id/keymapFragment"
-        android:name="com.andrerinas.openheadunit.main.KeymapFragment"
+        android:name="app.tourdeck.main.KeymapFragment"
         android:label="@string/keymap">
         <action
             android:id="@+id/action_keymapFragment_to_actionPickerFragment"
@@ -181,7 +181,7 @@
 
     <fragment
         android:id="@+id/gesturesFragment"
-        android:name="com.andrerinas.openheadunit.main.GesturesFragment"
+        android:name="app.tourdeck.main.GesturesFragment"
         android:label="@string/gestures">
         <action
             android:id="@+id/action_gesturesFragment_to_actionPickerFragment"
@@ -194,7 +194,7 @@
 
     <fragment
         android:id="@+id/actionPickerFragment"
-        android:name="com.andrerinas.openheadunit.main.ActionPickerFragment"
+        android:name="app.tourdeck.main.ActionPickerFragment"
         android:label="@string/action_picker_title">
         <action
             android:id="@+id/action_actionPickerFragment_to_appDrawerFragment"
@@ -207,42 +207,42 @@
 
     <fragment
         android:id="@+id/permissionsFragment"
-        android:name="com.andrerinas.openheadunit.main.PermissionsFragment"
+        android:name="app.tourdeck.main.PermissionsFragment"
         android:label="@string/permissions" />
 
     <fragment
         android:id="@+id/aboutFragment"
-        android:name="com.andrerinas.openheadunit.main.AboutFragment"
+        android:name="app.tourdeck.main.AboutFragment"
         android:label="@string/about" />
 
     <fragment
         android:id="@+id/supportFragment"
-        android:name="com.andrerinas.openheadunit.main.SupportFragment"
+        android:name="app.tourdeck.main.SupportFragment"
         android:label="@string/support" />
 
     <fragment
         android:id="@+id/autoConnectFragment"
-        android:name="com.andrerinas.openheadunit.main.AutoConnectFragment"
+        android:name="app.tourdeck.main.AutoConnectFragment"
         android:label="@string/auto_connect_settings" />
 
     <fragment
         android:id="@+id/dpiSettingsFragment"
-        android:name="com.andrerinas.openheadunit.main.DpiSettingsFragment"
+        android:name="app.tourdeck.main.DpiSettingsFragment"
         android:label="@string/dpi" />
 
     <fragment
         android:id="@+id/performanceOverlaySettingsFragment"
-        android:name="com.andrerinas.openheadunit.main.PerformanceOverlaySettingsFragment"
+        android:name="app.tourdeck.main.PerformanceOverlaySettingsFragment"
         android:label="@string/performance_overlay_settings" />
 
     <fragment
         android:id="@+id/deviceSpecificSettingsFragment"
-        android:name="com.andrerinas.openheadunit.main.DeviceSpecificSettingsFragment"
+        android:name="app.tourdeck.main.DeviceSpecificSettingsFragment"
         android:label="@string/device_specific_settings" />
 
     <fragment
         android:id="@+id/darkModeFragment"
-        android:name="com.andrerinas.openheadunit.main.DarkModeFragment"
+        android:name="app.tourdeck.main.DarkModeFragment"
         android:label="@string/dark_mode_settings">
         <action
             android:id="@+id/action_darkModeFragment_to_locationsFragment"
@@ -262,7 +262,7 @@
 
     <fragment
         android:id="@+id/locationsFragment"
-        android:name="com.andrerinas.openheadunit.main.LocationsFragment"
+        android:name="app.tourdeck.main.LocationsFragment"
         android:label="@string/geofence_locations_title">
         <action
             android:id="@+id/action_locationsFragment_to_mapPickerFragment"
@@ -275,7 +275,7 @@
 
     <fragment
         android:id="@+id/mapPickerFragment"
-        android:name="com.andrerinas.openheadunit.main.MapPickerFragment"
+        android:name="app.tourdeck.main.MapPickerFragment"
         android:label="@string/geofence_pick_location">
         <argument
             android:name="mode"
@@ -290,61 +290,61 @@
 
     <fragment
         android:id="@+id/autoStartFragment"
-        android:name="com.andrerinas.openheadunit.main.AutoStartFragment"
+        android:name="app.tourdeck.main.AutoStartFragment"
         android:label="@string/auto_start_settings" />
 
     <fragment
         android:id="@+id/vehicleInfoFragment"
-        android:name="com.andrerinas.openheadunit.main.VehicleInfoFragment"
+        android:name="app.tourdeck.main.VehicleInfoFragment"
         android:label="@string/vehicle_info_settings" />
 
     <fragment
         android:id="@+id/loadingScreenFragment"
-        android:name="com.andrerinas.openheadunit.main.LoadingScreenFragment"
+        android:name="app.tourdeck.main.LoadingScreenFragment"
         android:label="@string/loading_screen" />
 
     <fragment
         android:id="@+id/usbListFragment"
-        android:name="com.andrerinas.openheadunit.main.UsbListFragment"
+        android:name="app.tourdeck.main.UsbListFragment"
         android:label="@string/usb" />
 
     <fragment
         android:id="@+id/networkListFragment"
-        android:name="com.andrerinas.openheadunit.main.NetworkListFragment"
+        android:name="app.tourdeck.main.NetworkListFragment"
         android:label="@string/wifi" />
 
     <fragment
         android:id="@+id/micSettingsFragment"
-        android:name="com.andrerinas.openheadunit.main.MicSettingsFragment"
+        android:name="app.tourdeck.main.MicSettingsFragment"
         android:label="@string/microphone_settings" />
 
     <fragment
         android:id="@+id/displaysSettingsFragment"
-        android:name="com.andrerinas.openheadunit.main.DisplaysSettingsFragment"
+        android:name="app.tourdeck.main.DisplaysSettingsFragment"
         android:label="@string/displays" />
 
     <fragment
         android:id="@+id/esp32RelaySettingsFragment"
-        android:name="com.andrerinas.openheadunit.main.Esp32RelaySettingsFragment"
+        android:name="app.tourdeck.main.Esp32RelaySettingsFragment"
         android:label="@string/esp32_relay_settings_title" />
 
     <fragment
         android:id="@+id/audioStreamSettingsFragment"
-        android:name="com.andrerinas.openheadunit.main.AudioStreamSettingsFragment"
+        android:name="app.tourdeck.main.AudioStreamSettingsFragment"
         android:label="@string/audio_stream_settings" />
 
     <fragment
         android:id="@+id/customizationFragment"
-        android:name="com.andrerinas.openheadunit.main.CustomizationFragment"
+        android:name="app.tourdeck.main.CustomizationFragment"
         android:label="@string/customization_title" />
 
     <fragment
         android:id="@+id/appDrawerFragment"
-        android:name="com.andrerinas.openheadunit.main.AppDrawerFragment"
+        android:name="app.tourdeck.main.AppDrawerFragment"
         android:label="@string/apps" />
 
     <fragment
         android:id="@+id/wifiScanSettingsFragment"
-        android:name="com.andrerinas.openheadunit.connection.wifi.scan.WifiScanSettingsFragment"
+        android:name="app.tourdeck.connection.wifi.scan.WifiScanSettingsFragment"
         android:label="@string/wifi_scan_title" />
 </navigation>

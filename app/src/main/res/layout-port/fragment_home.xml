@@ -18,7 +18,7 @@
 
     <!-- The pages: the main one from this file, the rest added by HomeFragment.renderPages. The
          dots under them only show with more than one page. -->
-    <com.andrerinas.openheadunit.main.HomePager
+    <app.tourdeck.main.HomePager
         android:id="@+id/home_pager"
         android:layout_width="match_parent"
         android:layout_height="0dp"
@@ -38,7 +38,7 @@
 
         </LinearLayout>
 
-    </com.andrerinas.openheadunit.main.HomePager>
+    </app.tourdeck.main.HomePager>
 
     <include layout="@layout/view_home_page_dots" />
 
@@ -61,7 +61,7 @@
             <ImageView
                 style="@style/HomeTileIcon"
                 app:srcCompat="@drawable/ic_usb_white" />
-            <com.andrerinas.openheadunit.view.WordFitTextView
+            <app.tourdeck.view.WordFitTextView
                 style="@style/HomeTileLabel.Wrap"
                 android:text="@string/usb" />
         </LinearLayout>
@@ -74,7 +74,7 @@
             <ImageView
                 style="@style/HomeTileIcon"
                 app:srcCompat="@drawable/ic_network_wifi_white" />
-            <com.andrerinas.openheadunit.view.WordFitTextView
+            <app.tourdeck.view.WordFitTextView
                 style="@style/HomeTileLabel.Wrap"
                 android:text="@string/wifi" />
         </LinearLayout>
@@ -87,7 +87,7 @@
             <ImageView
                 style="@style/HomeTileIcon"
                 app:srcCompat="@drawable/ic_launch_white" />
-            <com.andrerinas.openheadunit.view.WordFitTextView
+            <app.tourdeck.view.WordFitTextView
                 style="@style/HomeTileLabel.Wrap"
                 android:text="@string/self_mode" />
         </LinearLayout>
@@ -100,7 +100,7 @@
             <ImageView
                 style="@style/HomeTileIcon"
                 app:srcCompat="@drawable/ic_settings_white" />
-            <com.andrerinas.openheadunit.view.WordFitTextView
+            <app.tourdeck.view.WordFitTextView
                 style="@style/HomeTileLabel.Wrap"
                 android:text="@string/settings" />
         </LinearLayout>
@@ -113,7 +113,7 @@
             <ImageView
                 style="@style/HomeTileIcon"
                 app:srcCompat="@drawable/ic_power_white" />
-            <com.andrerinas.openheadunit.view.WordFitTextView
+            <app.tourdeck.view.WordFitTextView
                 style="@style/HomeTileLabel.Wrap"
                 android:text="@string/exit" />
         </LinearLayout>
@@ -127,7 +127,7 @@
             <ImageView
                 style="@style/HomeTileIcon"
                 app:srcCompat="@drawable/ic_apps" />
-            <com.andrerinas.openheadunit.view.WordFitTextView
+            <app.tourdeck.view.WordFitTextView
                 style="@style/HomeTileLabel.Wrap"
                 android:text="@string/home_all_apps" />
         </LinearLayout>

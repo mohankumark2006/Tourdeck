@@ -88,7 +88,7 @@ endif()
 
 target_link_libraries(hur_soft_video PRIVATE ${log-lib} ${android-lib})
 
-# Time correction is optional; the OHU matcher has no native dependency.
+# Time correction is optional; the Tourdeck matcher has no native dependency.
 add_library(hur_time_stretch SHARED audio_time_stretcher.cpp audio_time_stretcher_jni.cpp)
 target_compile_features(hur_time_stretch PRIVATE cxx_std_17)
 target_compile_options(hur_time_stretch PRIVATE -O3 -Wall -Wextra -Werror -fno-exceptions -fno-rtti)

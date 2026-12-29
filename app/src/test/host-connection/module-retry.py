@@ -13,7 +13,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-SRC = ROOT / 'app/src/main/java/com/andrerinas/openheadunit'
+SRC = ROOT / 'app/src/main/java/app/tourdeck'
 OUT = ROOT / 'build/host-connection/module-retry'
 OUT.mkdir(parents=True, exist_ok=True)
 methods = {}
@@ -157,7 +157,7 @@ code = code.replace('// BUTTON_BRANCH', member('aap/AapService.kt',
 (OUT / 'Fixture.kt').write_text(code)
 policy = (SRC / 'connection/wifi/modes/nativeaa/ModuleRearmPolicy.kt').read_text()
 (OUT / 'ModuleRearmPolicy.kt').write_text(policy.replace(
-    'package com.andrerinas.openheadunit.connection.wifi.modes.nativeaa', 'package moduleretry'))
+    'package app.tourdeck.connection.wifi.modes.nativeaa', 'package moduleretry'))
 (OUT / 'extracted-method-sha256.json').write_text(json.dumps(methods, indent=2))
 toolchain = json.loads((OUT.parent / 'toolchain.json').read_text())
 cp = os.pathsep.join(item['path'] for item in toolchain['jars'])

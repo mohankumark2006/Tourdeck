@@ -1,5 +1,5 @@
 #!/bin/sh
-# Turns this board's USB port into an Open Headunit USB display and starts the receiver.
+# Turns this board's USB port into an Tourdeck USB display and starts the receiver.
 # Run as root. Needs the port in device mode: on a Raspberry Pi, `dtoverlay=dwc2,dr_mode=peripheral`
 # in /boot/firmware/config.txt, then a reboot. Extra arguments go to ohu_display_gadget.py, e.g.
 #   sudo ./setup-gadget.sh --width 1280 --height 720 --dpi 213
@@ -30,8 +30,8 @@ echo 0x0100 > bcdDevice
 echo 0x0200 > bcdUSB
 mkdir -p strings/0x409
 echo "ohud-$(cat /etc/machine-id 2>/dev/null | cut -c1-8)" > strings/0x409/serialnumber
-echo "Open Headunit DIY" > strings/0x409/manufacturer
-echo "Open Headunit Display" > strings/0x409/product
+echo "Tourdeck DIY" > strings/0x409/manufacturer
+echo "Tourdeck Display" > strings/0x409/product
 mkdir -p configs/c.1/strings/0x409
 echo "display" > configs/c.1/strings/0x409/configuration
 echo 250 > configs/c.1/MaxPower

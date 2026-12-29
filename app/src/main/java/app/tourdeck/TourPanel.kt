@@ -12,9 +12,9 @@ import android.view.ViewGroup
 import android.widget.FrameLayout
 import android.widget.TextView
 import androidx.core.content.ContextCompat
-import com.andrerinas.openheadunit.App
-import com.andrerinas.openheadunit.R
-import com.andrerinas.openheadunit.utils.Settings
+import app.tourdeck.App
+import app.tourdeck.R
+import app.tourdeck.utils.Settings
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
 import kotlin.math.roundToInt
 

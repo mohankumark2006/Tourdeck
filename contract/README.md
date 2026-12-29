@@ -1,6 +1,6 @@
-# Automating Open Headunit
+# Automating Tourdeck
 
-Open Headunit can be driven from Tasker, MacroDroid, a launcher shortcut or `adb`, and it reports
+Tourdeck can be driven from Tasker, MacroDroid, a launcher shortcut or `adb`, and it reports
 what the projection session is doing so a macro can react to it.
 
 ## The one thing that trips everybody up
@@ -9,10 +9,10 @@ The **package** and the **action prefix** are different, on purpose:
 
 | | |
 |---|---|
-| package (applicationId) | `com.andrerinas.headunitrevived` |
-| action prefix (namespace) | `com.andrerinas.openheadunit` |
+| package (applicationId) | `app.tourdeck.auto` |
+| action prefix (namespace) | `app.tourdeck` |
 
-The app kept its original Play Store listing when it was renamed, so the two never matched. Using
+The app ID and the code package are separate names. Using
 the wrong one silently does nothing — there is no error. Copy the lines below rather than typing
 them.
 
@@ -21,11 +21,11 @@ them.
 Everything goes to one receiver:
 
 ```
-com.andrerinas.headunitrevived/com.andrerinas.openheadunit.automation.AutomationReceiver
+app.tourdeck.auto/app.tourdeck.automation.AutomationReceiver
 ```
 
 **Tasker**: Action → Misc → Send Intent. Set *Target* to **Broadcast Receiver**, *Action* to the
-action you want, *Package* to `com.andrerinas.headunitrevived`, *Class* to the receiver above.
+action you want, *Package* to `app.tourdeck.auto`, *Class* to the receiver above.
 Targeting a broadcast receiver is what lets this work without granting Tasker "Display over other
 apps" — an activity target needs it on Android 10 and up.
 
@@ -35,10 +35,10 @@ extras with explicit types; Tasker allows two.
 **adb**:
 
 ```bash
-PKG=com.andrerinas.headunitrevived
-RX=$PKG/com.andrerinas.openheadunit.automation.AutomationReceiver
+PKG=app.tourdeck.auto
+RX=$PKG/app.tourdeck.automation.AutomationReceiver
 
-adb shell am broadcast -n $RX -a com.andrerinas.openheadunit.ACTION_QUERY_STATE
+adb shell am broadcast -n $RX -a app.tourdeck.ACTION_QUERY_STATE
 ```
 
 `am` sends ordered, so the reply comes back as JSON on the `data=` field. Tasker's Send Intent is
@@ -48,7 +48,7 @@ not ordered and cannot read a reply — a Tasker task watches the session broadc
 
 Open to any caller, like the steering-wheel key receivers already are.
 
-| Action (prefix `com.andrerinas.openheadunit.`) | Extras | Does |
+| Action (prefix `app.tourdeck.`) | Extras | Does |
 |---|---|---|
 | `ACTION_CONNECT` | `ip`, `mac`, `device_name` (all optional), `no_ui` | With `ip`, opens a session to Android Auto's head unit server on 5277. Else with `mac` or `device_name`, wakes that paired phone for Native AA (a USB session in progress outranks the wake). Else checks USB. |
 | `ACTION_DISCONNECT` | | Ends the session. |
@@ -77,7 +77,7 @@ It applies to the next raise only, so an ordinary reconnect still comes to the f
 options; without it these are refused and the reply says so. Connecting and disconnecting are
 unaffected.
 
-| Action (prefix `com.andrerinas.openheadunit.`) | Extras | Does |
+| Action (prefix `app.tourdeck.`) | Extras | Does |
 |---|---|---|
 | `ACTION_SET_SETTINGS` | `json` or `path` | Applies a settings backup. Same format the in-app export writes. |
 | `ACTION_GET_SETTINGS` | `path` (optional) | Replies with the settings, or writes them to `path`. Credential-bearing keys are withheld; see below. |
@@ -104,7 +104,7 @@ that needed it, and any app on the device can send these:
 
 ## Reacting to the session
 
-The app broadcasts `com.andrerinas.headunitrevived.SESSION_STATE` whenever the session changes.
+The app broadcasts `app.tourdeck.auto.SESSION_STATE` whenever the session changes.
 It is implicit and needs no permission, so **Tasker's *Intent Received* event works directly** —
 this is the answer to "how do I tell whether Android Auto is actually running on the head unit",
 which nothing else on the device reports (`%UIMODE` does not change for a head unit).
@@ -126,7 +126,7 @@ does not name the phone.
 Watch it from a shell with:
 
 ```bash
-adb shell am broadcast -a com.andrerinas.headunitrevived.SESSION_STATE --receiver-foreground
+adb shell am broadcast -a app.tourdeck.auto.SESSION_STATE --receiver-foreground
 ```
 
 or just read the log — every event also prints as `AapService: session state <state>`.
@@ -136,15 +136,15 @@ or just read the log — every event also prints as `AapService: session state <
 Still supported and unchanged:
 
 ```bash
-adb shell am start -a android.intent.action.VIEW -d "headunit://connect?ip=192.168.1.25"
-adb shell am start -a android.intent.action.VIEW -d "headunit://connect?device_name=Pixel%207"
-adb shell am start -a android.intent.action.VIEW -d "headunit://exit"
+adb shell am start -a android.intent.action.VIEW -d "tourdeck://connect?ip=192.168.1.25"
+adb shell am start -a android.intent.action.VIEW -d "tourdeck://connect?device_name=Pixel%207"
+adb shell am start -a android.intent.action.VIEW -d "tourdeck://exit"
 ```
 
 The phone target is read in this order: `ip`, `mac`, `extra_mac`, `device_name`. A blank value counts as absent.
 
-`headunit://connect`, `disconnect`, `exit`, `nightmode?state=day|night|auto`, and
-`headunit://selfmode`. The app also publishes seven launcher shortcuts, which is what Samsung
+`tourdeck://connect`, `disconnect`, `exit`, `nightmode?state=day|night|auto`, and
+`tourdeck://selfmode`. The app also publishes seven launcher shortcuts, which is what Samsung
 Modes and Routines picks up.
 
 Deep links and shortcuts go through an activity, so an automation app sending them needs "Display

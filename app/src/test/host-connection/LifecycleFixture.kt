@@ -1,18 +1,18 @@
-package com.andrerinas.openheadunit.decoder.audio
+package app.tourdeck.decoder.audio
 
 import android.content.Context
 import android.content.Intent
 import android.app.Application
 import android.media.AudioManager
 import android.os.*
-import com.andrerinas.openheadunit.aap.AapAudio
-import com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession
-import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
-import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative
-import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
-import com.andrerinas.openheadunit.utils.AppLog
-import com.andrerinas.openheadunit.utils.CarLink
-import com.andrerinas.openheadunit.utils.Settings
+import app.tourdeck.aap.AapAudio
+import app.tourdeck.connection.bluetooth.xyauto.XyAutoMediaSession
+import app.tourdeck.connection.wifi.scan.WifiScanControl
+import app.tourdeck.connection.wifi.modes.WifiLauncherNative
+import app.tourdeck.connection.wifi.modes.nativeaa.NativeStrategy
+import app.tourdeck.utils.AppLog
+import app.tourdeck.utils.CarLink
+import app.tourdeck.utils.Settings
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.concurrent.CountDownLatch
@@ -109,8 +109,8 @@ private class ConnectionFixture(val settings: Settings = Settings()) {
     // PRODUCTION QUIT
     // PRODUCTION MANAGER_FOCUS_SUPPRESSION
     private fun doDisconnect(sendByeBye: Boolean,
-        byeByeReason: com.andrerinas.openheadunit.aap.protocol.proto.Control.ByeByeReason =
-            com.andrerinas.openheadunit.aap.protocol.proto.Control.ByeByeReason.USER_SELECTION,
+        byeByeReason: app.tourdeck.aap.protocol.proto.Control.ByeByeReason =
+            app.tourdeck.aap.protocol.proto.Control.ByeByeReason.USER_SELECTION,
         reason: DisconnectReason = DisconnectReason.CONNECTION_ENDED) {}
     fun nextConnection() {
         _transport?.aapAudio?.releaseAllFocus(); Handler.runAll()
@@ -151,8 +151,8 @@ private class ObserverFixture(
         // PRODUCTION XYAUTO_SESSION
         val attemptUserRequested = false
         var isProjectionVideoFocusSuppressed = false
-        val videoFocus = mutableListOf<com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent>()
-        fun send(event: com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent) {
+        val videoFocus = mutableListOf<app.tourdeck.aap.protocol.messages.VideoFocusEvent>()
+        fun send(event: app.tourdeck.aap.protocol.messages.VideoFocusEvent) {
             videoFocus.add(event)
         }
     }
@@ -393,7 +393,7 @@ internal fun audioLifecycleBoundaryRegression() {
     println("PASS settings saved before construction are captured by the next transport")
 
     for (honor in listOf(false, true)) {
-        com.andrerinas.openheadunit.aap.AapService.killProcessOnDestroy = false
+        app.tourdeck.aap.AapService.killProcessOnDestroy = false
         val closing = ConnectionFixture(Settings().apply { killOnDisconnect = true })
         try {
             closing.publish(); val oldQuit = closing.quitCallback()
@@ -403,7 +403,7 @@ internal fun audioLifecycleBoundaryRegression() {
             check(closing.context.broadcasts.size == if (honor) 1 else 0)
             check(Handler.delayed.size == if (honor) 1 else 0)
             while (Handler.delayed.isNotEmpty()) Handler.delayed.poll().run()
-            check(com.andrerinas.openheadunit.aap.AapService.killProcessOnDestroy == honor)
+            check(app.tourdeck.aap.AapService.killProcessOnDestroy == honor)
             closing.nextConnection(); closing.publish(); val fresh = closing.audio
             oldQuit(false)
             check(!closing.disconnected && closing.audio === fresh)
@@ -415,6 +415,6 @@ internal fun audioLifecycleBoundaryRegression() {
         natural.publish(); val quit = natural.quitCallback(); quit(false); quit(false)
         check(natural.disconnected && natural.context.broadcasts.size == 1 && Handler.delayed.size == 1)
     } finally { natural.close(); Handler.reset() }
-    com.andrerinas.openheadunit.aap.AapService.killProcessOnDestroy = false
+    app.tourdeck.aap.AapService.killProcessOnDestroy = false
     println("PASS first disconnect owns app-exit policy; duplicate and retired quit callbacks cannot override it")
 }

@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.decoder.audio
+package app.tourdeck.decoder.audio
 
 import java.util.ArrayDeque
 

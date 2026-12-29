@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.connection.bluetooth.xyauto
+package app.tourdeck.connection.bluetooth.xyauto
 
 object XyAutoMediaSession {
     data class Call(val owner: Any, val session: Any?)

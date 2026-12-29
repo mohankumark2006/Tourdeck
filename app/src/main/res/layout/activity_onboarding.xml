@@ -329,7 +329,7 @@
                     android:layout_marginTop="8dp"
                     android:text="@string/onb_video_help"
                     android:textAppearance="?attr/textAppearanceBody2" />
-                <com.andrerinas.openheadunit.view.VideoPreviewLayout
+                <app.tourdeck.view.VideoPreviewLayout
                     android:id="@+id/onb_video_preview"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
@@ -566,7 +566,7 @@
                         android:text="@string/onb_dpi_help"
                         android:textAppearance="?attr/textAppearanceBody2" />
 
-                    <com.andrerinas.openheadunit.view.DpiLayoutPickerView
+                    <app.tourdeck.view.DpiLayoutPickerView
                         android:id="@+id/onb_dpi_picker"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
@@ -614,7 +614,7 @@
                         android:text="@string/carplay_dpi_help"
                         android:textAppearance="?attr/textAppearanceBody2" />
 
-                    <com.andrerinas.openheadunit.view.CarPlayDpiPickerView
+                    <app.tourdeck.view.CarPlayDpiPickerView
                         android:id="@+id/onb_carplay_dpi_picker"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"

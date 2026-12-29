@@ -1,11 +1,11 @@
 package selflaunch
 
-import com.andrerinas.openheadunit.connection.bluetooth.xyauto.XyAutoMediaSession
-import com.andrerinas.openheadunit.utils.CarLink
+import app.tourdeck.connection.bluetooth.xyauto.XyAutoMediaSession
+import app.tourdeck.utils.CarLink
 
-import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
-import com.andrerinas.openheadunit.connection.wifi.modes.WifiLauncherNative
-import com.andrerinas.openheadunit.connection.wifi.modes.nativeaa.NativeStrategy
+import app.tourdeck.connection.wifi.scan.WifiScanControl
+import app.tourdeck.connection.wifi.modes.WifiLauncherNative
+import app.tourdeck.connection.wifi.modes.nativeaa.NativeStrategy
 
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.Delay
@@ -61,8 +61,8 @@ class QueuedMain : MainCoroutineDispatcher(), Delay {
 class CommManager {
     val attemptUserRequested = false
     var isProjectionVideoFocusSuppressed = false
-    val videoFocus = mutableListOf<com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent>()
-    fun send(event: com.andrerinas.openheadunit.aap.protocol.messages.VideoFocusEvent) {
+    val videoFocus = mutableListOf<app.tourdeck.aap.protocol.messages.VideoFocusEvent>()
+    fun send(event: app.tourdeck.aap.protocol.messages.VideoFocusEvent) {
         videoFocus.add(event)
     }
     enum class DisconnectReason { CONNECTION_ENDED, SETTINGS_RESTART, PROJECTION_UNRAISED }

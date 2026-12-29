@@ -1,15 +1,15 @@
-package com.andrerinas.openheadunit.decoder.audio
+package app.tourdeck.decoder.audio
 
 import android.media.AudioManager
 import android.media.AudioTrack
 import android.os.Build
 import android.os.Handler
 import android.os.Process
-import com.andrerinas.openheadunit.aap.AapAudio
-import com.andrerinas.openheadunit.aap.AapMessage
-import com.andrerinas.openheadunit.aap.protocol.Channel
-import com.andrerinas.openheadunit.aap.protocol.proto.Media
-import com.andrerinas.openheadunit.utils.Settings
+import app.tourdeck.aap.AapAudio
+import app.tourdeck.aap.AapMessage
+import app.tourdeck.aap.protocol.Channel
+import app.tourdeck.aap.protocol.proto.Media
+import app.tourdeck.utils.Settings
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger

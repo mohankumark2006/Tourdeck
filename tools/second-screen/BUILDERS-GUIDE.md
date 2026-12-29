@@ -1,7 +1,7 @@
-# Building a second screen for Open Headunit
+# Building a second screen for Tourdeck
 
 Android Auto can send a head unit a second picture beside the main one: a navigation map or turn
-card for an auxiliary display, or its own instrument-cluster view. Open Headunit asks for it when
+card for an auxiliary display, or its own instrument-cluster view. Tourdeck asks for it when
 **Settings → Second Android Auto screen** is set, and can put it in four places:
 
 | Output | What you need | Who decodes | Cost |
@@ -9,7 +9,7 @@ card for an auxiliary display, or its own instrument-cluster view. Open Headunit
 | Another Android display | a head unit with HDMI out or USB-C DisplayPort | the head unit | nothing extra |
 | Network stream | any computer, or a Pi, on the same network (or over adb) | the receiver | nothing |
 | USB HDMI adapter (MacroSilicon) | an MS9120/MS912x/MS9132 adapter and an HDMI panel | the head unit | about $10-20 |
-| Open Headunit USB display | a Raspberry Pi Zero 2 W (or anything that follows the protocol) and a panel | the receiver | about $15 plus the panel |
+| Tourdeck USB display | a Raspberry Pi Zero 2 W (or anything that follows the protocol) and a panel | the receiver | about $15 plus the panel |
 
 Whichever you choose, the second screen is sized once, when the phone connects. Change a setting,
 then reconnect the phone.
@@ -46,7 +46,7 @@ A Raspberry Pi on the car's WiFi works the same way: run the same `ffplay`, or
 
 Cheap "USB to HDMI" adapters built on MacroSilicon chips can be driven directly from Android with
 no root and no kernel driver. The driver is adapted from
-[moriceh/open-headunit](https://github.com/moriceh/open-headunit), whose author runs it in a car.
+[moriceh/tourdeck](https://github.com/moriceh/tourdeck), whose author runs it in a car.
 
 **Buying one.** Retail names say nothing reliable about the chip. Plug it into a Linux computer
 first and run `lsusb`. These three work:
@@ -71,7 +71,7 @@ USB port free; with a wired phone you need a powered USB hub.
    panel needs the 800x600 mode.
 3. **Adapter pixel format**: YUV is faster. RGB is sharper, but the chip cannot hold a 1920x1080 RGB
    frame, so 1080p always uses YUV.
-4. When Android asks whether Open Headunit may open the adapter, tick **always** so you are not asked
+4. When Android asks whether Tourdeck may open the adapter, tick **always** so you are not asked
    on every start.
 
 The head unit decodes and converts every frame on its CPU, and USB 2.0 caps the adapter at roughly
@@ -81,7 +81,7 @@ map or a turn card needs no more than that.
 In the log: `SecondScreen: MS912x mode 1280x720 (VIC 79), YUV422`, and every 300 frames
 `SecondScreen: MS912x sent N frames, skipped M`.
 
-## 3. Open Headunit USB display (Raspberry Pi Zero 2 W)
+## 3. Tourdeck USB display (Raspberry Pi Zero 2 W)
 
 This is the open route: the head unit only forwards the H.264, and the Pi decodes it in hardware. The
 protocol is short and documented in [USB-DISPLAY-PROTOCOL.md](USB-DISPLAY-PROTOCOL.md). Anything
@@ -126,7 +126,7 @@ that implements it works, and the app finds it by its USB interface, not by bran
    sudo systemctl enable --now ohu-display
    ```
 
-**Set up the app.** Settings → Second Android Auto screen → **Open Headunit USB display**. Plug the
+**Set up the app.** Settings → Second Android Auto screen → **Tourdeck USB display**. Plug the
 Pi in, tap **Allow access and read the USB display**, accept the prompt (tick *always*), and the row
 shows the panel's size. Connect the phone.
 

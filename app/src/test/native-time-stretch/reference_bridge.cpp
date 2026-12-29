@@ -7,7 +7,7 @@
 // Test-only oracle: the former array/stack bridge feeding the same DSP code.
 // Only valid fixture arguments enter here. Keep it outside Android libraries so
 // comparisons exercise actual JNI transfer, without shipping a second audio path.
-#define REF(name) Java_com_andrerinas_openheadunit_decoder_audio_NativeTimeStretch_reference##name
+#define REF(name) Java_app_tourdeck_decoder_audio_NativeTimeStretch_reference##name
 static void failed(JNIEnv* env, const char* error) {
     if (env->ExceptionCheck()) return;
     const auto cls = env->FindClass("java/lang/IllegalStateException");
@@ -67,7 +67,7 @@ extern "C" JNIEXPORT void JNICALL REF(Close)(JNIEnv*, jobject, jlong h) {
 // thread's function table leaves normal JVM operations (including -Xcheck:jni)
 // intact; neither the wrappers nor this bridge are included in the APK.
 extern "C" JNIEXPORT void JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeTimeStretch_bind(
+Java_app_tourdeck_decoder_audio_NativeTimeStretch_bind(
     JNIEnv*, jobject, jlong, jobject, jobject);
 
 namespace {
@@ -141,7 +141,7 @@ extern "C" JNIEXPORT void JNICALL REF(BindFail)(
     JNIEnv* env, jobject receiver, jlong handle, jobject input, jobject output,
     jint failCall, jthrowable error) {
     BindFailureScope scope(env, failCall, error);
-    Java_com_andrerinas_openheadunit_decoder_audio_NativeTimeStretch_bind(
+    Java_app_tourdeck_decoder_audio_NativeTimeStretch_bind(
         env, receiver, handle, input, output);
 }
 

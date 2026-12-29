@@ -1,4 +1,4 @@
-"""The Open Headunit USB display protocol, version 1: the pure half of the reference receiver.
+"""The Tourdeck USB display protocol, version 1: the pure half of the reference receiver.
 
 See ../USB-DISPLAY-PROTOCOL.md. The byte vectors in test_ohud_protocol.py are the same ones the
 app's UsbDisplayProtocolTest checks, so the two ends cannot drift apart unnoticed.

@@ -50,7 +50,7 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
 
-                <com.andrerinas.openheadunit.view.DpiLayoutPickerView
+                <app.tourdeck.view.DpiLayoutPickerView
                     android:id="@+id/dpi_picker"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
@@ -115,7 +115,7 @@
                     android:textStyle="bold"
                     android:visibility="gone" />
 
-                <com.andrerinas.openheadunit.view.CarPlayDpiPickerView
+                <app.tourdeck.view.CarPlayDpiPickerView
                     android:id="@+id/carplay_dpi_picker"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content" />

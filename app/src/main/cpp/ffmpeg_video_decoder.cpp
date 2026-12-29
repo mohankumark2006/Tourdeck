@@ -510,7 +510,7 @@ private:
 } // namespace
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_andrerinas_openheadunit_decoder_video_FfmpegVideoDecoder_00024Companion_nativeIsAvailable(
+Java_app_tourdeck_decoder_video_FfmpegVideoDecoder_00024Companion_nativeIsAvailable(
     JNIEnv*, jobject, jint codecId) {
 #if HUR_HAVE_FFMPEG
     return findDecoder(codecId) != nullptr;
@@ -521,7 +521,7 @@ Java_com_andrerinas_openheadunit_decoder_video_FfmpegVideoDecoder_00024Companion
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_andrerinas_openheadunit_decoder_video_FfmpegVideoDecoder_00024Companion_nativeCreate(
+Java_app_tourdeck_decoder_video_FfmpegVideoDecoder_00024Companion_nativeCreate(
     JNIEnv* env, jobject, jint codecId, jobject surface, jobject callback, jboolean useYuvCallback,
     jint width, jint height, jint threadCount) {
 #if HUR_HAVE_FFMPEG
@@ -566,7 +566,7 @@ Java_com_andrerinas_openheadunit_decoder_video_FfmpegVideoDecoder_00024Companion
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_decoder_video_FfmpegVideoDecoder_00024Companion_nativeDecode(
+Java_app_tourdeck_decoder_video_FfmpegVideoDecoder_00024Companion_nativeDecode(
     JNIEnv* env, jobject, jlong handle, jbyteArray buffer, jint offset, jint size,
     jlong presentationTimeUs, jboolean repairEligible) {
 #if HUR_HAVE_FFMPEG
@@ -586,7 +586,7 @@ Java_com_andrerinas_openheadunit_decoder_video_FfmpegVideoDecoder_00024Companion
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_andrerinas_openheadunit_decoder_video_FfmpegVideoDecoder_00024Companion_nativeRelease(
+Java_app_tourdeck_decoder_video_FfmpegVideoDecoder_00024Companion_nativeRelease(
     JNIEnv* env, jobject, jlong handle) {
 #if HUR_HAVE_FFMPEG
     auto* decoder = reinterpret_cast<FfmpegDecoder*>(handle);

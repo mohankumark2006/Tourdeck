@@ -7,9 +7,9 @@
 
 # --- Generated Proto Classes ---
 # Keep all generated protocol buffer classes and their members
--keep class com.andrerinas.openheadunit.aap.protocol.proto.** { *; }
--keep interface com.andrerinas.openheadunit.aap.protocol.proto.** { *; }
--keep enum com.andrerinas.openheadunit.aap.protocol.proto.** { *; }
+-keep class app.tourdeck.aap.protocol.proto.** { *; }
+-keep interface app.tourdeck.aap.protocol.proto.** { *; }
+-keep enum app.tourdeck.aap.protocol.proto.** { *; }
 
 # --- Reflection Targets ---
 # Ensure these system classes are kept and their members are accessible via reflection
@@ -22,18 +22,18 @@
 -keep class androidx.fragment.app.FragmentContainerView { *; }
 
 # Keep all fragments in the main package (referenced in nav_graph.xml)
--keep class com.andrerinas.openheadunit.main.** { *; }
--keep class com.andrerinas.openheadunit.main.settings.** { *; }
+-keep class app.tourdeck.main.** { *; }
+-keep class app.tourdeck.main.settings.** { *; }
 
 # --- App Logic ---
 # Keep specific app classes if needed (e.g. accessed via JNI or reflection)
-# -keep class com.andrerinas.openheadunit.decoder.** { *; }
+# -keep class app.tourdeck.decoder.** { *; }
 
 # --- JNI ---
--keep class com.andrerinas.openheadunit.decoder.audio.NativeAAudio { *; }
--keep class com.andrerinas.openheadunit.aap.AapSslNative { *; }
--keep class com.andrerinas.openheadunit.decoder.video.FfmpegVideoDecoder { *; }
--keep class com.andrerinas.openheadunit.decoder.video.FfmpegVideoDecoder$Companion { *; }
+-keep class app.tourdeck.decoder.audio.NativeAAudio { *; }
+-keep class app.tourdeck.aap.AapSslNative { *; }
+-keep class app.tourdeck.decoder.video.FfmpegVideoDecoder { *; }
+-keep class app.tourdeck.decoder.video.FfmpegVideoDecoder$Companion { *; }
 
 # --- Conscrypt Rules ---
 -dontwarn org.conscrypt.**
@@ -54,4 +54,4 @@
 }
 
 # Instantiated by Shizuku in a separate process using its class name and public constructor.
--keep class com.andrerinas.openheadunit.connection.wifi.scan.WifiScanUserService { *; }
+-keep class app.tourdeck.connection.wifi.scan.WifiScanUserService { *; }

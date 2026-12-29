@@ -14,15 +14,15 @@ import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
-import com.andrerinas.openheadunit.App
-import com.andrerinas.openheadunit.R
-import com.andrerinas.openheadunit.aap.AapProjectionActivity
-import com.andrerinas.openheadunit.aap.AapService
-import com.andrerinas.openheadunit.app.ProjectionRaiseGate
-import com.andrerinas.openheadunit.connection.CommManager.ConnectionState
-import com.andrerinas.openheadunit.main.MainActivity
-import com.andrerinas.openheadunit.main.SettingsActivity
-import com.andrerinas.openheadunit.utils.AppPermissions
+import app.tourdeck.App
+import app.tourdeck.R
+import app.tourdeck.aap.AapProjectionActivity
+import app.tourdeck.aap.AapService
+import app.tourdeck.app.ProjectionRaiseGate
+import app.tourdeck.connection.CommManager.ConnectionState
+import app.tourdeck.main.MainActivity
+import app.tourdeck.main.SettingsActivity
+import app.tourdeck.utils.AppPermissions
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 

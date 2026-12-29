@@ -13,7 +13,7 @@ if not (ROOT/'app/src/main/java').is_dir():
     raise SystemExit('Pass the extracted source/ directory as the first argument.')
 OUT=ROOT/'build/host-connection'
 OUT.mkdir(parents=True,exist_ok=True)
-base=ROOT/'app/src/main/java/com/andrerinas/openheadunit'
+base=ROOT/'app/src/main/java/app/tourdeck'
 comm=(base/'connection/CommManager.kt').read_text()
 transport=(base/'aap/AapTransport.kt').read_text()
 def member(source, name):
@@ -33,7 +33,7 @@ import android.app.Application
 import android.content.Context
 import android.media.AudioManager
 import android.os.*
-import com.andrerinas.openheadunit.aap.protocol.proto.Control
+import app.tourdeck.aap.protocol.proto.Control
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 import java.util.concurrent.*
@@ -124,12 +124,12 @@ old_state=manager_head[manager_head.index(' class Disconnected('):manager_head.i
 manager_head=manager_head.replace(old_state, extract(comm, 'class Disconnected(')+'\n')
 manager_head=manager_head.replace('\nsealed class ConnectionState', '\n'+extract(comm, 'enum class EndCause')+'\nsealed class ConnectionState', 1)
 for name in ['SettingsRestartRecovery.kt', 'SameEndpointConnectPolicy.kt', 'ConnectionAdmission.kt', 'UsbRecoveryAdmission.kt']:
-    source=(base/'connection'/name).read_text().replace('package com.andrerinas.openheadunit.connection', 'package lifecycle')
+    source=(base/'connection'/name).read_text().replace('package app.tourdeck.connection', 'package lifecycle')
     (OUT/name).write_text(source)
-(OUT/'UsbRecoveryDevice.kt').write_text((base/'connection/usb/UsbRecoveryDevice.kt').read_text().replace('package com.andrerinas.openheadunit.connection.usb', 'package lifecycle'))
-(OUT/'AaPresentationSession.kt').write_text((base/'aap/AaPresentationSession.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
-(OUT/'EndCausePolicy.kt').write_text((base/'connection/EndCausePolicy.kt').read_text().replace('package com.andrerinas.openheadunit.connection', 'package lifecycle').replace('import com.andrerinas.openheadunit.connection.CommManager.EndCause\n', ''))
-(OUT/'FinalMessageDelivery.kt').write_text((base/'aap/FinalMessageDelivery.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
+(OUT/'UsbRecoveryDevice.kt').write_text((base/'connection/usb/UsbRecoveryDevice.kt').read_text().replace('package app.tourdeck.connection.usb', 'package lifecycle'))
+(OUT/'AaPresentationSession.kt').write_text((base/'aap/AaPresentationSession.kt').read_text().replace('package app.tourdeck.aap', 'package lifecycle'))
+(OUT/'EndCausePolicy.kt').write_text((base/'connection/EndCausePolicy.kt').read_text().replace('package app.tourdeck.connection', 'package lifecycle').replace('import app.tourdeck.connection.CommManager.EndCause\n', ''))
+(OUT/'FinalMessageDelivery.kt').write_text((base/'aap/FinalMessageDelivery.kt').read_text().replace('package app.tourdeck.aap', 'package lifecycle'))
 # These endpoint predicates must be the real ones when testing the terminal route snapshot.
 for declaration in ['val isWirelessSession:', 'val isLoopbackSession:']:
     start = comm.index(declaration)
@@ -240,8 +240,8 @@ transport_fixture=transport_head+'\n'.join(extract(transport,n) for n in [
 ])+'\n}\n'
 bulk=(base/'aap/AapReadMultipleMessages.kt').read_text()
 process=extract(bulk,'private fun processBulk()')
-(OUT/'AapReadRecoveryPolicy.kt').write_text((base/'aap/AapReadRecoveryPolicy.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
-(OUT/'AapThreadNames.kt').write_text((base/'aap/AapThreadNames.kt').read_text().replace('package com.andrerinas.openheadunit.aap', 'package lifecycle'))
+(OUT/'AapReadRecoveryPolicy.kt').write_text((base/'aap/AapReadRecoveryPolicy.kt').read_text().replace('package app.tourdeck.aap', 'package lifecycle'))
+(OUT/'AapThreadNames.kt').write_text((base/'aap/AapThreadNames.kt').read_text().replace('package app.tourdeck.aap', 'package lifecycle'))
 support=r'''
 object AppLog {
  @Volatile var hook:((String)->Unit)?=null
@@ -343,7 +343,7 @@ fun lateHandshakeEntry()=runBlocking{
  check(c.state is ConnectionState.Disconnected && c.failures.isEmpty())
  old.quit(false)
  check(c.context.broadcasts.isEmpty() && Handler.delayed.isEmpty())
- check(!com.andrerinas.openheadunit.aap.AapService.killProcessOnDestroy)
+ check(!app.tourdeck.aap.AapService.killProcessOnDestroy)
  c.cleanups();c.close()
  println("PASS late handshake entry cannot reopen the no-kill disconnect decision")
 }
@@ -666,7 +666,7 @@ typealias AbstractUsbProjectionConnection=StandardUsbProjectionConnection
 open class StandardUsbProjectionConnection(m:UsbManager,private val d:UsbDevice,readFaultArmed:()->Boolean={false},disarmReadFault:()->Unit={}):ProjectionConnection(){
  val accessoryDevice get()=d
  override val type=Type.USB
- private val actual=com.andrerinas.openheadunit.connection.projection.StandardUsbProjectionConnection(m,d,readFaultArmed=readFaultArmed,disarmReadFault=disarmReadFault)
+ private val actual=app.tourdeck.connection.projection.StandardUsbProjectionConnection(m,d,readFaultArmed=readFaultArmed,disarmReadFault=disarmReadFault)
  override fun connect():Boolean {UsbBridge.forcedOpen?.let{return it()};val r=runBlocking{actual.connect()};UsbBridge.afterConnect?.invoke();return r}
  override fun disconnect(){super.disconnect();actual.disconnect()}
 }
@@ -941,7 +941,7 @@ class Context{
 }
 ''')
 (OUT/'App.kt').write_text('package android.app\nobject Application{const val AUDIO_SERVICE="audio"}\nclass ActivityManager{val appTasks=emptyList<AppTask>();class AppTask{fun finishAndRemoveTask(){}}}\n')
-(OUT/'OpenHeadunitApp.kt').write_text('''package com.andrerinas.openheadunit
+(OUT/'TourdeckApp.kt').write_text('''package app.tourdeck
 import android.content.Context
 object App {
  fun provide(context: Context): ProvidedApp = ProvidedApp
@@ -951,8 +951,8 @@ object App {
 }
 ''')
 (OUT/'Media.kt').write_text('package android.media\nclass AudioManager{fun interface OnAudioFocusChangeListener{fun onAudioFocusChange(i:Int)};companion object{const val STREAM_MUSIC=3;const val AUDIOFOCUS_GAIN=1}}\n')
-(OUT/'Service.kt').write_text('package com.andrerinas.openheadunit.aap\nclass AapService{companion object{const val ACTION_STOP_SERVICE="stop";var killProcessOnDestroy=false;var destroyIsUserStop=false}}\n')
-(OUT/'Proto.kt').write_text(r'''package com.andrerinas.openheadunit.aap.protocol.proto
+(OUT/'Service.kt').write_text('package app.tourdeck.aap\nclass AapService{companion object{const val ACTION_STOP_SERVICE="stop";var killProcessOnDestroy=false;var destroyIsUserStop=false}}\n')
+(OUT/'Proto.kt').write_text(r'''package app.tourdeck.aap.protocol.proto
 object Control{
  enum class ByeByeReason{USER_SELECTION}
  class ByeByeRequest{class Builder{fun setReason(r:ByeByeReason)=this;fun build()=ByeByeRequest()};companion object{fun newBuilder()=Builder()}}
@@ -962,7 +962,7 @@ object Control{
 # Full, byte-for-byte production connection files; Android APIs only are doubled.
 meta={}
 for name in ['ProjectionConnection.kt','AbstractUsbProjectionConnection.kt','StandardUsbProjectionConnection.kt','UsbReadFaultPolicy.kt']:
- p=ROOT/'app/src/main/java/com/andrerinas/openheadunit/connection/projection'/name
+ p=ROOT/'app/src/main/java/app/tourdeck/connection/projection'/name
  shutil.copy2(p,OUT/name);meta[str(p.relative_to(ROOT))]=hashlib.sha256(p.read_bytes()).hexdigest()
 (OUT/'Usb.kt').write_text('''package android.hardware.usb
 import java.util.concurrent.atomic.AtomicInteger
@@ -978,11 +978,11 @@ class UsbDeviceConnection{
  fun bulkTransfer(e:UsbEndpoint,b:ByteArray,n:Int,t:Int)=-1
 }
 ''')
-(OUT/'UsbCompat.kt').write_text('''package com.andrerinas.openheadunit.connection.usb
+(OUT/'UsbCompat.kt').write_text('''package app.tourdeck.connection.usb
 import android.hardware.usb.*
 class UsbDeviceCompat(d:UsbDevice){companion object{fun usbManager(c:android.content.Context)=c.getSystemService(android.content.Context.USB_SERVICE) as UsbManager;fun getUniqueName(d:UsbDevice)="usb-fixture";fun selectEndpoints(i:UsbInterface)=UsbEndpoint() to UsbEndpoint()}}
 ''')
-(OUT/'UsbLog.kt').write_text('''package com.andrerinas.openheadunit.utils
+(OUT/'UsbLog.kt').write_text('''package app.tourdeck.utils
 object AppLog{fun i(s:String){};fun w(s:String){};fun e(s:String){};fun e(t:Throwable){}}
 ''')
 (OUT/'full-production-file-sha256.json').write_text(json.dumps(meta,indent=2))

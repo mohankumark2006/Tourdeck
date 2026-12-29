@@ -3,12 +3,12 @@ package app.tourdeck
 import android.content.Context
 import android.content.Intent
 import androidx.core.content.ContextCompat
-import com.andrerinas.openheadunit.App
-import com.andrerinas.openheadunit.aap.AapService
-import com.andrerinas.openheadunit.connection.wifi.WifiLauncherMode
-import com.andrerinas.openheadunit.main.OnboardingActivity
-import com.andrerinas.openheadunit.utils.Settings
-import com.andrerinas.openheadunit.utils.Settings.ConnectionMode
+import app.tourdeck.App
+import app.tourdeck.aap.AapService
+import app.tourdeck.connection.wifi.WifiLauncherMode
+import app.tourdeck.main.OnboardingActivity
+import app.tourdeck.utils.Settings
+import app.tourdeck.utils.Settings.ConnectionMode
 
 /** Where Android Auto comes from. Only the chosen one runs, so the others cost nothing. */
 enum class ConnectMode {

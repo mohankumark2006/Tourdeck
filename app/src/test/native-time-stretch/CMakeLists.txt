@@ -42,7 +42,7 @@ foreach(target hur_time_stretch hur_time_stretch_reference)
 endforeach()
 if(NOT ANDROID)
 set(JNI_CLASSES "${CMAKE_CURRENT_BINARY_DIR}/jni-smoke")
-set(JNI_CLASS "${JNI_CLASSES}/com/andrerinas/openheadunit/decoder/audio/NativeTimeStretch.class")
+set(JNI_CLASS "${JNI_CLASSES}/app/tourdeck/decoder/audio/NativeTimeStretch.class")
 add_custom_command(OUTPUT "${JNI_CLASS}"
     COMMAND ${CMAKE_COMMAND} -E make_directory "${JNI_CLASSES}"
     COMMAND ${Java_JAVAC_EXECUTABLE} -d "${JNI_CLASSES}" "${CMAKE_CURRENT_SOURCE_DIR}/NativeTimeStretch.java"
@@ -50,5 +50,5 @@ add_custom_command(OUTPUT "${JNI_CLASS}"
 add_custom_target(jni_smoke_classes ALL DEPENDS "${JNI_CLASS}")
 add_test(NAME time_stretch_jni COMMAND ${Java_JAVA_EXECUTABLE}
     -Xcheck:jni "-Djava.library.path=$<TARGET_FILE_DIR:hur_time_stretch>" -cp "${JNI_CLASSES}"
-    com.andrerinas.openheadunit.decoder.audio.NativeTimeStretch)
+    app.tourdeck.decoder.audio.NativeTimeStretch)
 endif()

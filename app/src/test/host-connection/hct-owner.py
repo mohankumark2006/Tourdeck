@@ -8,7 +8,7 @@ from pathlib import Path
 import json, os, subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-SRC = ROOT / 'app/src/main/java/com/andrerinas/openheadunit'
+SRC = ROOT / 'app/src/main/java/app/tourdeck'
 OUT = ROOT / 'build/host-connection/hct-owner'
 OUT.mkdir(parents=True, exist_ok=True)
 src = (SRC / 'connection/wifi/modes/nativeaa/hct/HctWppOwner.kt').read_text()

@@ -1,0 +1,12 @@
+Tourdeck
+Copyright (C) 2026 Mohan (godzemohan.in), for Tourdeck's own code, design and changes.
+
+Tourdeck is free software under the GNU Affero General Public License, version 3 (see LICENSE).
+It comes with no warranty. The source code is at https://github.com/mohankumark2007/Tourdeck
+
+Tourdeck is a modified version of Open Headunit 4.2.3, changed from 29 December 2026.
+Copyright (C) 2011-2015 Michael A. Reid (Headunit for Android Auto)
+Copyright (C) 2025-2026 Andre Rinas and the Open Headunit contributors
+Original project: https://github.com/andreknieriem/open-headunit
+
+Android Auto and Google Maps are trademarks of Google LLC. Tourdeck is not affiliated with Google.

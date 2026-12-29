@@ -4,7 +4,7 @@ from pathlib import Path
 import json, os, subprocess, hashlib
 HERE=Path(__file__).resolve().parent
 ROOT=HERE.parents[3]
-SRC=ROOT/'app/src/main/java/com/andrerinas/openheadunit'
+SRC=ROOT/'app/src/main/java/app/tourdeck'
 OUT=ROOT/'build/host-connection/wireless-cleanup'
 OUT.mkdir(parents=True,exist_ok=True)
 s=(SRC/'aap/AapService.kt').read_text()
@@ -25,10 +25,10 @@ c=w.index('    internal fun cleanupTicketFor('); r=w.index('    internal fun not
 e=w.index('\n    }\n',r)+len('\n    }\n')
 launcher=w[c:e]
 (OUT/'Fixture.kt').write_text((HERE/'WirelessCleanupFixture.kt').read_text().replace('// CALLBACK',method).replace('// LAUNCHER_ARM',launcher))
-s=(SRC/'connection/wifi/WirelessCleanupGeneration.kt').read_text().replace('package com.andrerinas.openheadunit.connection.wifi','package cleanup')
+s=(SRC/'connection/wifi/WirelessCleanupGeneration.kt').read_text().replace('package app.tourdeck.connection.wifi','package cleanup')
 (OUT/'Generation.kt').write_text(s)
-s=(SRC/'connection/SettingsRestartRecovery.kt').read_text().replace('package com.andrerinas.openheadunit.connection','package cleanup')
-(OUT/'SettingsRestartRecovery.kt').write_text(s.replace('import com.andrerinas.openheadunit.utils.AppLog\n',''))
+s=(SRC/'connection/SettingsRestartRecovery.kt').read_text().replace('package app.tourdeck.connection','package cleanup')
+(OUT/'SettingsRestartRecovery.kt').write_text(s.replace('import app.tourdeck.utils.AppLog\n',''))
 (OUT/'method-sha256.txt').write_text(hashlib.sha256(method.encode()).hexdigest()+'\n'+hashlib.sha256(launcher.encode()).hexdigest())
 cp=os.pathsep.join(x['path'] for x in json.loads((OUT.parent/'toolchain.json').read_text())['jars'])
 subprocess.run(['java','-cp',cp,'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler','-no-stdlib','-no-reflect','-nowarn','-classpath',cp,'-d',str(OUT/'cases.jar'),str(OUT/'Fixture.kt'),str(OUT/'Generation.kt'),str(OUT/'SettingsRestartRecovery.kt')],check=True,timeout=45)

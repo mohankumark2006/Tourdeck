@@ -1,5 +1,5 @@
 syntax = "proto2";
-package com.andrerinas.openheadunit.aap.protocol.proto;
+package app.tourdeck.aap.protocol.proto;
 import "common.proto";
 import "control.proto";
 

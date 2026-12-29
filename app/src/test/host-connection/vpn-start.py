@@ -4,7 +4,7 @@ from pathlib import Path
 import hashlib, json, os, subprocess
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-SRC = ROOT / 'app/src/github/java/com/andrerinas/openheadunit'
+SRC = ROOT / 'app/src/github/java/app/tourdeck'
 OUT = ROOT / 'build/host-connection/vpn-start'
 OUT.mkdir(parents=True, exist_ok=True)
 methods = {}
@@ -30,7 +30,7 @@ for marker, file, declaration in [
 ]:
     fixture = fixture.replace('// ' + marker, member(file, declaration).replace('override fun', 'fun'))
 (OUT / 'Fixture.kt').write_text(fixture)
-(OUT / 'Gate.kt').write_text((ROOT / 'app/src/main/java/com/andrerinas/openheadunit/utils/DummyVpnStartRequests.kt').read_text().replace('package com.andrerinas.openheadunit.utils', 'package vpnstart'))
+(OUT / 'Gate.kt').write_text((ROOT / 'app/src/main/java/app/tourdeck/utils/DummyVpnStartRequests.kt').read_text().replace('package app.tourdeck.utils', 'package vpnstart'))
 (OUT / 'extracted-method-sha256.json').write_text(json.dumps(methods, indent=2))
 cp = os.pathsep.join(x['path'] for x in json.loads((OUT.parent / 'toolchain.json').read_text())['jars'])
 subprocess.run(['java', '-cp', cp, 'org.jetbrains.kotlin.cli.jvm.K2JVMCompiler', '-no-stdlib', '-no-reflect', '-nowarn', '-classpath', cp, '-d', str(OUT / 'cases.jar'), str(OUT / 'Fixture.kt'), str(OUT / 'Gate.kt')], check=True, timeout=45)

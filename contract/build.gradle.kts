@@ -7,7 +7,7 @@ plugins {
 
 android {
     compileSdk = 34
-    namespace = "com.andrerinas.openheadunit.contract"
+    namespace = "app.tourdeck.contract"
 
     defaultConfig {
         minSdk = 16

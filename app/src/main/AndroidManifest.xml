@@ -24,7 +24,7 @@
             <category android:name="android.intent.category.LAUNCHER" />
         </intent>
         <package android:name="com.google.android.projection.gearhead" />
-        <!-- OEM AA/CarPlay apps that conflict with Open Headunit -->
+        <!-- OEM AA/CarPlay apps that conflict with Tourdeck -->
         <package android:name="com.zjinnova.zlink" />
         <package android:name="com.syu.carlink" />
         <package android:name="com.zjinnova.zlink5" />
@@ -226,7 +226,7 @@
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
 
-                <data android:scheme="headunit" />
+                <data android:scheme="tourdeck" />
                 <data android:host="selfmode" />
             </intent-filter>
 
@@ -318,7 +318,7 @@
             android:name=".connection.usb.UsbPermissionResultReceiver"
             android:exported="false">
             <intent-filter>
-                <action android:name="com.andrerinas.openheadunit.ACTION_USB_DEVICE_PERMISSION" />
+                <action android:name="app.tourdeck.ACTION_USB_DEVICE_PERMISSION" />
                 <data android:scheme="ohu-usb-ask" />
                 <data android:scheme="ohu-usb-recovery" />
             </intent-filter>
@@ -345,38 +345,38 @@
             android:name=".automation.AutomationReceiver"
             android:exported="true">
             <intent-filter>
-                <action android:name="com.andrerinas.openheadunit.ACTION_CONNECT" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_DISCONNECT" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_START_SELF_MODE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_STOP_SERVICE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_EXIT" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_SET_NIGHT_MODE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_START_WIRELESS" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_STOP_WIRELESS" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_CANCEL_WIRELESS" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_END_SESSION_STAY_ARMED" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_START_WIRELESS_SCAN" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_NATIVE_AA_POKE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_NATIVE_AA_CANCEL_POKE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_NEARBY_CONNECT" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_CHECK_USB" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_REFRESH_SENSORS" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_RESTART_AUDIO" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_RAISE_PROJECTION" />
-                <action android:name="com.andrerinas.openheadunit.aap.action.REFRESH_SENSORS" />
-                <action android:name="com.andrerinas.openheadunit.aap.action.RESTART_AUDIO" />
-                <action android:name="com.andrerinas.openheadunit.aap.action.RAISE_PROJECTION" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_QUERY_STATE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_SET_SETTINGS" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_GET_SETTINGS" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_RESET_SETTINGS" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_SET_LOG_LEVEL" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_START_LOG_CAPTURE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_STOP_LOG_CAPTURE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_EXPORT_LOG" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_LOG_MARKER" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_SCREEN_OFF" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_SCREEN_ON" />
+                <action android:name="app.tourdeck.ACTION_CONNECT" />
+                <action android:name="app.tourdeck.ACTION_DISCONNECT" />
+                <action android:name="app.tourdeck.ACTION_START_SELF_MODE" />
+                <action android:name="app.tourdeck.ACTION_STOP_SERVICE" />
+                <action android:name="app.tourdeck.ACTION_EXIT" />
+                <action android:name="app.tourdeck.ACTION_SET_NIGHT_MODE" />
+                <action android:name="app.tourdeck.ACTION_START_WIRELESS" />
+                <action android:name="app.tourdeck.ACTION_STOP_WIRELESS" />
+                <action android:name="app.tourdeck.ACTION_CANCEL_WIRELESS" />
+                <action android:name="app.tourdeck.ACTION_END_SESSION_STAY_ARMED" />
+                <action android:name="app.tourdeck.ACTION_START_WIRELESS_SCAN" />
+                <action android:name="app.tourdeck.ACTION_NATIVE_AA_POKE" />
+                <action android:name="app.tourdeck.ACTION_NATIVE_AA_CANCEL_POKE" />
+                <action android:name="app.tourdeck.ACTION_NEARBY_CONNECT" />
+                <action android:name="app.tourdeck.ACTION_CHECK_USB" />
+                <action android:name="app.tourdeck.ACTION_REFRESH_SENSORS" />
+                <action android:name="app.tourdeck.ACTION_RESTART_AUDIO" />
+                <action android:name="app.tourdeck.ACTION_RAISE_PROJECTION" />
+                <action android:name="app.tourdeck.aap.action.REFRESH_SENSORS" />
+                <action android:name="app.tourdeck.aap.action.RESTART_AUDIO" />
+                <action android:name="app.tourdeck.aap.action.RAISE_PROJECTION" />
+                <action android:name="app.tourdeck.ACTION_QUERY_STATE" />
+                <action android:name="app.tourdeck.ACTION_SET_SETTINGS" />
+                <action android:name="app.tourdeck.ACTION_GET_SETTINGS" />
+                <action android:name="app.tourdeck.ACTION_RESET_SETTINGS" />
+                <action android:name="app.tourdeck.ACTION_SET_LOG_LEVEL" />
+                <action android:name="app.tourdeck.ACTION_START_LOG_CAPTURE" />
+                <action android:name="app.tourdeck.ACTION_STOP_LOG_CAPTURE" />
+                <action android:name="app.tourdeck.ACTION_EXPORT_LOG" />
+                <action android:name="app.tourdeck.ACTION_LOG_MARKER" />
+                <action android:name="app.tourdeck.ACTION_SCREEN_OFF" />
+                <action android:name="app.tourdeck.ACTION_SCREEN_ON" />
             </intent-filter>
         </receiver>
 
@@ -488,11 +488,11 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar">
             <intent-filter>
-                <action android:name="com.andrerinas.openheadunit.ACTION_SET_NIGHT_MODE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_CONNECT" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_DISCONNECT" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_START_SELF_MODE" />
-                <action android:name="com.andrerinas.openheadunit.ACTION_STOP_SERVICE" />
+                <action android:name="app.tourdeck.ACTION_SET_NIGHT_MODE" />
+                <action android:name="app.tourdeck.ACTION_CONNECT" />
+                <action android:name="app.tourdeck.ACTION_DISCONNECT" />
+                <action android:name="app.tourdeck.ACTION_START_SELF_MODE" />
+                <action android:name="app.tourdeck.ACTION_STOP_SERVICE" />
 
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
@@ -504,16 +504,16 @@
 
                 <data
                     android:host="connect"
-                    android:scheme="headunit" />
+                    android:scheme="tourdeck" />
                 <data
                     android:host="disconnect"
-                    android:scheme="headunit" />
+                    android:scheme="tourdeck" />
                 <data
                     android:host="nightmode"
-                    android:scheme="headunit" />
+                    android:scheme="tourdeck" />
                 <data
                     android:host="exit"
-                    android:scheme="headunit" />
+                    android:scheme="tourdeck" />
             </intent-filter>
         </activity>
 

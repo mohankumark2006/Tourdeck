@@ -1,4 +1,4 @@
-# Open Headunit USB display protocol, version 1
+# Tourdeck USB display protocol, version 1
 
 A small, open protocol for putting Android Auto's second stream (an instrument cluster or auxiliary
 display) on a screen you build yourself. The head unit only forwards H.264; the display decodes it.
@@ -10,7 +10,7 @@ The host side is `secondscreen/usbdisplay/` in the app. Both test the same byte 
 
 ## Roles
 
-- **Host**: the head unit running Open Headunit, in USB host mode.
+- **Host**: the head unit running Tourdeck, in USB host mode.
 - **Device**: your display. Anything that can be a USB device and decode H.264 baseline: a
   Raspberry Pi Zero 2 W, a Pi 4 or 5 on its USB-C port, another single-board computer with an OTG
   port, or a microcontroller paired with a decoder chip.
@@ -24,7 +24,7 @@ The device exposes one interface with:
 | `bInterfaceClass` | `0xFF` (vendor specific) |
 | `bInterfaceSubClass` | `0x4F` (`'O'`) |
 | `bInterfaceProtocol` | `0x44` (`'D'`) |
-| `iInterface` | should name `Open Headunit Display` |
+| `iInterface` | should name `Tourdeck Display` |
 
 The host finds the display **by this triple, never by VID/PID**, so any ids work. The interface
 has one **bulk OUT** endpoint (frames) and optionally one **bulk or interrupt IN** endpoint

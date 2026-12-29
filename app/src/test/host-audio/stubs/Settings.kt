@@ -1,5 +1,5 @@
-package com.andrerinas.openheadunit.utils
-import com.andrerinas.openheadunit.decoder.audio.PlaybackFocusPolicy
+package app.tourdeck.utils
+import app.tourdeck.decoder.audio.PlaybackFocusPolicy
 class Settings {
     var killOnDisconnect=false
     var staticAudioFocus=false
@@ -11,7 +11,7 @@ class Settings {
     var guidanceVolumeOffset=0
     var systemVolumeOffset=0
     var audioLatencyMultiplier=2
-    var audioMatchingMode=com.andrerinas.openheadunit.decoder.audio.AudioTimeCorrectionMode.OHU
+    var audioMatchingMode=app.tourdeck.decoder.audio.AudioTimeCorrectionMode.Tourdeck
     var audioQueueCapacity=0
     var useAacAudio=false
     var useAAudioOutput=false

@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.utils
+package app.tourdeck.utils
 
 object CarLink {
     fun onSessionEnded() = Unit

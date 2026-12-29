@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-# Build all 4 Open Headunit release artifacts in a single Gradle invocation
+# Build all 4 Tourdeck release artifacts in a single Gradle invocation
 # to maximize task, NDK/CMake, R8, and build-cache reuse:
 #   1. githubDebug APK
 #   2. githubRelease APK
@@ -24,7 +24,7 @@ for arg in "$@"; do
             echo ""
             echo "Signing credentials are read from (in order):"
             echo "  1. key.properties or secrets.properties (gitignored)"
-            echo "  2. HEADUNIT_KEYSTORE_PASSWORD / HEADUNIT_KEY_PASSWORD env vars"
+            echo "  2. TOURDECK_KEYSTORE_PASSWORD / TOURDECK_KEY_PASSWORD env vars"
             echo "  3. Interactive prompt (hidden input)"
             exit 0
             ;;
@@ -51,22 +51,22 @@ fi
 
 # Ensure signing credentials are available for release tasks
 if [[ ! -f "key.properties" && ! -f "secrets.properties" ]]; then
-    if [[ -z "${HEADUNIT_KEYSTORE_PASSWORD:-}" ]]; then
-        read -rsp "Keystore password (headunit-release-key.jks): " HEADUNIT_KEYSTORE_PASSWORD
+    if [[ -z "${TOURDECK_KEYSTORE_PASSWORD:-}" ]]; then
+        read -rsp "Keystore password (tourdeck-release-key.jks): " TOURDECK_KEYSTORE_PASSWORD
         echo ""
-        export HEADUNIT_KEYSTORE_PASSWORD
+        export TOURDECK_KEYSTORE_PASSWORD
     fi
-    if [[ -z "${HEADUNIT_KEY_PASSWORD:-}" ]]; then
-        read -rsp "Key password [Enter = same as keystore password]: " HEADUNIT_KEY_PASSWORD
+    if [[ -z "${TOURDECK_KEY_PASSWORD:-}" ]]; then
+        read -rsp "Key password [Enter = same as keystore password]: " TOURDECK_KEY_PASSWORD
         echo ""
-        if [[ -z "$HEADUNIT_KEY_PASSWORD" ]]; then
-            HEADUNIT_KEY_PASSWORD="$HEADUNIT_KEYSTORE_PASSWORD"
+        if [[ -z "$TOURDECK_KEY_PASSWORD" ]]; then
+            TOURDECK_KEY_PASSWORD="$TOURDECK_KEYSTORE_PASSWORD"
         fi
-        export HEADUNIT_KEY_PASSWORD
+        export TOURDECK_KEY_PASSWORD
     fi
 fi
 
-echo "==> Building Open Headunit v${VERSION_NAME} (versionCode ${VERSION_CODE})..."
+echo "==> Building Tourdeck v${VERSION_NAME} (versionCode ${VERSION_CODE})..."
 echo "    Tasks: assembleGithubDebug assembleGithubRelease assemblePlaystoreRelease bundlePlaystoreRelease"
 
 ./gradlew --parallel --build-cache \
@@ -91,10 +91,10 @@ copy_single() {
     cp -f "$found" "$OUT_DIR/$dest_name"
 }
 
-copy_single "app/build/outputs/apk/github/debug"     "*${VERSION_NAME}*.apk" "open-headunit-${VERSION_NAME}-github-debug.apk"
-copy_single "app/build/outputs/apk/github/release"   "*${VERSION_NAME}*.apk" "open-headunit-${VERSION_NAME}-github-release.apk"
-copy_single "app/build/outputs/apk/playstore/release" "*${VERSION_NAME}*.apk" "open-headunit-${VERSION_NAME}-playstore-release.apk"
-copy_single "app/build/outputs/bundle/playstoreRelease" "*${VERSION_NAME}*.aab" "open-headunit-${VERSION_NAME}-playstore-release.aab"
+copy_single "app/build/outputs/apk/github/debug"     "*${VERSION_NAME}*.apk" "tourdeck-${VERSION_NAME}-github-debug.apk"
+copy_single "app/build/outputs/apk/github/release"   "*${VERSION_NAME}*.apk" "tourdeck-${VERSION_NAME}-github-release.apk"
+copy_single "app/build/outputs/apk/playstore/release" "*${VERSION_NAME}*.apk" "tourdeck-${VERSION_NAME}-playstore-release.apk"
+copy_single "app/build/outputs/bundle/playstoreRelease" "*${VERSION_NAME}*.aab" "tourdeck-${VERSION_NAME}-playstore-release.aab"
 
 echo ""
 echo "==> All 4 artifacts ready in: $OUT_DIR"

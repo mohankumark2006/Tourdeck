@@ -109,7 +109,7 @@ configuration string, so changing paths can change binary hashes.
 set -eu
 REPO="$PWD"
 WORK=/tmp/ohu-issue-1188/ffmpeg-upgrade
-NDK="$HOME/.cache/open-headunit-review/android-sdk/ndk/27.1.12297006"
+NDK="$HOME/.cache/tourdeck-review/android-sdk/ndk/27.1.12297006"
 TOOLCHAIN="$NDK/toolchains/llvm/prebuilt/linux-x86_64"
 mkdir -p "$WORK"
 cd "$WORK"

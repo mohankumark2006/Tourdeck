@@ -54,7 +54,7 @@ int16_t* pcmBuffer(JNIEnv* env, jobject data, jint frames, bool writable) {
     return pcm;
 }
 }
-#define JNI_METHOD(name) Java_com_andrerinas_openheadunit_decoder_audio_NativeTimeStretch_##name
+#define JNI_METHOD(name) Java_app_tourdeck_decoder_audio_NativeTimeStretch_##name
 extern "C" JNIEXPORT jlong JNICALL JNI_METHOD(open)(JNIEnv* env, jobject, jint engine) {
     if (env->ExceptionCheck()) return 0;
     void* storage = std::malloc(sizeof(NativeOwner));

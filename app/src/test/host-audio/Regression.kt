@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.decoder.audio
+package app.tourdeck.decoder.audio
 
 import android.media.*
 import android.os.Build
@@ -88,14 +88,14 @@ fun main() {
 
     AudioTrack.failMinimum = true
     val createdBefore = AudioTrack.created.size
-    val logsBefore = com.andrerinas.openheadunit.utils.AppLog.lines.size
+    val logsBefore = app.tourdeck.utils.AppLog.lines.size
     val startup = AudioDecoder()
     startup.start(5, 3, 48000, 16, 2, staticAudioFocus = false)
     val recovered = startup.getTrack(5)!!
     recovered.write(pcm(240), 0, 960)
     recovered.pauseForIdle()
     waitFor("first open failure") {
-        com.andrerinas.openheadunit.utils.AppLog.lines.drop(logsBefore).any { "output reopen failed" in it }
+        app.tourdeck.utils.AppLog.lines.drop(logsBefore).any { "output reopen failed" in it }
     }
     check(startup.getTrack(5) === recovered)
     AudioTrack.failMinimum = false
@@ -265,13 +265,13 @@ private fun setupReplacementFocusRegression() {
     handler.reset()
     val decoder = AudioDecoder()
     val manager = AudioManager()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-        com.andrerinas.openheadunit.utils.Settings())
+    val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+        app.tourdeck.utils.Settings())
     val entered = CountDownLatch(1); val unblock = CountDownLatch(1)
     android.os.Process.hook = { name -> if (name.startsWith("AudioMixer")) { entered.countDown(); unblock.await() } }
     var replacement: AudioTrackWrapper? = null
     try {
-        audio.noteSinkCodec(5, com.andrerinas.openheadunit.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_PCM_VALUE)
+        audio.noteSinkCodec(5, app.tourdeck.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_PCM_VALUE)
         audio.precreateAudioTrack(5)
         check(entered.await(1, TimeUnit.SECONDS))
         audio.preparePlayback(5); handler.runAll()
@@ -300,7 +300,7 @@ private fun setupReplacementFocusRegression() {
         waitFor("old tail is still waiting on output") {
             channel(oldMixer).buffer.depthFrames() == 0 && channel(oldMixer).writePending
         }
-        audio.noteSinkCodec(5, com.andrerinas.openheadunit.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_AAC_LC_VALUE)
+        audio.noteSinkCodec(5, app.tourdeck.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_AAC_LC_VALUE)
         audio.precreateAudioTrack(5)
         replacement = decoder.getTrack(5)!!
         check(replacement !== old && replacement.builtCodec().isAac)
@@ -327,8 +327,8 @@ private fun sessionRecoveryRegression(reconnect: Boolean) {
     handler.reset()
     val decoder = AudioDecoder()
     val oldManager = AudioManager()
-    val oldAudio = com.andrerinas.openheadunit.aap.AapAudio(decoder, oldManager,
-        com.andrerinas.openheadunit.utils.Settings())
+    val oldAudio = app.tourdeck.aap.AapAudio(decoder, oldManager,
+        app.tourdeck.utils.Settings())
     val oldCanRender = decoder.playbackCallbacks.canRender
     val preemptRecovery = java.util.concurrent.atomic.AtomicBoolean()
     val enteredRecovery = CountDownLatch(1); val resumeRecovery = CountDownLatch(1)
@@ -362,19 +362,19 @@ private fun sessionRecoveryRegression(reconnect: Boolean) {
     val output = RecoveringPcmOutput(first, { ReplayDrainDevice(false) }, SystemClock::elapsedRealtime, {})
     oldMixer.javaClass.getDeclaredField("output").apply { isAccessible = true }.set(oldMixer, output)
     android.os.Process.hook = null; resumeOwner.countDown()
-    var newAudio: com.andrerinas.openheadunit.aap.AapAudio? = null
+    var newAudio: app.tourdeck.aap.AapAudio? = null
     try {
         check(enteredRecovery.await(2, TimeUnit.SECONDS))
         val manager = if (reconnect) AudioManager() else oldManager
         if (reconnect) {
             oldAudio.releaseAllFocus()
             decoder.stop()
-            newAudio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-                com.andrerinas.openheadunit.utils.Settings())
+            newAudio = app.tourdeck.aap.AapAudio(decoder, manager,
+                app.tourdeck.utils.Settings())
             decoder.start(5, 3, 48000, 16, 2)
         } else {
             newAudio = oldAudio
-            oldAudio.noteSinkCodec(5, com.andrerinas.openheadunit.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_AAC_LC_VALUE)
+            oldAudio.noteSinkCodec(5, app.tourdeck.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_AAC_LC_VALUE)
             oldAudio.precreateAudioTrack(5)
         } // Setup only: no Start or DATA in the replacement.
         resumeRecovery.countDown()
@@ -402,15 +402,15 @@ private fun ownerIsolationRegression() {
     handler.reset()
     val decoder = AudioDecoder()
     val manager = AudioManager()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-        com.andrerinas.openheadunit.utils.Settings())
+    val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+        app.tourdeck.utils.Settings())
     try {
         decoder.start(5, 3, 48000, 16, 2)
         decoder.start(6, 3, 48000, 16, 2)
         audio.preparePlayback(5); audio.preparePlayback(6); handler.runAll()
         val oldOwner = decoder.getTrack(5)!!.playbackOwner
         val callbacks = decoder.playbackCallbacks
-        audio.noteSinkCodec(5, com.andrerinas.openheadunit.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_AAC_LC_VALUE)
+        audio.noteSinkCodec(5, app.tourdeck.aap.protocol.proto.Media.MediaCodecType.MEDIA_CODEC_AUDIO_AAC_LC_VALUE)
         audio.precreateAudioTrack(5); handler.runAll()
         check(manager.focus.size == 1)
         val lease = field(audio, "playbackLease") as PlaybackFocusLease
@@ -436,8 +436,8 @@ private fun fatalOwnerRegression() {
     handler.reset()
     val decoder = AudioDecoder()
     val manager = AudioManager()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-        com.andrerinas.openheadunit.utils.Settings())
+    val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+        app.tourdeck.utils.Settings())
     val entered = CountDownLatch(1); val unblock = CountDownLatch(1)
     android.os.Process.hook = { name -> if (name.startsWith("AudioMixer")) { entered.countDown(); unblock.await() } }
     try {
@@ -535,8 +535,8 @@ private fun focusPostingRegression() {
         Build.VERSION.SDK_INT = sdk
         val manager = AudioManager()
         val decoder = AudioDecoder()
-        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         decoder.start(5, 3, 48000, 16, 2)
         audio.preparePlayback(5)
         handler.runAll()
@@ -557,8 +557,8 @@ private fun focusPostingRegression() {
     println("PASS actual AapAudio sleep release cannot cancel a newer lease on API 16 or 33")
 
     val manager = AudioManager()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(AudioDecoder(), manager,
-        com.andrerinas.openheadunit.utils.Settings())
+    val audio = app.tourdeck.aap.AapAudio(AudioDecoder(), manager,
+        app.tourdeck.utils.Settings())
     val listener = AudioManager.OnAudioFocusChangeListener {}
     val transportFinished = CountDownLatch(1)
     val entered = CountDownLatch(1)
@@ -579,8 +579,8 @@ private fun focusPostingRegression() {
     handler.reset()
 
     val neverCalled = AudioManager()
-    val closed = com.andrerinas.openheadunit.aap.AapAudio(AudioDecoder(), neverCalled,
-        com.andrerinas.openheadunit.utils.Settings())
+    val closed = app.tourdeck.aap.AapAudio(AudioDecoder(), neverCalled,
+        app.tourdeck.utils.Settings())
     closed.postProtocolFocusChange(3, 1, listener)
     closed.releaseAllFocus()
     handler.runAll()
@@ -599,8 +599,8 @@ private fun externalFocusLossRegression() {
             val manager = AudioManager()
             val decoder = AudioDecoder()
             var lossNotified = 0
-            val audio = com.andrerinas.openheadunit.aap.AapAudio(
-                decoder, manager, com.andrerinas.openheadunit.utils.Settings(),
+            val audio = app.tourdeck.aap.AapAudio(
+                decoder, manager, app.tourdeck.utils.Settings(),
                 onSystemAudioFocusLost = { lossNotified++ }
             )
             try {
@@ -782,8 +782,8 @@ private fun retiredBeforeRegistrationRegression() {
     handler.reset()
     val decoder = AudioDecoder()
     val manager = AudioManager()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-        com.andrerinas.openheadunit.utils.Settings())
+    val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+        app.tourdeck.utils.Settings())
     val entered = CountDownLatch(1); val unblock = CountDownLatch(1)
     val dead = FixedWriteDevice(-2)
     var candidateMixer: AudioMixer? = null
@@ -829,8 +829,8 @@ private fun aacProgressOwnershipRegression(csdReplacement: Boolean) {
     val handler = android.os.Handler
     handler.reset()
     val decoder = AudioDecoder()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, AudioManager(),
-        com.andrerinas.openheadunit.utils.Settings().apply { staticAudioFocus = true })
+    val audio = app.tourdeck.aap.AapAudio(decoder, AudioManager(),
+        app.tourdeck.utils.Settings().apply { staticAudioFocus = true })
     val entered = CountDownLatch(1); val resume = CountDownLatch(1)
     val mode = if (csdReplacement) "CSD" else "watchdog"
     val callbackName = "old-progress-$mode"
@@ -840,8 +840,8 @@ private fun aacProgressOwnershipRegression(csdReplacement: Boolean) {
         val track = decoder.getTrack(5)!!
         val old = field(track, "decoder") as MediaCodec
         fun data() {
-            check(audio.process(com.andrerinas.openheadunit.aap.AapMessage(5,
-                com.andrerinas.openheadunit.aap.protocol.proto.Media.MsgType.MEDIA_MESSAGE_DATA_VALUE,
+            check(audio.process(app.tourdeck.aap.AapMessage(5,
+                app.tourdeck.aap.protocol.proto.Media.MsgType.MEDIA_MESSAGE_DATA_VALUE,
                 ByteArray(72))))
         }
         data()
@@ -857,8 +857,8 @@ private fun aacProgressOwnershipRegression(csdReplacement: Boolean) {
             MediaCodec.BufferInfo().apply { size = 960; presentationTimeUs = 77_000L }) }, callbackName)
         callback.start(); check(entered.await(2, TimeUnit.SECONDS))
         if (csdReplacement) {
-            check(audio.process(com.andrerinas.openheadunit.aap.AapMessage(5,
-                com.andrerinas.openheadunit.aap.protocol.proto.Media.MsgType.MEDIA_MESSAGE_CODEC_CONFIG_VALUE,
+            check(audio.process(app.tourdeck.aap.AapMessage(5,
+                app.tourdeck.aap.protocol.proto.Media.MsgType.MEDIA_MESSAGE_CODEC_CONFIG_VALUE,
                 byteArrayOf(0x14, 0x08, 0)))) // Same 16 kHz mono format, distinct padded CSD.
             data()
         } else {
@@ -903,8 +903,8 @@ private fun codecFramingRegression() {
     val handler = android.os.Handler
     handler.reset()
     val decoder = AudioDecoder()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, AudioManager(),
-        com.andrerinas.openheadunit.utils.Settings())
+    val audio = app.tourdeck.aap.AapAudio(decoder, AudioManager(),
+        app.tourdeck.utils.Settings())
     try {
         audio.noteSinkCodec(5, 4); audio.precreateAudioTrack(5)
         val adts = decoder.getTrack(5)!!
@@ -948,18 +948,18 @@ private fun delayedSetupRegression(beforeNewSession: Boolean) {
     val handler = android.os.Handler
     handler.reset()
     val decoder = AudioDecoder()
-    val old = com.andrerinas.openheadunit.aap.AapAudio(decoder, AudioManager(),
-        com.andrerinas.openheadunit.utils.Settings())
+    val old = app.tourdeck.aap.AapAudio(decoder, AudioManager(),
+        app.tourdeck.utils.Settings())
     old.noteSinkCodec(5, 1)
     val entered = CountDownLatch(1); val resume = CountDownLatch(1)
     val name = "LateSetup-$beforeNewSession"
-    com.andrerinas.openheadunit.utils.AppLog.hook = { line ->
+    app.tourdeck.utils.AppLog.hook = { line ->
         if (Thread.currentThread().name == name && line.startsWith("AudioDecoder.start:")) {
             entered.countDown(); resume.await()
         }
     }
     val delayed = Thread({ old.precreateAudioTrack(5) }, name)
-    var freshAudio: com.andrerinas.openheadunit.aap.AapAudio? = null
+    var freshAudio: app.tourdeck.aap.AapAudio? = null
     try {
         delayed.start(); check(entered.await(1, TimeUnit.SECONDS))
         old.releaseAllFocus(); decoder.stop(); handler.runAll()
@@ -968,8 +968,8 @@ private fun delayedSetupRegression(beforeNewSession: Boolean) {
             check((field(decoder, "audioTracks") as Map<*, *>).isEmpty()) { "closed session published a delayed owner" }
         }
         val manager = AudioManager()
-        freshAudio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        freshAudio = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         val createdBefore = AudioTrack.created.size
         freshAudio.noteSinkCodec(5, if (beforeNewSession) 1 else 2)
         freshAudio.precreateAudioTrack(5)
@@ -991,7 +991,7 @@ private fun delayedSetupRegression(beforeNewSession: Boolean) {
         }
     } finally {
         resume.countDown(); delayed.join(3000)
-        com.andrerinas.openheadunit.utils.AppLog.hook = null
+        app.tourdeck.utils.AppLog.hook = null
         old.releaseAllFocus(); freshAudio?.releaseAllFocus(); decoder.stop(); handler.runAll(); handler.reset()
     }
     println("PASS delayed old Setup ${if(beforeNewSession) "before" else "after"} reconnection cannot publish or replace the fresh owner")
@@ -1001,13 +1001,13 @@ private fun retiredSessionCommandsRegression() {
     val handler = android.os.Handler
     handler.reset()
     val decoder = AudioDecoder()
-    val old = com.andrerinas.openheadunit.aap.AapAudio(decoder, AudioManager(),
-        com.andrerinas.openheadunit.utils.Settings().apply { guidanceVolumeOffset = 100 })
+    val old = app.tourdeck.aap.AapAudio(decoder, AudioManager(),
+        app.tourdeck.utils.Settings().apply { guidanceVolumeOffset = 100 })
     val oldSession = decoder.captureSession()
     old.releaseAllFocus()
     val manager = AudioManager()
-    val fresh = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-        com.andrerinas.openheadunit.utils.Settings())
+    val fresh = app.tourdeck.aap.AapAudio(decoder, manager,
+        app.tourdeck.utils.Settings())
     try {
         fresh.noteSinkCodec(5, 2); fresh.precreateAudioTrack(5)
         val track = decoder.getTrack(5)!!
@@ -1015,8 +1015,8 @@ private fun retiredSessionCommandsRegression() {
         fresh.preparePlayback(5); handler.runAll()
         old.preparePlayback(5); old.stopAudio(5); old.pauseAllAudio(); old.restartAudio(); old.updateGains()
         old.noteSinkCodec(5, 1); old.precreateAudioTrack(5)
-        old.process(com.andrerinas.openheadunit.aap.AapMessage(5, 1, byteArrayOf(0x11, 0x90.toByte(), 0)))
-        old.process(com.andrerinas.openheadunit.aap.AapMessage(5, 0, ByteArray(72)))
+        old.process(app.tourdeck.aap.AapMessage(5, 1, byteArrayOf(0x11, 0x90.toByte(), 0)))
+        old.process(app.tourdeck.aap.AapMessage(5, 0, ByteArray(72)))
         decoder.stop(5, oldSession); decoder.stop(oldSession)
         handler.runAll()
         check(decoder.getTrack(5) === track && field(track, "inputClosed") == false)
@@ -1035,8 +1035,8 @@ private fun handoffRetirementBeforePublicationRegression() {
     for (api in listOf(16, 33)) {
         android.os.Build.VERSION.SDK_INT = api; handler.reset()
         val decoder = AudioDecoder(); val manager = AudioManager()
-        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         audio.noteSinkCodec(5, 1); audio.precreateAudioTrack(5)
         audio.postProtocolFocusChange(3, 1, AudioManager.OnAudioFocusChangeListener {}); handler.runAll()
         // RELEASE runs before the queued initial playback acquire, while that Start has demand.
@@ -1075,8 +1075,8 @@ private fun drainedProtocolReleaseRegression() {
     for (api in listOf(16, 33)) {
         android.os.Build.VERSION.SDK_INT = api; handler.reset()
         val decoder = AudioDecoder(); val manager = AudioManager()
-        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         try {
             audio.noteSinkCodec(5, 1); audio.precreateAudioTrack(5); audio.preparePlayback(5); handler.runAll()
             audio.postProtocolFocusChange(3, 1, AudioManager.OnAudioFocusChangeListener {}); handler.runAll()
@@ -1103,8 +1103,8 @@ private fun drainPollRegression() {
     for (api in listOf(16, 33)) {
         android.os.Build.VERSION.SDK_INT = api; handler.reset()
         val decoder = AudioDecoder(); val manager = AudioManager()
-        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         try {
             audio.noteSinkCodec(5, 1); audio.precreateAudioTrack(5)
             // Each Start or DATA packet announces playback once more.
@@ -1141,8 +1141,8 @@ private fun protocolFocusHandoffClosureRegression() {
     for (api in listOf(16, 33)) {
         android.os.Build.VERSION.SDK_INT = api; handler.reset()
         val decoder = AudioDecoder(); val manager = AudioManager()
-        val old = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val old = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         old.noteSinkCodec(5, 1); old.precreateAudioTrack(5); old.preparePlayback(5); handler.runAll()
         old.postProtocolFocusChange(3, 1, AudioManager.OnAudioFocusChangeListener {}); handler.runAll()
         val entered = CountDownLatch(1); val resume = CountDownLatch(1)
@@ -1150,8 +1150,8 @@ private fun protocolFocusHandoffClosureRegression() {
         old.postProtocolFocusChange(3, 4, AudioManager.OnAudioFocusChangeListener {})
         val main = Thread({ handler.runAll() }, "handoff-main").also { it.start() }
         check(entered.await(1, TimeUnit.SECONDS))
-        val fresh = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val fresh = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         try {
             fresh.noteSinkCodec(5, 1); fresh.precreateAudioTrack(5); fresh.preparePlayback(5)
             val track = decoder.getTrack(5)!!
@@ -1177,8 +1177,8 @@ private fun protocolPlaybackFocusRegression() {
                 2 to PlaybackFocusPolicy.Mode.ALWAYS, 1 to PlaybackFocusPolicy.Mode.NEVER)) {
             android.os.Build.VERSION.SDK_INT = api; handler.reset(); AudioTrack.blockWrites = true
             val decoder = AudioDecoder(); val manager = AudioManager()
-            val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-                com.andrerinas.openheadunit.utils.Settings().apply { playbackFocusMode = mode })
+            val audio = app.tourdeck.aap.AapAudio(decoder, manager,
+                app.tourdeck.utils.Settings().apply { playbackFocusMode = mode })
             val createdBefore = AudioTrack.created.size
             try {
                 audio.noteSinkCodec(5, 1); audio.precreateAudioTrack(5); audio.preparePlayback(5)
@@ -1231,17 +1231,17 @@ private fun staticSessionFocusRegression() {
         android.os.Build.VERSION.SDK_INT = api; handler.reset()
         val manager = AudioManager()
         val decoder = AudioDecoder()
-        val settings = com.andrerinas.openheadunit.utils.Settings().apply { staticAudioFocus = true }
-        val connecting = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager, settings)
+        val settings = app.tourdeck.utils.Settings().apply { staticAudioFocus = true }
+        val connecting = app.tourdeck.aap.AapAudio(decoder, manager, settings)
         check(manager.focus.isEmpty()) // No service-owned focus before the handshake is ready.
         connecting.releaseAllFocus(); handler.runAll(); check(manager.focus.isEmpty())
-        val old = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager, settings)
+        val old = app.tourdeck.aap.AapAudio(decoder, manager, settings)
         old.postProtocolFocusChange(3, 1, AudioManager.OnAudioFocusChangeListener {})
         handler.runAll(); check(manager.focus.size == 1)
         old.releaseAllFocus(); handler.runAll(); check(manager.focus.isEmpty())
         settings.staticAudioFocus = false
         settings.playbackFocusMode = PlaybackFocusPolicy.Mode.NEVER
-        val fresh = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager, settings)
+        val fresh = app.tourdeck.aap.AapAudio(decoder, manager, settings)
         fresh.noteSinkCodec(5, 1); fresh.precreateAudioTrack(5)
         fresh.preparePlayback(5); handler.runAll()
         check(manager.focus.isEmpty() && decoder.playbackCallbacks.canRender())
@@ -1257,8 +1257,8 @@ private fun protocolFocusIdentityRegression() {
     for (api in listOf(16, 33)) {
         android.os.Build.VERSION.SDK_INT = api; handler.reset()
         val decoder = AudioDecoder(); val manager = AudioManager()
-        val old = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val old = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         var notified = -1
         repeat(2) { number ->
             old.postProtocolFocusChange(3, 2, AudioManager.OnAudioFocusChangeListener { notified = number })
@@ -1274,8 +1274,8 @@ private fun protocolFocusIdentityRegression() {
         old.postProtocolFocusChange(3, 2, sharedCallback); handler.runAll()
         val oldClient = manager.focus.single() as AudioManager.OnAudioFocusChangeListener
         val oldRequest = field(old, "audioFocusRequest") as android.media.AudioFocusRequest?
-        val fresh = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val fresh = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         try {
             fresh.postProtocolFocusChange(3, 2, sharedCallback); handler.runAll()
             check(manager.focus.size == 1 && manager.focus.single() !== oldClient)
@@ -1315,15 +1315,15 @@ private fun protocolSessionClosureRegression() {
         handler.reset()
         val decoder = AudioDecoder()
         val manager = AudioManager()
-        val old = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val old = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         val entered = CountDownLatch(1); val resume = CountDownLatch(1)
         if (inFlight) manager.onRequest = { entered.countDown(); resume.await() }
         old.postProtocolFocusChange(3, 1, AudioManager.OnAudioFocusChangeListener {})
         val main = if (inFlight) Thread({ handler.runAll() }, "protocol-main").also { it.start() } else null
         if (inFlight) check(entered.await(1, TimeUnit.SECONDS))
-        val fresh = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager,
-            com.andrerinas.openheadunit.utils.Settings())
+        val fresh = app.tourdeck.aap.AapAudio(decoder, manager,
+            app.tourdeck.utils.Settings())
         try {
             fresh.noteSinkCodec(5, 1); fresh.precreateAudioTrack(5)
             manager.onRequest = null; resume.countDown(); main?.join(3000)
@@ -1350,7 +1350,7 @@ private fun audioLatencyPreferenceRegression() {
         for (codec in listOf(1, 2)) for (shared in listOf(false, true)) {
         Build.VERSION.SDK_INT = sdk
         handler.reset()
-        val settings = com.andrerinas.openheadunit.utils.Settings().apply {
+        val settings = app.tourdeck.utils.Settings().apply {
             audioLatencyMultiplier = multiplier
             staticAudioFocus = shared
             separateAudioStreams = !shared
@@ -1359,7 +1359,7 @@ private fun audioLatencyPreferenceRegression() {
             systemAudioStream = 5
         }
         val decoder = AudioDecoder()
-        val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, AudioManager(), settings)
+        val audio = app.tourdeck.aap.AapAudio(decoder, AudioManager(), settings)
         val renderGate = CountDownLatch(1)
         val previousPriorityHook = android.os.Process.hook
         android.os.Process.hook = { name ->
@@ -1380,7 +1380,7 @@ private fun audioLatencyPreferenceRegression() {
                 if (codec == 1) {
                     // A 320-frame packet must retain its duration after the real advertised
                     // mono 16 kHz prompt / stereo 48 kHz music format reaches the converter.
-                    val media = id == com.andrerinas.openheadunit.aap.protocol.Channel.ID_AUD
+                    val media = id == app.tourdeck.aap.protocol.Channel.ID_AUD
                     val input = ByteArray(320 * (if (media) 2 else 1) * 2) {
                         if (it % 2 == 0) 64 else 0
                     }
@@ -1402,7 +1402,7 @@ private fun audioLatencyPreferenceRegression() {
 /** Saving preferences must not combine new focus/codec choices with old output ownership. */
 private fun audioSettingsRegression() {
     val handler = android.os.Handler
-    val changes = listOf<Pair<String, (com.andrerinas.openheadunit.utils.Settings) -> Unit>>(
+    val changes = listOf<Pair<String, (app.tourdeck.utils.Settings) -> Unit>>(
         "static focus" to { it.staticAudioFocus = true },
         "focus policy" to { it.playbackFocusMode = PlaybackFocusPolicy.Mode.NEVER },
         "separate streams" to { it.separateAudioStreams = true },
@@ -1415,14 +1415,14 @@ private fun audioSettingsRegression() {
         "time correction" to { it.audioMatchingMode = AudioTimeCorrectionMode.WSOLA }
     )
     val cases = changes.map { (label, change) ->
-        Triple(label, com.andrerinas.openheadunit.utils.Settings().apply {
+        Triple(label, app.tourdeck.utils.Settings().apply {
             separateAudioStreams = label == "guidance route" || label == "system route"
         }, change)
     } + listOf(
-        Triple("static to dynamic", com.andrerinas.openheadunit.utils.Settings().apply { staticAudioFocus = true },
-            { settings: com.andrerinas.openheadunit.utils.Settings -> settings.staticAudioFocus = false }),
-        Triple("AAC to PCM", com.andrerinas.openheadunit.utils.Settings().apply { useAacAudio = true },
-            { settings: com.andrerinas.openheadunit.utils.Settings -> settings.useAacAudio = false })
+        Triple("static to dynamic", app.tourdeck.utils.Settings().apply { staticAudioFocus = true },
+            { settings: app.tourdeck.utils.Settings -> settings.staticAudioFocus = false }),
+        Triple("AAC to PCM", app.tourdeck.utils.Settings().apply { useAacAudio = true },
+            { settings: app.tourdeck.utils.Settings -> settings.useAacAudio = false })
     )
     for ((label, settings, change) in cases) {
         handler.reset()
@@ -1434,10 +1434,10 @@ private fun audioSettingsRegression() {
         val pcmPacket = pcm(if (channelId == 6) 240 else 120)
         val decoder = AudioDecoder()
         val manager = AudioManager()
-        val old = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager, settings)
+        val old = app.tourdeck.aap.AapAudio(decoder, manager, settings)
         val original = old.sessionConfig
         val originalStream = old.streamFor(channelId)
-        var fresh: com.andrerinas.openheadunit.aap.AapAudio? = null
+        var fresh: app.tourdeck.aap.AapAudio? = null
         try {
             old.noteSinkCodec(channelId, if (settings.useAacAudio) 2 else 1); old.precreateAudioTrack(channelId)
             val originalTrack = decoder.getTrack(channelId)!!
@@ -1449,7 +1449,7 @@ private fun audioSettingsRegression() {
             check(manager.focus.isEmpty())
             // Same decoder, settings and process; only the projection session is replaced.
             val outputsBeforeReconnect = AudioTrack.created.size
-            val current = com.andrerinas.openheadunit.aap.AapAudio(decoder, manager, settings).also { fresh = it }
+            val current = app.tourdeck.aap.AapAudio(decoder, manager, settings).also { fresh = it }
             check(!current.needsSessionRestart())
             check(current.sessionConfig != original)
             current.noteSinkCodec(channelId, if (settings.useAacAudio) 2 else 1)
@@ -1486,9 +1486,9 @@ private fun audioSettingsRegression() {
         }
     }
     handler.reset()
-    val settings = com.andrerinas.openheadunit.utils.Settings()
+    val settings = app.tourdeck.utils.Settings()
     val decoder = AudioDecoder()
-    val audio = com.andrerinas.openheadunit.aap.AapAudio(decoder, AudioManager(), settings)
+    val audio = app.tourdeck.aap.AapAudio(decoder, AudioManager(), settings)
     try {
         audio.noteSinkCodec(5, 1); audio.precreateAudioTrack(5)
         val first = decoder.getTrack(5)!!

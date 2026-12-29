@@ -1,9 +1,9 @@
-# Starts the Open Headunit USB display at boot. Install with:
+# Starts the Tourdeck USB display at boot. Install with:
 #   sudo cp ohu-display.service /etc/systemd/system/
 #   sudo systemctl enable --now ohu-display
 # and set the panel's size on the ExecStart line.
 [Unit]
-Description=Open Headunit USB display receiver
+Description=Tourdeck USB display receiver
 After=multi-user.target
 
 [Service]

@@ -10,7 +10,7 @@ plugins {
 android {
     compileSdk = 36
     ndkVersion = "29.0.14206865"
-    namespace = "com.andrerinas.openheadunit"
+    namespace = "app.tourdeck"
 
     buildFeatures {
         buildConfig = true
@@ -25,7 +25,7 @@ android {
     }
 
     val copyRootAssets = tasks.register<Copy>("copyRootAssets") {
-        from("${project.rootDir}/CHANGELOG.md", "${project.rootDir}/LICENSE")
+        from("${project.rootDir}/CHANGELOG.md", "${project.rootDir}/LICENSE", "${project.rootDir}/NOTICE.txt")
         into("${project.layout.buildDirectory.get().asFile}/generated/assets/root")
     }
 
@@ -89,10 +89,6 @@ android {
     }
 
     defaultConfig {
-        // Keep the original Play Store application id so the app stays the same listing (reviews,
-        // installs, testers) and existing users just get a normal update. Only the display name
-        // changed to Open Headunit. The code package and namespace stay openheadunit, so the
-        // applicationId deliberately differs from the namespace, like com.google.talk for Hangouts.
         applicationId = "app.tourdeck.auto"
         // The original tests simulate older Android versions, which refuse an app that needs 13.
         // Run them with -PtestMinSdk=16.
@@ -100,8 +96,8 @@ android {
         // Every phone with Android 13 that this is meant for is 64-bit; the other builds only add size.
         ndk { abiFilters += "arm64-v8a" }
         targetSdk = 36
-        versionCode = 134
-        versionName = "4.2.3"
+        versionCode = 1
+        versionName = "1.0.0"
         setProperty("archivesBaseName", "${applicationId}_${versionName}")
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         multiDexEnabled = true
@@ -140,20 +136,20 @@ android {
     signingConfigs {
         getByName("debug") {
             // storeFile = file("../keystore.jkc")
-            // storePassword = property("HEADUNIT_KEYSTORE_PASSWORD") as String
-            // keyAlias = property("HEADUNIT_KEYSTORE_ALIAS") as String
-            // keyPassword = property("HEADUNIT_KEYSTORE_PASSWORD") as String
+            // storePassword = property("TOURDECK_KEYSTORE_PASSWORD") as String
+            // keyAlias = property("TOURDECK_KEYSTORE_ALIAS") as String
+            // keyPassword = property("TOURDECK_KEYSTORE_PASSWORD") as String
         }
         create("release") {
             val defaultStoreFile = when {
-                rootProject.file("headunit-release-key.jks").exists() -> rootProject.file("headunit-release-key.jks")
-                file("../headunit-release-key.jks").exists() -> file("../headunit-release-key.jks")
+                rootProject.file("tourdeck-release-key.jks").exists() -> rootProject.file("tourdeck-release-key.jks")
+                file("../tourdeck-release-key.jks").exists() -> file("../tourdeck-release-key.jks")
                 else -> null
             }
             if (defaultStoreFile != null) {
                 storeFile = defaultStoreFile
             }
-            keyAlias = "headunit-revived"
+            keyAlias = "tourdeck"
 
             val keyfile = rootProject.file("key.properties")
             val signingPropsFile = rootProject.file("secrets.properties")
@@ -170,11 +166,11 @@ android {
                 val props = Properties()
                 props.load(FileInputStream(signingPropsFile))
 
-                storePassword = props.getProperty("HEADUNIT_KEYSTORE_PASSWORD")
-                keyPassword = props.getProperty("HEADUNIT_KEY_PASSWORD")
+                storePassword = props.getProperty("TOURDECK_KEYSTORE_PASSWORD")
+                keyPassword = props.getProperty("TOURDECK_KEY_PASSWORD")
             } else {
-                val envStorePass = System.getenv("HEADUNIT_KEYSTORE_PASSWORD") ?: (project.findProperty("HEADUNIT_KEYSTORE_PASSWORD") as? String)
-                val envKeyPass = System.getenv("HEADUNIT_KEY_PASSWORD") ?: (project.findProperty("HEADUNIT_KEY_PASSWORD") as? String)
+                val envStorePass = System.getenv("TOURDECK_KEYSTORE_PASSWORD") ?: (project.findProperty("TOURDECK_KEYSTORE_PASSWORD") as? String)
+                val envKeyPass = System.getenv("TOURDECK_KEY_PASSWORD") ?: (project.findProperty("TOURDECK_KEY_PASSWORD") as? String)
                 if (envStorePass != null) storePassword = envStorePass
                 if (envKeyPass != null) keyPassword = envKeyPass
             }

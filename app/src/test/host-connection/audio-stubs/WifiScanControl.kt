@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.connection.wifi.scan
+package app.tourdeck.connection.wifi.scan
 
 /** Records the observer's boundary calls without changing the host's Wi-Fi or invoking Shizuku. */
 object WifiScanControl {

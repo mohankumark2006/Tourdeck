@@ -18,7 +18,7 @@ typedef struct {
 static usbfs_t *from(jlong ptr) { return (usbfs_t *)(intptr_t)ptr; }
 
 JNIEXPORT jlong JNICALL
-Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle_nativeOpen(JNIEnv *env, jclass cls, jint fd) {
+Java_app_tourdeck_connection_carplaynative_usb_LibusbIphoneHandle_nativeOpen(JNIEnv *env, jclass cls, jint fd) {
     usbfs_t *u = calloc(1, sizeof(usbfs_t));
     if (!u) return 0;
     libusb_set_option(NULL, LIBUSB_OPTION_NO_DEVICE_DISCOVERY);
@@ -39,7 +39,7 @@ Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle
 }
 
 JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle_nativeSetConfiguration(JNIEnv *env, jclass cls, jlong ptr, jint value) {
+Java_app_tourdeck_connection_carplaynative_usb_LibusbIphoneHandle_nativeSetConfiguration(JNIEnv *env, jclass cls, jlong ptr, jint value) {
     usbfs_t *u = from(ptr);
     if (!u) return LIBUSB_ERROR_INVALID_PARAM;
     int r = libusb_set_configuration(u->handle, value);
@@ -54,7 +54,7 @@ Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle
 }
 
 JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle_nativeClaim(JNIEnv *env, jclass cls, jlong ptr, jint number) {
+Java_app_tourdeck_connection_carplaynative_usb_LibusbIphoneHandle_nativeClaim(JNIEnv *env, jclass cls, jlong ptr, jint number) {
     usbfs_t *u = from(ptr);
     if (!u) return LIBUSB_ERROR_INVALID_PARAM;
     int r = libusb_claim_interface(u->handle, number);
@@ -66,20 +66,20 @@ Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle
 }
 
 JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle_nativeRelease(JNIEnv *env, jclass cls, jlong ptr, jint number) {
+Java_app_tourdeck_connection_carplaynative_usb_LibusbIphoneHandle_nativeRelease(JNIEnv *env, jclass cls, jlong ptr, jint number) {
     usbfs_t *u = from(ptr);
     return u ? libusb_release_interface(u->handle, number) : LIBUSB_ERROR_INVALID_PARAM;
 }
 
 JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle_nativeSetAlternate(JNIEnv *env, jclass cls, jlong ptr, jint number, jint alternate) {
+Java_app_tourdeck_connection_carplaynative_usb_LibusbIphoneHandle_nativeSetAlternate(JNIEnv *env, jclass cls, jlong ptr, jint number, jint alternate) {
     usbfs_t *u = from(ptr);
     return u ? libusb_set_interface_alt_setting(u->handle, number, alternate) : LIBUSB_ERROR_INVALID_PARAM;
 }
 
 // The framework's bulkTransfer contract: the bytes moved, or -1 when nothing moved (a timeout included).
 JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle_nativeBulk(JNIEnv *env, jclass cls, jlong ptr, jint endpoint, jbyteArray data, jint length, jint timeout) {
+Java_app_tourdeck_connection_carplaynative_usb_LibusbIphoneHandle_nativeBulk(JNIEnv *env, jclass cls, jlong ptr, jint endpoint, jbyteArray data, jint length, jint timeout) {
     usbfs_t *u = from(ptr);
     if (!u || length < 0 || length > (*env)->GetArrayLength(env, data)) return -1;
     jbyte *buf = (*env)->GetByteArrayElements(env, data, NULL);
@@ -93,7 +93,7 @@ Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle
 }
 
 JNIEXPORT void JNICALL
-Java_com_andrerinas_openheadunit_connection_carplaynative_usb_LibusbIphoneHandle_nativeClose(JNIEnv *env, jclass cls, jlong ptr) {
+Java_app_tourdeck_connection_carplaynative_usb_LibusbIphoneHandle_nativeClose(JNIEnv *env, jclass cls, jlong ptr) {
     usbfs_t *u = from(ptr);
     if (!u) return;
     // libusb_close leaves the wrapped fd open; the UsbDeviceConnection owns it.

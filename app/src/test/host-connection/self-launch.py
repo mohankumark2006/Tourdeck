@@ -11,7 +11,7 @@ import subprocess
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[3]
-SRC = ROOT / 'app/src/main/java/com/andrerinas/openheadunit'
+SRC = ROOT / 'app/src/main/java/app/tourdeck'
 OUT = ROOT / 'build/host-connection/self-launch'
 OUT.mkdir(parents=True, exist_ok=True)
 methods = {}
@@ -71,21 +71,21 @@ policy = policy[:policy.index('        if (state.holdsRecovery)')] + '    }'
 policy = policy.replace('private fun scheduleReconnectIfNeeded(', 'fun applySelfEndPolicy(')
 fixture = fixture.replace('// SELF_END_POLICY\n', policy + '\n')
 (OUT / 'SelfModeDisconnectPolicy.kt').write_text((SRC / 'connection/self/SelfModeDisconnectPolicy.kt').read_text()
-    .replace('package com.andrerinas.openheadunit.connection.self', 'package selflaunch'))
+    .replace('package app.tourdeck.connection.self', 'package selflaunch'))
 (OUT / 'SelfLaunchFixture.kt').write_text(fixture)
 (OUT / 'ProjectionRaiseDeadlinePolicy.kt').write_text((SRC / 'aap/ProjectionRaiseDeadlinePolicy.kt').read_text()
-    .replace('package com.andrerinas.openheadunit.aap', 'package selflaunch'))
+    .replace('package app.tourdeck.aap', 'package selflaunch'))
 for name in ['SelfLaunchCoalescePolicy.kt', 'SelfLaunchTimeoutPolicy.kt']:
     source = (SRC / 'connection/self' / name).read_text()
-    (OUT / name).write_text(source.replace('package com.andrerinas.openheadunit.connection.self', 'package selflaunch'))
+    (OUT / name).write_text(source.replace('package app.tourdeck.connection.self', 'package selflaunch'))
 (OUT / 'SettingsRestartRecovery.kt').write_text((SRC / 'connection/SettingsRestartRecovery.kt').read_text()
-    .replace('package com.andrerinas.openheadunit.connection', 'package selflaunch')
-    .replace('import com.andrerinas.openheadunit.utils.AppLog\n', ''))
-(OUT / 'DummyVpnStartRequests.kt').write_text((SRC / 'utils/DummyVpnStartRequests.kt').read_text().replace('package com.andrerinas.openheadunit.utils', 'package selflaunch'))
-(OUT / 'DummyVpnPolicy.kt').write_text((SRC / 'utils/DummyVpnPolicy.kt').read_text().replace('package com.andrerinas.openheadunit.utils', 'package selflaunch'))
+    .replace('package app.tourdeck.connection', 'package selflaunch')
+    .replace('import app.tourdeck.utils.AppLog\n', ''))
+(OUT / 'DummyVpnStartRequests.kt').write_text((SRC / 'utils/DummyVpnStartRequests.kt').read_text().replace('package app.tourdeck.utils', 'package selflaunch'))
+(OUT / 'DummyVpnPolicy.kt').write_text((SRC / 'utils/DummyVpnPolicy.kt').read_text().replace('package app.tourdeck.utils', 'package selflaunch'))
 (OUT / 'extracted-method-sha256.json').write_text(json.dumps(methods, indent=2))
 (OUT / 'WirelessCleanupGeneration.kt').write_text((SRC / 'connection/wifi/WirelessCleanupGeneration.kt').read_text()
-    .replace('package com.andrerinas.openheadunit.connection.wifi', 'package selflaunch'))
+    .replace('package app.tourdeck.connection.wifi', 'package selflaunch'))
 # Reuse the toolchain selected by run.py, including its installed-Kotlin fallback.
 toolchain = json.loads((OUT.parent / 'toolchain.json').read_text())
 jars = [item['path'] for item in toolchain['jars']]

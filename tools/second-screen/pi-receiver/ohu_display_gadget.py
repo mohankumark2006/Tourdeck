@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reference receiver for the Open Headunit USB display protocol, on a Linux USB gadget.
+"""Reference receiver for the Tourdeck USB display protocol, on a Linux USB gadget.
 
 Run setup-gadget.sh first: it creates the gadget, mounts FunctionFS and then starts this script,
 which writes the USB descriptors, binds the gadget to the port, answers GET_INFO with the panel's
@@ -29,7 +29,7 @@ FUNCTIONFS_HAS_HS_DESC = 2
 EVENT = struct.Struct("<BBHHHB3x")  # usb_ctrlrequest, then the event type
 EVENT_BIND, EVENT_UNBIND, EVENT_ENABLE, EVENT_DISABLE, EVENT_SETUP = 0, 1, 2, 3, 4
 
-INTERFACE_NAME = "Open Headunit Display"
+INTERFACE_NAME = "Tourdeck Display"
 
 
 def default_sink(width, height):

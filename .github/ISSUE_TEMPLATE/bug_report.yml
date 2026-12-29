@@ -6,13 +6,13 @@ body:
   - type: markdown
     attributes:
       value: |
-        Please fill out the details below and **attach an Open Headunit log** whenever possible.
-        See [Capturing Logs](https://github.com/andreknieriem/open-headunit/wiki/Capturing-Logs#option-a-export-from-the-app) (`Settings → Logging → Log Level: Verbose → Start Capture`, reproduce the issue, then **Export Log**).
+        Please fill out the details below and **attach an Tourdeck log** whenever possible.
+        See [Capturing Logs](https://github.com/mohankumark2007/Tourdeck/wiki/Capturing-Logs#option-a-export-from-the-app) (`Settings → Logging → Log Level: Verbose → Start Capture`, reproduce the issue, then **Export Log**).
 
   - type: input
     id: ohu_version
     attributes:
-      label: Open Headunit Version
+      label: Tourdeck Version
       description: Exact version shown in Settings (e.g. 4.1.0-beta3, 4.0.0) and flavor (GitHub / Play Store)
       placeholder: "4.1.0-beta3 (GitHub)"
     validations:
@@ -56,7 +56,7 @@ body:
     id: description
     attributes:
       label: What happened?
-      description: Describe the issue clearly and mention if it worked on a previous Open Headunit version.
+      description: Describe the issue clearly and mention if it worked on a previous Tourdeck version.
     validations:
       required: true
 
@@ -75,7 +75,7 @@ body:
     id: logs
     attributes:
       label: Logs / Screenshots
-      description: Drag and drop your exported `OHU_Log_*.txt` file here (or paste relevant excerpts).
+      description: Drag and drop your exported `Tourdeck_Log_*.txt` file here (or paste relevant excerpts).
     validations:
       required: false
 
@@ -86,5 +86,5 @@ body:
       options:
         - label: I tested on the latest release or beta
           required: false
-        - label: I attached an exported Open Headunit log (`OHU_Log_*.txt`)
+        - label: I attached an exported Tourdeck log (`Tourdeck_Log_*.txt`)
           required: false

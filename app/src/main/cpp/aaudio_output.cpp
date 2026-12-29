@@ -95,7 +95,7 @@ static void onError(AAudioStream*, void* context, aaudio_result_t error) {
 }
 
 extern "C" JNIEXPORT jlong JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_open(JNIEnv*, jobject) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_open(JNIEnv*, jobject) {
     auto& a = api();
     if (!a.ready) return 0;
     AAudioStreamBuilder* builder = nullptr;
@@ -142,7 +142,7 @@ Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_open(JNIEnv*, jobjec
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_start(JNIEnv*, jobject, jlong handle) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_start(JNIEnv*, jobject, jlong handle) {
     auto* sink = output(handle);
     if (!sink) return AAUDIO_ERROR_INVALID_HANDLE;
     if (sink->error.load(std::memory_order_relaxed) < 0) return sink->error.load(std::memory_order_relaxed);
@@ -152,7 +152,7 @@ Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_start(JNIEnv*, jobje
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_pause(JNIEnv*, jobject, jlong handle) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_pause(JNIEnv*, jobject, jlong handle) {
     auto* sink = output(handle);
     if (!sink) return AAUDIO_ERROR_INVALID_HANDLE;
     const auto error = sink->error.load(std::memory_order_relaxed);
@@ -177,7 +177,7 @@ Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_pause(JNIEnv*, jobje
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_write(JNIEnv* env, jobject, jlong handle,
+Java_app_tourdeck_decoder_audio_NativeAAudio_write(JNIEnv* env, jobject, jlong handle,
         jshortArray data, jint offset, jint count) {
     auto* sink = output(handle);
     if (!sink || !data) return AAUDIO_ERROR_INVALID_HANDLE;
@@ -219,7 +219,7 @@ Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_write(JNIEnv* env, j
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_setQueueFrames(JNIEnv*, jobject, jlong handle, jint frames) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_setQueueFrames(JNIEnv*, jobject, jlong handle, jint frames) {
     auto* sink = output(handle);
     if (!sink) return AAUDIO_ERROR_INVALID_HANDLE;
     if (frames <= 0 || frames > static_cast<jint>(CallbackPcmBuffer::capacity)) return AAUDIO_ERROR_OUT_OF_RANGE;
@@ -228,7 +228,7 @@ Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_setQueueFrames(JNIEn
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_setBufferFrames(JNIEnv*, jobject, jlong handle, jint frames) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_setBufferFrames(JNIEnv*, jobject, jlong handle, jint frames) {
     auto* sink = output(handle);
     if (!sink) return AAUDIO_ERROR_INVALID_HANDLE;
     const auto result = api().AAudioStream_setBufferSizeInFrames(sink->stream, frames);
@@ -237,7 +237,7 @@ Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_setBufferFrames(JNIE
 }
 
 extern "C" JNIEXPORT jint JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_stat(JNIEnv*, jobject, jlong handle, jint kind) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_stat(JNIEnv*, jobject, jlong handle, jint kind) {
     auto* sink = output(handle);
     if (!sink) return AAUDIO_ERROR_INVALID_HANDLE;
     auto& a = api();
@@ -277,7 +277,7 @@ static bool stopAndClose(Output* sink) {
 }
 
 extern "C" JNIEXPORT jshortArray JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_closeForRecovery(JNIEnv* env, jobject, jlong handle) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_closeForRecovery(JNIEnv* env, jobject, jlong handle) {
     auto* sink = output(handle);
     if (!sink || !stopAndClose(sink)) return env->NewShortArray(0);
     std::array<int16_t, CallbackPcmBuffer::capacity * 2> unread{};
@@ -289,7 +289,7 @@ Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_closeForRecovery(JNI
 }
 
 extern "C" JNIEXPORT void JNICALL
-Java_com_andrerinas_openheadunit_decoder_audio_NativeAAudio_close(JNIEnv*, jobject, jlong handle) {
+Java_app_tourdeck_decoder_audio_NativeAAudio_close(JNIEnv*, jobject, jlong handle) {
     auto* sink = output(handle);
     if (!sink || !stopAndClose(sink)) return;
     delete sink;

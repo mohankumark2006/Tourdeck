@@ -2,7 +2,7 @@
 # Installs the debug APK on the running emulator, starts the main screen, and fails if the
 # app crashes or a class or method is missing on this API level.
 set -u
-PKG=com.andrerinas.headunitrevived
+PKG=app.tourdeck.auto
 OUT=${SMOKE_OUT:-smoke}
 mkdir -p "$OUT"
 api=$(adb shell getprop ro.build.version.sdk | tr -d '\r')
@@ -18,7 +18,7 @@ fi
 
 adb logcat -c
 # A crash at start-up can leave "am start -W" waiting for a launch that never ends.
-if ! timeout 60 adb shell am start -W -n "$PKG/com.andrerinas.openheadunit.main.MainActivity" > "$OUT/start.txt" 2>&1; then
+if ! timeout 60 adb shell am start -W -n "$PKG/app.tourdeck.main.MainActivity" > "$OUT/start.txt" 2>&1; then
   echo "am start did not finish within 60 s" >> "$OUT/start.txt"
 fi
 cat "$OUT/start.txt"

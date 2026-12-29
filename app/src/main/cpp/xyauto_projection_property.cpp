@@ -6,7 +6,7 @@ constexpr const char* kProperty = "zj.phonelink.type";
 }
 
 extern "C" JNIEXPORT jstring JNICALL
-Java_com_andrerinas_openheadunit_connection_bluetooth_xyauto_XyAutoProjectionProperty_nativeRead(
+Java_app_tourdeck_connection_bluetooth_xyauto_XyAutoProjectionProperty_nativeRead(
         JNIEnv* env, jobject) {
     // get() returns an empty string for both an empty value and an unavailable lookup.
     // Only an existing, readable property can establish an idle value or restoration.
@@ -20,7 +20,7 @@ Java_com_andrerinas_openheadunit_connection_bluetooth_xyauto_XyAutoProjectionPro
 }
 
 extern "C" JNIEXPORT jboolean JNICALL
-Java_com_andrerinas_openheadunit_connection_bluetooth_xyauto_XyAutoProjectionProperty_nativeWrite(
+Java_app_tourdeck_connection_bluetooth_xyauto_XyAutoProjectionProperty_nativeWrite(
         JNIEnv* env, jobject, jstring value) {
     // Zlink's updateLinkType uses this libc property setter. Android's property service still
     // enforces device policy; a normal app can be denied. We never change SELinux mode.

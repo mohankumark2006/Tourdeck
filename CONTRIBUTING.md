@@ -1,6 +1,6 @@
-# Contributing to Open Headunit
+# Contributing to Tourdeck
 
-Thank you for contributing to Open Headunit! To keep reviews fast and regressions low across Android 4.1 (API 16) through the latest Android releases, please follow these guidelines.
+Thank you for contributing to Tourdeck! To keep reviews fast and regressions low across Android 4.1 (API 16) through the latest Android releases, please follow these guidelines.
 
 ## 1. Keep Pull Requests Focused
 - **One topic per PR:** Keep each PR scoped to a single bug fix or feature. Large multi-topic PRs (dozens of unrelated files) are hard to review and may be asked to be split.

@@ -1,4 +1,4 @@
-package com.andrerinas.openheadunit.decoder.audio
+package app.tourdeck.decoder.audio
 
 import android.media.AudioManager
 import android.os.Build
@@ -9,7 +9,7 @@ import android.os.SystemClock
  * through java.library.path. Android device/output APIs remain host test doubles.
  */
 internal fun nativeMusicIntegration() {
-    if (System.getenv("OHU_TEST_NATIVE_DSP") != "1") return
+    if (System.getenv("Tourdeck_TEST_NATIVE_DSP") != "1") return
     val originalSdk = Build.VERSION.SDK_INT
     fun waitFor(message: String, predicate: () -> Boolean) {
         val deadline = System.nanoTime() + 3_000_000_000L
@@ -33,9 +33,9 @@ internal fun nativeMusicIntegration() {
     try {
         Build.VERSION.SDK_INT = 16
         check(NativeTimeStretch.supported) {
-            "OHU_TEST_NATIVE_DSP requires the host JNI library; fallback would hide a missing native path"
+            "Tourdeck_TEST_NATIVE_DSP requires the host JNI library; fallback would hide a missing native path"
         }
-        for (sdk in listOf(16, 19, 21, 36)) for (mode in AudioTimeCorrectionMode.entries.filter { it != AudioTimeCorrectionMode.OHU }) {
+        for (sdk in listOf(16, 19, 21, 36)) for (mode in AudioTimeCorrectionMode.entries.filter { it != AudioTimeCorrectionMode.Tourdeck }) {
             Build.VERSION.SDK_INT = sdk
             val mixer = AudioMixer(stream = AudioManager.STREAM_MUSIC, duckMediaForSpeech = true, matchingMode = mode)
             var worker: TimeStretchWorker? = null
@@ -47,7 +47,7 @@ internal fun nativeMusicIntegration() {
                 val system = mixer.registerChannel(6, 16000, 1, isMediaSink = false)
                 val aac = mixer.registerChannel(7, 48000, 2, isMediaSink = true, allowNativeTimeCorrection = false)
                 check(speech.timeStretch == null && system.timeStretch == null && aac.timeStretch == null)
-                val native = checkNotNull(music.timeStretch) { "$mode API $sdk silently fell back to OHU" }
+                val native = checkNotNull(music.timeStretch) { "$mode API $sdk silently fell back to Tourdeck" }
 
                 worker = native
 
