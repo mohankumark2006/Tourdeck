@@ -1,8 +1,103 @@
 # TOUR DECK progress
 
-## Batch 1: one app from two — done on the emulator, waiting for approval
+## Batch 2: brand, icon and boot screen — done on the emulators, waiting for approval
 
-29 December 2026. Batch 2 has not been started.
+29 December 2026, branch `b2/brand-and-boot`, made from `b1/unified-app` at `0e8fd93`. Batch 3 has not been started.
+
+### Official artwork used
+
+The files in `~/Desktop/TD` were only read; their checksums are unchanged. None of them has transparency.
+
+| File | Size | Used for |
+|---|---|---|
+| `Neon Tour Deck OS Icon.png` | 1254 × 1254 | TD mark for the launcher icon and the panel tab; whole logo for the store picture |
+| `Neon Cyan Motorcycle Infotainment Logo.png` | 1536 × 1024 | the boot screen |
+| `Tour Deck OS Motorcycle Dashboard.png` | 1672 × 941 | not used, kept for Batch 3 |
+
+### Brand
+
+- The app is called TOUR DECK in the launcher, notifications, permission questions and all 26 languages.
+- Launcher icon: letters and two bars cut from the logo, on black with a little cyan light. Five densities, any launcher
+  shape, and a one-colour version for Android 13's themed icons. The arcs, text and road were left out; they cannot be
+  read at that size.
+- The earlier developer's store picture and an old green mark were still in the project and are gone.
+- Technical names stay, because other things depend on them: app ID, log folder, repository, and the name sent to
+  phones and cars.
+
+### Boot screen
+
+| Time | What |
+|---|---|
+| start | black, until the first smooth frame, 0.5 s at most |
+| 0 – 0.55 s | the two corner arcs draw in |
+| 0.08 – 0.64 s | a thin cyan light crosses the screen and leaves the TD logo behind it |
+| 0.48 – 0.97 s | the name fades in, then tagline and credit |
+| from 0.3 s | the loading line |
+| 1.0 s | when everything is ready: 0.22 s fade to the dashboard |
+
+The loading line stands for three real steps: the dashboard is drawn, the map engine is ready, the main thread is quiet.
+It never runs ahead of them and shows no percentage. It does not wait for the internet. Nothing waits for the
+animation: the dashboard gets ready underneath. After 3 s the dashboard opens in any case, with the line where it really
+is. A tap skips the boot screen. With animations turned off on the phone, the finished picture stands still for 0.6 s.
+
+It plays only for a start from the launcher, not after a recreation, Home, Back or Self Auto. The location question now
+comes after it.
+
+### Files
+
+- New: `os/…/BootView.kt`, `BootTimeline.kt`, `BootViewTest.kt`, `BootTimelineTest.kt`, `res/values/os_theme.xml`,
+  `res/drawable-nodpi/os_boot_*.webp`; `app/…/td_launcher_background.xml`, `td_launcher_monochrome.webp`, `td_mark.webp`
+- Changed: `DashboardActivity.kt`, `OsHost.kt`, `MapPane.kt` (only reports when it is ready), `TourHost.kt`,
+  `AapService.kt` (one title), icon files, texts, `LaunchTest.kt`, `DriveTest.kt`
+- Removed: `StartupView.kt` and its pictures, `td_logo.xml`, `ic_launcher_background.xml`
+
+No new dependency. `minSdk` is still 26. The architecture document still holds.
+
+### Tests
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed |
+| Receiver tests | 7,412 run, the same 14 fail as in the untouched original, 1 skipped |
+| Dashboard and boot tests | 22 run, all pass; the boot screen is really drawn on simulated Android 9 and 15 |
+| Calls newer than Android 8 without a check (lint) | none new |
+| Android 13 emulator, release build | icon, name, boot, Home and return, recreation, Back, leaving during boot, no internet, animations off, quick repeated starts, first use, Self Auto in and out: all right, no crash |
+| Android 17 emulator | starts, and the return cases never replay the boot screen; boot not recorded as a picture there |
+
+The boot logo and name are stored without any loss. The two arcs are compressed, with no visible difference.
+
+### Measurements (emulator, release build; a phone will differ)
+
+| | Batch 1 | Batch 2 |
+|---|---|---|
+| Cold start to first picture, middle of 10 | 0.71 s | 0.66 s, the same within the noise |
+| Boot screen | 2.8 s by its code | about 1.25 s |
+| Late frames during boot | not measured | 1 of 60 |
+| Size of the app | 31.1 MB | 30.5 MB |
+
+The very first start after installing takes longer, 1.1 to 1.4 s to the first picture in both.
+On the Android 17 emulator, which is slow in everything, the first picture took 2.1 to 3.6 s and the boot screen 1.3 to 2.0 s.
+
+### Android 8
+
+Checked by code inspection, lint and the Android 9 simulation. It has not run on Android 8 itself. The launch screen of
+Android 12 and newer, themed icons and the camera hole setting are ignored by older versions.
+
+### Known problems
+
+- On Android 12 and newer the system shows the status bar over the black for a moment before the app draws. An app
+  cannot hide it there.
+- The Android 17 emulator's own GPS service hung and restarted that Android several times. Its log shows the hang inside
+  the simulated GPS hardware. The boot screen was therefore timed there with location off.
+- No real phone was tested. The open points of Batch 1 below still stand.
+
+### Git
+
+`git log b1/unified-app..b2/brand-and-boot` lists the commits. The branch is pushed after each step, on Mohan's wish.
+
+## Batch 1: one app from two — done on the emulator, approved
+
+29 December 2026.
 
 ### Git
 
@@ -82,6 +177,6 @@ On the Android 13 emulator (Pixel 7), all worked:
 
 ### Next
 
-1. Approval of Batch 1.
+1. Approval of Batch 2.
 2. Pull request, only when told.
-3. Batch 2: brand, icon and boot, on a new branch from `b1/unified-app`.
+3. Batch 3: the dashboard design, on a new branch from `b2/brand-and-boot`.
