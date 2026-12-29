@@ -44,6 +44,13 @@ We now plan to use Tourdeck Auto as the base and put our own design around Andro
   end of the About page, because the licence requires it
 - Tests: 7,659, with the same 14 failures as the untouched original
 
+### Trip history, fuel log and speed alert
+- Trips: route, stops over 5 minutes, distance, driving time and average. "New trip" saves the current one
+- Fuel log: odometer, litres and total. Mileage is worked out between two full tanks
+- Speed alert: tap the speed to pick a limit. It beeps on crossing it, then once a minute, and turns orange
+- Everything is saved only on the phone (`TourStore.kt`); the privacy policy says so
+- Tests: 8 new ones, all pass. Full run: 7,667 tests, no new failures in the original code
+
 ## Problems and fixes
 
 | Problem | Cause | Fix |
