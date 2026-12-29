@@ -1,6 +1,6 @@
 # TOUR DECK progress
 
-## Batch 5: navigation and lifecycle — done on the emulator, not approved yet
+## Batch 5: navigation and lifecycle — done on the emulator, approved
 
 29 December 2026, branch `b5/navigation-lifecycle`, made from `b4/design-system` at `a876511`. Batch 6 has not been started.
 
