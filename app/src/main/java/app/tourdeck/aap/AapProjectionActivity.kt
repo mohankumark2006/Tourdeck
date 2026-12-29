@@ -1,6 +1,6 @@
 package app.tourdeck.aap
 
-import app.tourdeck.HomeActivity
+import app.tourdeck.os.TourDeckOs
 import app.tourdeck.TourPanel
 import android.content.BroadcastReceiver
 import android.app.KeyguardManager
@@ -688,7 +688,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
             ProjectionColdOpenPolicy.Action.LEAVE -> {
                 AppLog.i("AapProjectionActivity: opened with no session and none on its way, going back to the home screen.")
-                startActivity(HomeActivity.intent(this).apply {
+                startActivity(TourDeckOs.intent(this).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 })
                 finish()
@@ -2264,7 +2264,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         ProjectionExitMenuPolicy.Option.END_STAY_ARMED ->
             ExitOption(R.string.exit_dialog_end_stay_armed, R.drawable.ic_stop, Color.LTGRAY)
         ProjectionExitMenuPolicy.Option.PIP -> ExitOption(R.string.exit_dialog_pip, R.drawable.ic_pip, Color.LTGRAY)
-        ProjectionExitMenuPolicy.Option.BACKGROUND -> ExitOption(R.string.exit_dialog_background, R.drawable.ic_home, Color.LTGRAY)
+        ProjectionExitMenuPolicy.Option.BACKGROUND -> ExitOption(R.string.td_go_to_dashboard, R.drawable.ic_home, Color.LTGRAY)
         ProjectionExitMenuPolicy.Option.SWITCH_PHONE -> ExitOption(R.string.switch_driver, R.drawable.ic_phone, Color.LTGRAY)
     }
 
@@ -2331,8 +2331,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                     R.string.exit_dialog_pip -> {
                         enterPiP()
                     }
-                    R.string.exit_dialog_background -> {
-                        moveToBackground()
+                    R.string.td_go_to_dashboard -> {
+                        returnToAppHome(this@AapProjectionActivity)
                     }
                     R.string.switch_driver -> {
                         switchDriver()
@@ -2435,27 +2435,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private fun supportsPictureInPicture(): Boolean =
         Build.VERSION.SDK_INT >= Build.VERSION_CODES.O &&
             packageManager.hasSystemFeature(PackageManager.FEATURE_PICTURE_IN_PICTURE)
-
-    private fun moveToBackground() {
-        // Sending the home intent by itself leaves the front to whichever home app the system picks,
-        // and on a unit that still has the factory launcher as its default that is not this app: the
-        // user reported being dropped into the factory launcher with the session left behind. When
-        // this app is the home app, it is named, so the projection goes behind our own home screen.
-        val isHome = CarLauncherManager.isDefaultLauncher(this)
-        userMovedToHome = true
-        coveredByOtherApp = false
-        val startMain = if (isHome) {
-            Intent(this, MainActivity::class.java).apply {
-                action = Intent.ACTION_MAIN
-                addCategory(Intent.CATEGORY_HOME)
-            }
-        } else {
-            Intent(Intent.ACTION_MAIN).apply { addCategory(Intent.CATEGORY_HOME) }
-        }
-        startMain.flags = Intent.FLAG_ACTIVITY_NEW_TASK
-        AppLog.i("AapProjectionActivity: moving the projection to the background, home app is this one=$isHome")
-        startActivity(startMain)
-    }
 
     override fun onMultiWindowModeChanged(isInMultiWindowMode: Boolean, newConfig: android.content.res.Configuration) {
         super.onMultiWindowModeChanged(isInMultiWindowMode, newConfig)
@@ -3323,7 +3302,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             coveredByOtherApp = false
             val before = noteExitAction()
             try {
-                val mainIntent = HomeActivity.intent(context).apply {
+                val mainIntent = TourDeckOs.intent(context).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 context.startActivity(mainIntent)

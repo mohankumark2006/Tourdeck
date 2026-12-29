@@ -5,7 +5,9 @@ import android.content.Context
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.content.Intent
+import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.app.ProjectionRaiseGate
+import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.location.GpsLocationService
 import app.tourdeck.main.SettingsActivity
 import app.tourdeck.os.OsHost
@@ -32,7 +34,13 @@ class TourHost(private val context: Context) : OsHost {
 
     override fun onDashboardResumed() = ProjectionRaiseGate.noteOurScreenInFront()
 
-    override fun openSelfAuto(activity: Activity) = activity.startActivity(HomeActivity.connectIntent(activity))
+    override fun openSelfAuto(activity: Activity) {
+        val state = App.provide(activity).commManager.connectionState.value
+        activity.startActivity(
+            if (state is ConnectionState.TransportStarted) AapProjectionActivity.intent(activity)
+            else HomeActivity.connectIntent(activity)
+        )
+    }
 
     override fun openSettings(activity: Activity) =
         activity.startActivity(Intent(activity, SettingsActivity::class.java))

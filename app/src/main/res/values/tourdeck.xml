@@ -81,6 +81,7 @@
     <string name="td_about">About</string>
     <string name="td_about_what">Tourdeck turns your phone into a car dashboard for long tours.</string>
 
+    <string name="td_go_to_dashboard">Go to dashboard</string>
     <string name="td_dashboard">Dashboard</string>
     <string name="td_recording">Recording your trip</string>
     <string name="td_recording_detail">Swipe TOUR DECK away from recent apps to stop</string>
