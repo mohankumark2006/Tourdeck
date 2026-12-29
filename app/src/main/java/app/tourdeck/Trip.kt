@@ -13,6 +13,14 @@ object Trip {
     private const val FRESH_MS = 5_000L
     private const val REST_MS = 10 * 60_000L
     private const val BREAK_AFTER_MS = 2 * 60 * 60_000L
+    private const val POINT_GAP_M = 50f
+    private const val STOP_MS = 5 * 60_000L
+    private const val STOP_RADIUS_M = 500f
+    private const val WORTH_KEEPING_M = 500f
+
+    /** When this trip first moved, or 0 before that. */
+    var id = 0L
+        private set
 
     var metres = 0f
         private set
@@ -25,6 +33,9 @@ object Trip {
     private var anchor: Location? = null
     private var fixes = 0
     private var loaded = false
+    // The newest point of the drawn route. GPS time, because a stop can outlast the app.
+    private var point: Location? = null
+    private var pointAt = 0L
 
     /** Null while GPS has nothing recent, so the panel never shows an old speed. */
     val speedKmh: Int?
@@ -42,9 +53,27 @@ object Trip {
         val prefs = prefs(context)
         metres = prefs.getFloat("metres", 0f)
         movingMs = prefs.getLong("movingMs", 0L)
+        id = prefs.getLong("id", 0L)
+        pointAt = prefs.getLong("pointAt", 0L)
+        if (pointAt != 0L) point = Location("saved").apply {
+            latitude = Double.fromBits(prefs.getLong("pointLat", 0L))
+            longitude = Double.fromBits(prefs.getLong("pointLon", 0L))
+        }
     }
 
+    /** The trip being driven, in the same form as past ones. */
+    fun current(): TripRecord? = if (id == 0L) null else TripRecord(id, pointAt, metres, movingMs)
+
+    /** Ends this trip, keeping it in the history unless it went nowhere, and starts from zero. */
     fun reset(context: Context) {
+        load(context)
+        current()?.let {
+            val store = TourStore.get(context)
+            if (metres >= WORTH_KEEPING_M) store.finishTrip(it) else store.deleteTrip(it.id)
+        }
+        id = 0L
+        point = null
+        pointAt = 0L
         metres = 0f
         movingMs = 0L
         sinceBreakMs = 0L
@@ -53,7 +82,11 @@ object Trip {
     }
 
     fun save(context: Context) {
-        prefs(context).edit().putFloat("metres", metres).putLong("movingMs", movingMs).apply()
+        prefs(context).edit().putFloat("metres", metres).putLong("movingMs", movingMs)
+            .putLong("id", id).putLong("pointAt", pointAt)
+            .putLong("pointLat", (point?.latitude ?: 0.0).toRawBits())
+            .putLong("pointLon", (point?.longitude ?: 0.0).toRawBits())
+            .apply()
     }
 
     fun onLocation(context: Context, here: Location) {
@@ -62,6 +95,7 @@ object Trip {
         if (!here.hasAccuracy() || here.accuracy > MAX_ERROR_M) return
         val now = SystemClock.elapsedRealtime()
         speed = if (here.hasSpeed()) (here.speed * 3.6f).roundToInt() else 0
+        SpeedAlert.onSpeed(context, speed)
         val from = anchor
         if (from == null || jumped(from, here)) {
             anchor = here
@@ -74,11 +108,29 @@ object Trip {
                 sinceBreakMs += gap
             }
             lastMovedAt = now
+            record(context, here)
         } else if (lastMovedAt != 0L && now - lastMovedAt >= REST_MS) {
             sinceBreakMs = 0L
         }
         lastFixAt = now
         if (++fixes % 10 == 0) save(context)
+    }
+
+    /** Adds to the route. Staying near one place for a while before moving on was a stop. */
+    private fun record(context: Context, here: Location) {
+        val at = here.time
+        val store = TourStore.get(context)
+        if (id == 0L) id = at
+        point?.let { last ->
+            val away = last.distanceTo(here)
+            if (away < POINT_GAP_M) return
+            if (at - pointAt >= STOP_MS && away < STOP_RADIUS_M) {
+                store.addStop(id, TripStop(pointAt, at - pointAt, metres, last.latitude, last.longitude))
+            }
+        }
+        point = here
+        pointAt = at
+        store.addPoint(id, at, here.latitude, here.longitude)
     }
 
     /** A move no car could make is GPS correcting itself, not distance driven. */

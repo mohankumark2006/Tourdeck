@@ -11,7 +11,6 @@
 
     <string name="td_name" translatable="false">Tourdeck</string>
     <string name="td_no_value" translatable="false">–</string>
-    <string name="td_kmh" translatable="false">km/h</string>
     <string name="td_kmh_value" translatable="false">%1$d km/h</string>
     <string name="td_km_value" translatable="false">%1$.1f km</string>
     <string name="td_minutes" translatable="false">%1$d min</string>
@@ -25,7 +24,7 @@
     <string name="td_battery">Battery</string>
     <string name="td_new_trip">New trip</string>
     <string name="td_new_trip_title">Start a new trip?</string>
-    <string name="td_new_trip_message">Distance, driving time and the break timer go back to zero.</string>
+    <string name="td_new_trip_message">This trip is saved in Trips. Distance, driving time and the break timer go back to zero.</string>
     <string name="td_hide">Hide</string>
     <string name="td_show_panel">Show the trip panel</string>
     <string name="td_exit">Exit</string>
@@ -65,6 +64,50 @@
     <string name="td_home_trip_detail">%1$s driving · %2$d km/h average</string>
     <string name="td_settings">Settings</string>
 
+    <string name="td_trips">Trips</string>
+    <string name="td_back">Back</string>
+    <string name="td_delete">Delete</string>
+    <string name="td_off">Off</string>
+    <string name="td_save">Save</string>
+    <string name="td_route">Route shape</string>
+    <string name="td_no_trips">Your trips show here after your first drive.</string>
+    <string name="td_trip_row" translatable="false">%1$s · %2$s</string>
+    <string name="td_trip_numbers">%1$s · %2$s driving · %3$d km/h average</string>
+    <string name="td_trip_when" translatable="false">%1$s – %2$s</string>
+    <string name="td_stop_row" translatable="false">%1$d · %2$s · %3$s</string>
+    <string name="td_stop_at">%1$s into the trip</string>
+    <string name="td_no_stops">No stops over 5 minutes</string>
+    <plurals name="td_stops">
+        <item quantity="one">%d stop</item>
+        <item quantity="other">%d stops</item>
+    </plurals>
+    <string name="td_delete_trip_title">Delete this trip?</string>
+    <string name="td_delete_message">You can\'t get it back.</string>
+
+    <string name="td_fuel">Fuel</string>
+    <string name="td_fuel_title">Fuel log</string>
+    <string name="td_odometer">Odometer km</string>
+    <string name="td_litres">Litres</string>
+    <string name="td_cost">Total ₹</string>
+    <string name="td_full">Full tank</string>
+    <string name="td_mileage">Average mileage</string>
+    <string name="td_cost_km">Fuel cost per km</string>
+    <string name="td_spent">Total spent</string>
+    <string name="td_fuel_hint">Mileage shows after two full tanks.</string>
+    <string name="td_money" translatable="false">₹%1$s</string>
+    <string name="td_kmpl" translatable="false">%1$.1f km/l</string>
+    <string name="td_fill_row" translatable="false">%1$s l · %2$s · %3$s</string>
+    <string name="td_fill_mileage" translatable="false">%1$,d km · %2$.1f km/l</string>
+    <string name="td_fill_plain" translatable="false">%1$,d km</string>
+    <string name="td_fill_part">%1$,d km · part fill</string>
+    <string name="td_odometer_error">Must be more than %1$,d</string>
+    <string name="td_number_error">Enter a number</string>
+    <string name="td_delete_fill_title">Delete the fill from %1$s?</string>
+
+    <string name="td_speed_alert_title">Beep when I go over</string>
+    <string name="td_set_alert">km/h · set alert</string>
+    <string name="td_limit">km/h · limit %1$d</string>
+
     <style name="TourdeckTheme" parent="AppTheme">
         <item name="android:windowBackground">@color/td_background</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
@@ -102,6 +145,44 @@
         <item name="android:fontFamily">sans-serif-medium</item>
         <item name="android:maxLines">1</item>
         <item name="android:background">@drawable/td_button</item>
+    </style>
+    <style name="TdTopButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">48dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingStart">20dp</item>
+        <item name="android:paddingEnd">20dp</item>
+        <item name="android:textColor">@color/td_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:background">@drawable/td_button</item>
+    </style>
+    <style name="TdField">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+        <item name="android:background">@drawable/td_button</item>
+        <item name="android:textColor">@color/td_text</item>
+        <item name="android:textColorHint">@color/td_muted</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="TdStatLabel">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/td_muted</item>
+        <item name="android:textSize">14sp</item>
+    </style>
+    <style name="TdStat">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginBottom">10dp</item>
+        <item name="android:textColor">@color/td_text</item>
+        <item name="android:textSize">24sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
     </style>
     <style name="TdMode">
         <item name="android:layout_width">0dp</item>

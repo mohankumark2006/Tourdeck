@@ -9,6 +9,9 @@ Made by Mohan · [godzemohan.in](https://godzemohan.in)
 
 - Opens straight into Android Auto on this phone, and says what to do when it cannot
 - Trip panel beside the map: speed, distance, driving time, average, break timer and battery
+- Trip history: route, stops, distance and driving time, kept on the phone
+- Fuel log: mileage, cost per km and total spent
+- Speed alert: beeps and turns orange above the limit you pick
 - Reconnects by itself when Android Auto stops answering
 - Three ways to connect: this phone, another phone by USB cable, another phone wirelessly
 

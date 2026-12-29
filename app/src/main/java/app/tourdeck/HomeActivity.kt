@@ -6,11 +6,7 @@ import android.os.Bundle
 import android.view.View
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import androidx.core.view.WindowCompat
-import androidx.core.view.WindowInsetsCompat
-import androidx.core.view.WindowInsetsControllerCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
@@ -18,7 +14,6 @@ import app.tourdeck.App
 import app.tourdeck.R
 import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.aap.AapService
-import app.tourdeck.app.ProjectionRaiseGate
 import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.main.MainActivity
 import app.tourdeck.main.SettingsActivity
@@ -27,7 +22,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /** The first screen. It goes straight to Android Auto and says plainly what is wrong when it cannot. */
-class HomeActivity : AppCompatActivity() {
+class HomeActivity : TourScreen() {
 
     private enum class Screen { SAFETY, READY, CONNECTING, RETRYING, RUNNING, SERVER_OFF, FAILED }
 
@@ -45,15 +40,12 @@ class HomeActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         ConnectMode.prepare(this)
         setContentView(R.layout.tourdeck_home)
-        WindowCompat.setDecorFitsSystemWindows(window, false)
-        WindowInsetsControllerCompat(window, window.decorView).apply {
-            hide(WindowInsetsCompat.Type.systemBars())
-            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
-        }
         findViewById<View>(R.id.td_main_action).setOnClickListener { onMainAction() }
         findViewById<View>(R.id.td_settings).setOnClickListener {
             startActivity(Intent(this, SettingsActivity::class.java))
         }
+        findViewById<View>(R.id.td_trips).setOnClickListener { startActivity(TripsActivity.intent(this)) }
+        findViewById<View>(R.id.td_fuel).setOnClickListener { startActivity(FuelActivity.intent(this)) }
         findViewById<View>(R.id.td_mode_phone).setOnClickListener { choose(ConnectMode.PHONE) }
         findViewById<View>(R.id.td_mode_usb).setOnClickListener { choose(ConnectMode.USB) }
         findViewById<View>(R.id.td_mode_wireless).setOnClickListener { choose(ConnectMode.WIRELESS) }
@@ -69,7 +61,6 @@ class HomeActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
-        ProjectionRaiseGate.noteOurScreenInFront()
         showTrip()
         showModes()
         if (autoStartPending && settings.hasAcceptedDisclaimer) askPermissionsThenStart()

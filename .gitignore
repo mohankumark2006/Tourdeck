@@ -76,7 +76,6 @@ java_*.hprof
 todos.txt
 
 bug/
-tourdeck/
 user_logs
 deploy_old_tablet.sh
 .antigravitycli

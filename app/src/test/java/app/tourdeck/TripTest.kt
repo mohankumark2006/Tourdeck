@@ -23,6 +23,7 @@ class TripTest {
     @Before fun fresh() {
         ShadowSystemClock.advanceBy(Duration.ofMinutes(20))
         Trip.reset(context)
+        kotlinx.coroutines.runBlocking { TourStore.get(context).run { trips().forEach { deleteTrip(it.id) } } }
     }
 
     /** One fix a second. 0.00015 degrees of latitude is about 16.6 m, so 60 km/h. */
@@ -31,6 +32,7 @@ class TripTest {
         lat += move
         Trip.onLocation(context, Location("gps").apply {
             latitude = lat; longitude = 77.59; speed = kmh / 3.6f; this.accuracy = accuracy
+            time = 1_800_000_000_000 + SystemClock.elapsedRealtime()
             elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
         })
     }
@@ -79,5 +81,30 @@ class TripTest {
         assertEquals(full - 60_000L, Trip.untilBreakMs)
         repeat(301) { fix(kmh = 0f, move = 0.0) }
         assertEquals(full, Trip.untilBreakMs)
+    }
+
+    @Test fun finishedTripKeepsItsRouteAndStops() = kotlinx.coroutines.runBlocking {
+        val store = TourStore.get(context)
+        repeat(41) { fix() }
+        repeat(6 * 60) { fix(kmh = 0f, move = 0.0) }
+        repeat(40) { fix() }
+        val trip = Trip.current()!!
+        Trip.reset(context)
+        assertNull(Trip.current())
+        assertEquals(listOf(trip), store.trips())
+        val route = store.route(trip.id)
+        assertEquals(trip.metres / 66.4f, route.points.size.toFloat(), 2f)
+        assertEquals(1, route.stops.size)
+        assertEquals(360_000f, route.stops[0].ms.toFloat(), 10_000f)
+        assertEquals(664f, route.stops[0].metres, 70f)
+        store.deleteTrip(trip.id)
+        assertEquals(emptyList<TripRecord>(), store.trips())
+        assertEquals(0, store.route(trip.id).points.size)
+    }
+
+    @Test fun aTripThatWentNowhereIsNotKept() = kotlinx.coroutines.runBlocking {
+        repeat(10) { fix() }
+        Trip.reset(context)
+        assertEquals(emptyList<TripRecord>(), TourStore.get(context).trips())
     }
 }

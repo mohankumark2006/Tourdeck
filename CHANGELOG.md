@@ -4,4 +4,7 @@
 - Trip panel with speed, distance, driving time, average, break timer and battery
 - Reconnects by itself after a cut-off session
 - This phone, USB cable and wireless modes
+- Trip history with route, stops, distance and driving time
+- Fuel log with mileage and cost per km
+- Speed alert: tap the speed to choose a limit
 - Tourdeck name, icon, colors and dark look

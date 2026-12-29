@@ -25,6 +25,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
     private val panel: View
     private val showTab: View
     private val speed: TextView
+    private val unit: TextView
     private val trip: TextView
     private val driving: TextView
     private val average: TextView
@@ -45,6 +46,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         panel = inflater.inflate(R.layout.tourdeck_panel, root, false)
         showTab = inflater.inflate(R.layout.tourdeck_panel_tab, root, false)
         speed = panel.findViewById(R.id.td_speed)
+        unit = panel.findViewById(R.id.td_unit)
         trip = panel.findViewById(R.id.td_trip)
         driving = panel.findViewById(R.id.td_driving)
         average = panel.findViewById(R.id.td_average)
@@ -55,6 +57,8 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         root.addView(showTab)
         panel.findViewById<View>(R.id.td_exit).setOnClickListener { onExit() }
         panel.findViewById<View>(R.id.td_new_trip).setOnClickListener { confirmNewTrip() }
+        panel.findViewById<View>(R.id.td_speed_area).setOnClickListener { pickSpeedLimit() }
+        panel.findViewById<View>(R.id.td_fuel).setOnClickListener { activity.startActivity(FuelActivity.intent(activity)) }
         panel.findViewById<View>(R.id.td_hide).setOnClickListener { setShown(false) }
         showTab.setOnClickListener { setShown(true) }
         Trip.load(activity)
@@ -105,9 +109,33 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
             .show()
     }
 
+    private fun pickSpeedLimit() {
+        val names = SpeedAlert.LIMITS.map {
+            if (it == 0) activity.getString(R.string.td_off) else activity.getString(R.string.td_kmh_value, it)
+        }
+        val now = SpeedAlert.LIMITS.indexOf(SpeedAlert.limit(activity))
+        MaterialAlertDialogBuilder(activity, R.style.DarkAlertDialog)
+            .setTitle(R.string.td_speed_alert_title)
+            .setSingleChoiceItems(names.toTypedArray(), now) { dialog, which ->
+                SpeedAlert.setLimit(activity, SpeedAlert.LIMITS[which])
+                // Lets the driver hear the sound, and that the volume is up, before setting off.
+                if (which != 0) SpeedAlert.beep()
+                refresh()
+                dialog.dismiss()
+            }
+            .setNegativeButton(R.string.cancel, null)
+            .show()
+    }
+
     private fun refresh() {
         if (panel.visibility != View.VISIBLE) return
-        set(speed, Trip.speedKmh?.toString() ?: activity.getString(R.string.td_no_value))
+        val kmh = Trip.speedKmh
+        val limit = SpeedAlert.limit(activity)
+        val tooFast = limit != 0 && kmh != null && kmh > limit
+        set(speed, kmh?.toString() ?: activity.getString(R.string.td_no_value))
+        speed.setTextColor(color(if (tooFast) R.color.td_warn else R.color.td_text))
+        set(unit, if (limit == 0) activity.getString(R.string.td_set_alert) else activity.getString(R.string.td_limit, limit))
+        unit.setTextColor(color(if (tooFast) R.color.td_warn else R.color.td_green_light))
         set(trip, km(activity, Trip.metres))
         set(driving, duration(activity, Trip.movingMs))
         set(average, activity.getString(R.string.td_kmh_value, Trip.averageKmh))

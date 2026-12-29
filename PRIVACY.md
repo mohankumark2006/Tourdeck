@@ -1,6 +1,6 @@
 # Privacy Policy for Tourdeck
 
-**Last updated:** September 1, 2026
+**Last updated:** December 29, 2026
 
 This Privacy Policy applies to the mobile application **Tourdeck** (package name: `app.tourdeck.auto`), developed and published by **Mohan** ("we", "our", or "us").
 
@@ -19,7 +19,7 @@ We are committed to protecting your privacy. This document outlines how Tourdeck
 
 ## 2. No Collection of Personal Data
 
-**Tourdeck does NOT collect, store, track, sell, or share any personal user data.**
+**Tourdeck does NOT send your data to us or to anyone else, and does not sell or share it.** Your trips and fuel log are kept only on your phone, as described in section 5.
 
 The application functions strictly as a display and input receiver for your Android smartphone using the Android Auto Protocol (AAP). All data displayed on the screen (such as navigation maps, music metadata, messages, and contacts) remains on your connected phone and is processed directly by the official Android Auto application installed on that phone, subject to Google's Privacy Policy.
 
@@ -35,7 +35,7 @@ Tourdeck requests specific system permissions exclusively to fulfill its core au
 - **Location (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`):**
   - **Purpose:** If the "GPS for Navigation" setting is enabled, Tourdeck reads the vehicle/tablet hardware GPS fix and speed to pass it to Android Auto on your phone, providing more accurate navigation in tunnels or poor reception areas.
   - **Background location (`ACCESS_BACKGROUND_LOCATION`, GitHub builds only):** Declared so that you can choose "Allow all the time" in the system's permission settings. Android 10 and newer otherwise give no location to a session that starts while Tourdeck is not on screen (auto-start at boot, automation). The app never asks for it by itself, and it is used for the same purpose only: passing the GPS fix to Android Auto during a session.
-  - **No Tracking:** Location data is processed strictly in real-time. We **never** store, log, track, or share your location or movement history.
+  - **Trip history:** While Android Auto is running, Tourdeck saves the route, stops, distance and driving time of your trips on your phone, so you can look at them later. We never receive them. You can delete any past trip in the app.
 - **Foreground Service (`FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `FOREGROUND_SERVICE_MICROPHONE`):**
   - Required by Android to maintain the active projection session, audio playback, and temporary microphone capture in the background while in use.
 - **USB / Bluetooth / Wi-Fi (`BLUETOOTH_CONNECT`, `NEARBY_WIFI_DEVICES`, `CHANGE_NETWORK_STATE`):**
@@ -53,7 +53,7 @@ Tourdeck requests specific system permissions exclusively to fulfill its core au
 
 ## 5. Data Security and Storage
 
-All application settings, display configurations, and user preferences are stored strictly locally on your device in private application storage (`SharedPreferences`). No user data is ever sent to or stored on external servers. Uninstalling the app removes all stored configuration data immediately.
+All application settings, display configurations, and user preferences are stored strictly locally on your device in private application storage (`SharedPreferences`). Trips and the fuel log are stored there too, in a database. Tourdeck never sends them to a server. If Android backup is turned on in your phone's settings, Android may include the app's data in your own Google backup. Uninstalling the app removes all stored configuration data immediately.
 
 ---
 

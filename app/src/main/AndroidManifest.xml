@@ -127,6 +127,22 @@
         tools:ignore="GoogleAppIndexingWarning">
 
         <activity
+            android:name="app.tourdeck.TripsActivity"
+            android:configChanges="uiMode|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/TourdeckTheme"
+            android:windowSoftInputMode="stateHidden|adjustNothing" />
+
+        <activity
+            android:name="app.tourdeck.FuelActivity"
+            android:configChanges="uiMode|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/TourdeckTheme"
+            android:windowSoftInputMode="stateHidden|adjustNothing" />
+
+        <activity
             android:name="app.tourdeck.HomeActivity"
             android:configChanges="uiMode|keyboard|keyboardHidden|navigation"
             android:exported="true"
