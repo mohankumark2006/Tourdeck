@@ -24,6 +24,10 @@ internal object Drive {
     private const val ROUGH_BEARING = 30f
     /** An old speed is worse than none, for example inside a tunnel. */
     private const val FRESH_MS = 5000L
+    /** A fix that was on its way for longer than this tells where the rider was, not is. */
+    private const val OLD_FIX_MS = 10_000L
+    /** In m/s. Nothing on the road is faster, so a longer leap is a mistake of the GPS. */
+    private const val FASTEST = 110f
 
     enum class Gps { NotAllowed, Off, Searching, Lost, Live }
 
@@ -57,7 +61,8 @@ internal object Drive {
     private var previous: Location? = null
     private var heading = 0f
     private var lastFixAt = 0L
-    private val filter = SpeedFilter()
+    private var doubted: Location? = null
+    private var filter = SpeedFilter()
     private val main = Handler(Looper.getMainLooper())
     private val stale = Runnable {
         fresh = false
@@ -77,10 +82,18 @@ internal object Drive {
 
     fun onFix(fix: Location) {
         if (!fix.hasAccuracy() || fix.accuracy > MAX_ERROR_M) return
+        val now = SystemClock.elapsedRealtime()
+        if (fix.elapsedRealtimeNanos > 0 && now - fix.elapsedRealtimeNanos / 1_000_000 > OLD_FIX_MS) return
+        val last = location
+        if (last != null && leaps(last, fix, now - lastFixAt)) {
+            // One wrong fix is dropped. A second one at the same place means that the rider really is there.
+            val before = doubted
+            doubted = fix
+            if (before == null || leaps(before, fix, 0)) return
+        }
+        doubted = null
         // The same object is on its way to other parts of the app.
         val here = Location(fix)
-        val now = SystemClock.elapsedRealtime()
-        val last = location
         val speed = filter.next(
             if (here.hasSpeed()) here.speed else null, last?.distanceTo(here) ?: 0f,
             here.accuracy + (last?.accuracy ?: 0f), now
@@ -104,6 +117,24 @@ internal object Drive {
         main.postDelayed(stale, FRESH_MS)
         refreshTrip()
         Nav.onLocation(here)
+    }
+
+    private fun leaps(from: Location, to: Location, ms: Long) = ms >= 0 &&
+        from.distanceTo(to) > FASTEST * (ms / 1000f).coerceAtLeast(1f) + from.accuracy + to.accuracy
+
+    /** Where the rider is, or was at most [ms] ago. */
+    fun positionWithin(ms: Long) = location?.takeIf { SystemClock.elapsedRealtime() - lastFixAt <= ms }
+
+    /** For tests: as if GPS had never been heard. */
+    internal fun forget() {
+        location = null
+        previous = null
+        doubted = null
+        filter = SpeedFilter()
+        lastFixAt = 0L
+        speedKmh = 0
+        main.removeCallbacks(stale)
+        fresh = false
     }
 
     /** Trips can also be reset or counted while the dashboard is not on screen. */

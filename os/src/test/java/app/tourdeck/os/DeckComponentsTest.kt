@@ -114,6 +114,17 @@ class DeckComponentsTest : DrawTest() {
         assertNotNull(shown.node("Locked").config.getOrNull(SemanticsProperties.Disabled))
     }
 
+    @Test fun newLettersReplaceTheOldWords() {
+        var text by mutableStateOf("Mysuru")
+        val shown = show("field-again", 1000, 300) { Column(page, gap) { DeckSearchField(text, { text = it }, "Where to?") {} } }
+        shown.node("Where to?").config[SemanticsActions.RequestFocus].action!!()
+        shown.settle()
+        shown.node("Where to?").config[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString("H"))
+        shown.settle()
+        shown.node("Where to?").config[SemanticsActions.InsertTextAtCursor].action!!(AnnotatedString("assan"))
+        assertEquals("Hassan", text)
+    }
+
     @Test fun dialogsNeedAClearAnswer() {
         val said = mutableListOf<String>()
         val shown = show("catalog-dialog", 1600, 720) {

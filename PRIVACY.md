@@ -19,9 +19,15 @@ We are committed to protecting your privacy. This document outlines how Tourdeck
 
 ## 2. No Collection of Personal Data
 
-**Tourdeck does NOT send your data to us or to anyone else, and does not sell or share it.** Your trips and fuel log are kept only on your phone, as described in section 5.
+**Tourdeck does NOT send your data to us, and does not sell it.** Only the dashboard's own map uses outside services, as described below. Your trips and fuel log are kept only on your phone, as described in section 5.
 
-The application functions strictly as a display and input receiver for your Android smartphone using the Android Auto Protocol (AAP). All data displayed on the screen (such as navigation maps, music metadata, messages, and contacts) remains on your connected phone and is processed directly by the official Android Auto application installed on that phone, subject to Google's Privacy Policy.
+The dashboard's own map, search and routes come from free public services, without an account or an identifier of yours:
+
+- **OpenFreeMap** delivers the map, so it sees which area is shown.
+- **Photon** (komoot) gets the words you search for and your position rounded to about 1 km.
+- **OSRM** gets the exact start and destination of a route when you ask for one, or when you leave the route.
+
+For Android Auto, the application functions strictly as a display and input receiver for your Android smartphone using the Android Auto Protocol (AAP). All data displayed on that screen (such as navigation maps, music metadata, messages, and contacts) remains on your connected phone and is processed directly by the official Android Auto application installed on that phone, subject to Google's Privacy Policy.
 
 ---
 

@@ -31,6 +31,18 @@ object Nav {
         private set
     var route by mutableStateOf<Route?>(null)
         private set
+    /** What the service offers for this trip. Only more than one before the start. */
+    var routes by mutableStateOf<List<Route>>(emptyList())
+        private set
+    /** Why there is no route. */
+    var problem by mutableStateOf<MapProblem?>(null)
+        private set
+    /** The route is worked out as soon as GPS knows where we are. */
+    var waiting by mutableStateOf(false)
+        private set
+    /** Metres to the marked line before the first road of the route is reached, or null once on it. */
+    var toRoute by mutableStateOf<Double?>(null)
+        private set
     var next by mutableStateOf<Turn?>(null)
         private set
     var toNext by mutableDoubleStateOf(0.0)
@@ -49,10 +61,15 @@ object Nav {
     private var lastReroute = 0L
     private var saidEarly: Turn? = null
     private var saidNow: Turn? = null
-    /** After the end of the process: the route to work out again as soon as GPS knows where we are. */
-    private var toRestore: Restore? = null
-
-    private class Restore(val context: Context, val driving: Boolean)
+    /** Set while a route is on its way that shall start by itself. */
+    private var guide: Context? = null
+    private var reroutes = 0
+    private var joined = false
+    private var farthest = 0.0
+    /** An older position than this is not where a trip starts. */
+    private const val USABLE_MS = 120_000L
+    /** Milliseconds between questions for a new route. Longer each time, for the free server and the battery. */
+    private val WAITS = longArrayOf(10_000, 10_000, 20_000, 40_000, 60_000)
 
     /** The destination, for Android to keep until the app is closed. It is never written to a file of ours. */
     fun save(): Bundle? {
@@ -63,53 +80,59 @@ object Nav {
             putString("detail", to.detail)
             putDouble("lat", to.point.lat)
             putDouble("lng", to.point.lng)
-            putBoolean("driving", phase == Phase.Driving || toRestore?.driving == true)
+            putBoolean("driving", phase == Phase.Driving || guide != null)
         }
     }
 
     fun restore(context: Context, saved: Bundle?) {
         if (saved == null || phase != Phase.Idle) return
-        place = Place(
+        val to = Place(
             saved.getString("name").orEmpty(), saved.getString("detail").orEmpty(),
             Point(saved.getDouble("lat"), saved.getDouble("lng"))
         )
-        message = ""
-        phase = Phase.Loading
-        toRestore = Restore(context.applicationContext, saved.getBoolean("driving"))
-        Drive.location?.let(::onLocation)
+        plan(to, if (saved.getBoolean("driving")) context.applicationContext else null)
     }
 
     fun plan(to: Place) = plan(to, null)
 
     /** [guide] starts the guidance as soon as there is a route. */
     private fun plan(to: Place, guide: Context?) {
-        val from = Drive.location
         // An older request must not answer for the new place.
         job?.cancel()
-        toRestore = null
+        Voice.stop()
+        this.guide = guide
         place = to
         route = null
-        if (from == null) {
-            phase = Phase.Preview
-            message = "Waiting for GPS. Try again in a moment."
-            return
-        }
-        phase = Phase.Loading
+        routes = emptyList()
+        problem = null
         message = ""
+        phase = Phase.Loading
+        val from = Drive.positionWithin(USABLE_MS)
+        waiting = from == null
+        if (from == null) return
         job = scope.launch {
             try {
-                route = MapServices.route(Point(from.latitude, from.longitude), to.point)
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                message = "No route found. Check your internet connection."
+                routes = MapServices.routes(Point(from.latitude, from.longitude), to.point, others = guide == null)
+                route = routes.first()
+            } catch (e: MapException) {
+                problem = e.problem
             }
             phase = Phase.Preview
             if (guide != null && route != null) start(guide)
+            this@Nav.guide = null
         }
     }
 
+    /** Another one of [routes], before the start. */
+    fun choose(other: Route) {
+        if (phase == Phase.Preview && other in routes) route = other
+    }
+
     fun start(context: Context) {
+        val line = route ?: return
+        routes = listOf(line)
+        reroutes = 0
+        lastReroute = -WAITS.last()
         Voice.prepare(context)
         begin()
         phase = Phase.Driving
@@ -123,11 +146,21 @@ object Nav {
         saidNow = null
         next = null
         message = ""
+        joined = false
+        farthest = 0.0
+        toRoute = null
+        // Not the numbers of the trip before.
+        metresLeft = route?.metres ?: 0.0
+        secondsLeft = route?.seconds ?: 0.0
     }
 
     fun stop() {
         job?.cancel()
-        toRestore = null
+        guide = null
+        waiting = false
+        routes = emptyList()
+        problem = null
+        toRoute = null
         Voice.stop()
         phase = Phase.Idle
         route = null
@@ -137,8 +170,8 @@ object Nav {
     }
 
     fun onLocation(here: Location) {
-        toRestore?.let { last ->
-            place?.let { plan(it, if (last.driving) last.context else null) }
+        if (waiting) {
+            place?.let { plan(it, guide) }
             return
         }
         val line = route ?: return
@@ -147,17 +180,31 @@ object Nav {
         val match = line.match(point, along)
         // Allow for a poor GPS fix before deciding the driver has left the route.
         if (match.offBy > Route.OFF_ROUTE + here.accuracy) {
+            if (!joined) {
+                // The start can be away from any road, on a car park for example. A new route would begin at the same
+                // road again, so ask for one only when the rider moves off in another direction.
+                if (farthest == 0.0) farthest = match.offBy + 2 * Route.OFF_ROUTE
+                if (match.offBy <= farthest) {
+                    toRoute = match.offBy
+                    return
+                }
+            }
             if (++offCount >= 3) reroute(point)
             return
         }
+        joined = true
+        toRoute = null
         offCount = 0
+        // Back on the line: the answer to a question of before is not needed any more.
+        if (job?.isActive == true) job?.cancel()
+        reroutes = 0
         message = ""
         along = match.along
         metresLeft = line.metres - along
         secondsLeft = line.secondsLeft(along)
         if (metresLeft < 30) {
             phase = Phase.Arrived
-            Voice.say("You have arrived")
+            Voice.say(if (line.endsShort) "You have reached the end of the route" else "You have arrived")
             return
         }
         val turn = line.turns.firstOrNull { it.at > along + 5 } ?: return
@@ -187,17 +234,21 @@ object Nav {
     private fun reroute(from: Point) {
         val to = place ?: return
         val now = SystemClock.elapsedRealtime()
-        if (job?.isActive == true || now - lastReroute < 10_000) return
+        if (job?.isActive == true || now - lastReroute < WAITS[reroutes.coerceAtMost(WAITS.size - 1)]) return
         lastReroute = now
+        reroutes++
         message = "Finding a new route"
         job = scope.launch {
             try {
-                route = MapServices.route(from, to.point)
+                val line = MapServices.route(from, to.point)
+                routes = listOf(line)
+                route = line
                 begin()
             } catch (e: CancellationException) {
                 throw e
-            } catch (_: Exception) {
-                message = "Off route, no internet. Head back to the marked line."
+            } catch (e: MapException) {
+                message = if (e.problem == MapProblem.NoInternet) "No internet. Head back to the marked line."
+                    else "No new route yet. Head back to the marked line."
             }
         }
     }

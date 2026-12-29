@@ -2,6 +2,7 @@ package app.tourdeck.os
 
 import android.animation.ValueAnimator
 import android.content.Intent
+import android.graphics.Bitmap
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -16,11 +17,15 @@ import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.core.content.ContextCompat
+import androidx.core.graphics.drawable.toBitmap
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
@@ -34,11 +39,19 @@ import org.maplibre.android.maps.MapLibreMap
 import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.Style
 import org.maplibre.android.style.layers.BackgroundLayer
+import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.FillLayer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.Property
 import org.maplibre.android.style.layers.PropertyFactory.backgroundColor
+import org.maplibre.android.style.layers.PropertyFactory.circleColor
+import org.maplibre.android.style.layers.PropertyFactory.circleRadius
+import org.maplibre.android.style.layers.PropertyFactory.circleStrokeColor
+import org.maplibre.android.style.layers.PropertyFactory.circleStrokeWidth
 import org.maplibre.android.style.layers.PropertyFactory.fillColor
+import org.maplibre.android.style.layers.PropertyFactory.iconAllowOverlap
+import org.maplibre.android.style.layers.PropertyFactory.iconIgnorePlacement
+import org.maplibre.android.style.layers.PropertyFactory.iconImage
 import org.maplibre.android.style.layers.PropertyFactory.lineBlur
 import org.maplibre.android.style.layers.PropertyFactory.lineCap
 import org.maplibre.android.style.layers.PropertyFactory.lineColor
@@ -50,7 +63,9 @@ import org.maplibre.android.style.layers.PropertyFactory.textHaloColor
 import org.maplibre.android.style.layers.SymbolLayer
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
+import org.maplibre.geojson.Geometry
 import org.maplibre.geojson.LineString
+import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point as GeoPoint
 import kotlin.math.abs
 
@@ -89,24 +104,66 @@ private fun paint(style: Style) = style.layers.forEach { layer ->
     }
 }
 
-private fun drawRoute(style: Style, route: Route?) {
-    var source = style.getSourceAs<GeoJsonSource>("route")
-    if (source == null) {
-        source = GeoJsonSource("route")
-        style.addSource(source)
-        fun line(id: String, color: String, width: Float, strength: Float, soft: Float) =
-            LineLayer(id, "route").withProperties(
-                lineColor(color), lineWidth(width), lineOpacity(strength), lineBlur(soft),
-                lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND)
-            )
-        val layers = listOf(line("route-glow", DeckArt.ROUTE_GLOW, 26f, 0.45f, 16f), line("route", DeckArt.ROUTE, 9f, 1f, 0f))
-        // Under the first text layer, so road names stay readable on top of the route.
-        val labels = style.layers.firstOrNull { it is SymbolLayer && it.sourceLayer == "transportation_name" }
-        layers.forEach { if (labels != null) style.addLayerBelow(it, labels.id) else style.addLayer(it) }
-    }
-    if (route == null) source.setGeoJson(FeatureCollection.fromFeatures(emptyList()))
-    else source.setGeoJson(LineString.fromLngLats(route.points.map { GeoPoint.fromLngLat(it.lng, it.lat) }))
+private fun List<Point>.toLine() = LineString.fromLngLats(map { GeoPoint.fromLngLat(it.lng, it.lat) })
+
+/** Adds what TOUR DECK draws on the map: the routes, the destination and the rider. Empty until they are known. */
+private fun prepare(style: Style, flag: Bitmap) {
+    listOf(OTHERS, ROUTE, TARGET, RIDER).forEach { style.addSource(GeoJsonSource(it)) }
+    fun line(id: String, source: String, color: String, width: Float, strength: Float, soft: Float) =
+        LineLayer(id, source).withProperties(
+            lineColor(color), lineWidth(width), lineOpacity(strength), lineBlur(soft),
+            lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND)
+        )
+    // Under the first text layer, so road names stay readable on top of the route.
+    val labels = style.layers.firstOrNull { it is SymbolLayer && it.sourceLayer == "transportation_name" }
+    listOf(
+        line("others", OTHERS, DeckArt.OTHER_ROUTE, 7f, 0.7f, 0f),
+        line("route-glow", ROUTE, DeckArt.ROUTE_GLOW, 26f, 0.45f, 16f), line("route", ROUTE, DeckArt.ROUTE, 9f, 1f, 0f)
+    ).forEach { if (labels != null) style.addLayerBelow(it, labels.id) else style.addLayer(it) }
+    style.addImage("flag", flag)
+    // A white ring with a flag. The rider is an arrow or a blue dot, so the two are never mixed up.
+    style.addLayer(CircleLayer("target-ring", TARGET).withProperties(
+        circleRadius(17f), circleColor(DeckArt.LAND), circleStrokeColor(DeckArt.MARK), circleStrokeWidth(3f)
+    ))
+    style.addLayer(SymbolLayer("target", TARGET).withProperties(iconImage("flag"), iconAllowOverlap(true), iconIgnorePlacement(true)))
+    style.addLayer(CircleLayer("rider", RIDER).withProperties(
+        circleRadius(9f), circleStrokeColor(DeckArt.MARK), circleStrokeWidth(3f)
+    ))
 }
+
+private fun Style.fill(source: String, shape: Geometry?) {
+    val to = getSourceAs<GeoJsonSource>(source) ?: return
+    if (shape == null) to.setGeoJson(FeatureCollection.fromFeatures(emptyList())) else to.setGeoJson(shape)
+}
+
+private const val OTHERS = "other-routes"
+private const val ROUTE = "route"
+private const val TARGET = "destination"
+private const val RIDER = "rider"
+
+internal enum class MapNote { None, Position, SignalLost, NeedsInternet, PartsMissing, Failed, Loading }
+
+/** One note at a time, the one that matters most to the rider. [known] means that there is a position, maybe an old one. */
+internal fun mapNote(gps: Drive.Gps, known: Boolean, driving: Boolean, online: Boolean, loaded: Boolean, failed: Boolean) = when {
+    // Guidance says by itself that GPS is gone, but not how to switch it on.
+    !known || gps == Drive.Gps.NotAllowed || gps == Drive.Gps.Off -> MapNote.Position
+    gps == Drive.Gps.Lost && !driving -> MapNote.SignalLost
+    !online -> if (loaded) MapNote.PartsMissing else MapNote.NeedsInternet
+    loaded -> MapNote.None
+    failed -> MapNote.Failed
+    else -> MapNote.Loading
+}
+
+/** More of the road ahead at speed. Each step waits a little on the way back, so the map does not pump. */
+internal fun ridingZoom(kmh: Int, before: Double): Double = when {
+    kmh >= 90 || (before == FAST && kmh > 80) -> FAST
+    kmh >= 50 || (before <= MIDDLE && kmh > 40) -> MIDDLE
+    else -> SLOW
+}
+
+private const val SLOW = 16.5
+private const val MIDDLE = 15.75
+private const val FAST = 15.0
 
 /** How far down the panel the rider is: more of the road ahead stays in view. */
 private const val RIDER_AT = 0.62f
@@ -114,6 +171,7 @@ private const val RIDER_AT = 0.62f
 @Composable
 fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> Unit, onReady: () -> Unit) {
     val context = LocalContext.current
+    val density = LocalDensity.current.density
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
     var style by remember { mutableStateOf<Style?>(null) }
@@ -122,11 +180,15 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
     var zoomBy by remember { mutableDoubleStateOf(0.0) }
     var size by remember { mutableStateOf(IntSize.Zero) }
     var shown by remember { mutableStateOf<CameraPosition?>(null) }
+    var failed by remember { mutableStateOf(false) }
+    var attempt by remember { mutableIntStateOf(0) }
+    var riding by remember { mutableDoubleStateOf(SLOW) }
 
     val view = remember {
         MapLibre.getInstance(context)
         MapView(context).apply {
             onCreate(null)
+            addOnDidFailLoadingMapListener { failed = true }
             getMapAsync { ready ->
                 ready.uiSettings.apply {
                     isCompassEnabled = false
@@ -163,16 +225,28 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
 
     // Again when the internet comes back, if the map could not load without it.
     val online = SystemStatus.online
-    LaunchedEffect(map, online) {
-        if (style == null) map?.setStyle(STYLE) {
+    LaunchedEffect(map, online, attempt) {
+        if (style != null) return@LaunchedEffect
+        failed = false
+        map?.setStyle(STYLE) {
             paint(it)
+            prepare(it, ContextCompat.getDrawable(context, R.drawable.os_ic_flag)!!.apply { setTint(android.graphics.Color.WHITE) }
+                .toBitmap((20 * density).toInt(), (20 * density).toInt()))
             style = it
         }
     }
 
     val here = Drive.location
+    val gps = Drive.gps
     val route = Nav.route
-    LaunchedEffect(style, route) { style?.let { drawRoute(it, route) } }
+    val routes = Nav.routes
+    val target = Nav.place
+    LaunchedEffect(style, route, routes) {
+        style?.fill(ROUTE, route?.points?.toLine())
+        style?.fill(OTHERS, (routes - setOfNotNull(route)).takeIf { it.isNotEmpty() }
+            ?.let { MultiLineString.fromLineStrings(it.map { other -> other.points.toLine() }) })
+    }
+    LaunchedEffect(style, target) { style?.fill(TARGET, target?.point?.let { GeoPoint.fromLngLat(it.lng, it.lat) }) }
 
     // Show the whole route once, before the trip starts.
     val previewing = Nav.phase == Nav.Phase.Preview && route != null
@@ -184,14 +258,23 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
         } else following = true
     }
 
+    // The arrow stands still on the screen while the map follows. At any other time the rider is a dot on the map.
+    val dot = here != null && (!following || previewing)
+    LaunchedEffect(style, here, dot, gps) {
+        val now = style ?: return@LaunchedEffect
+        now.getLayer(RIDER)?.setProperties(circleColor(if (gps == Drive.Gps.Live) DeckArt.RIDER else DeckArt.RIDER_OLD))
+        now.fill(RIDER, if (dot && here != null) GeoPoint.fromLngLat(here.longitude, here.latitude) else null)
+    }
+
     LaunchedEffect(map, here, following, previewing, zoomBy, size) {
         val target = map ?: return@LaunchedEffect
         if (here == null || !following || previewing || size.height == 0) return@LaunchedEffect
         val driving = Nav.phase == Nav.Phase.Driving
         val heading = if (here.hasBearing() && Drive.speedKmh > 5) here.bearing.toDouble()
             else target.cameraPosition.bearing
+        if (driving) riding = ridingZoom(Drive.speedKmh, riding)
         val next = CameraPosition.Builder().target(LatLng(here.latitude, here.longitude))
-            .zoom((if (driving) 16.5 else 15.5) + zoomBy).tilt(45.0).bearing(heading)
+            .zoom((if (driving) riding else 15.5) + zoomBy).tilt(45.0).bearing(heading)
             // Also clears the padding that the route preview leaves behind.
             .padding(0.0, size.height * (2.0 * RIDER_AT - 1), 0.0, 0.0).build()
         // A parked bike needs no new picture every second.
@@ -208,34 +291,54 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
     Box(modifier.onSizeChanged { size = it }) {
         AndroidView({ view }, Modifier.fillMaxSize())
         Spacer(Modifier.fillMaxSize().deckCorners(place))
-        val gps = Drive.gps
-        if (here == null) MapMessage(gps, onAllow)
-        else if (following && !previewing) RiderMark(
-            Modifier.align(BiasAlignment(0f, 2 * RIDER_AT - 1)), gps == Drive.Gps.Live
-        )
-        if (style == null && !online) DeckBadge(
-            "The map needs internet", DeckTone.Warning, Modifier.align(BiasAlignment(0f, -0.3f))
-        )
+        if (here != null && !dot) RiderMark(Modifier.align(BiasAlignment(0f, 2 * RIDER_AT - 1)), gps == Drive.Gps.Live)
+        val spot = Modifier.align(BiasAlignment(0f, NOTE_AT))
+        when (mapNote(gps, here != null, Nav.phase == Nav.Phase.Driving, online, style != null, failed)) {
+            MapNote.None -> Unit
+            MapNote.Position -> MapMessage(gps, if (here == null) BiasAlignment(0f, 0.2f) else BiasAlignment(if (full) 0.6f else 0f, NOTE_AT), onAllow)
+            MapNote.SignalLost -> DeckBadge("GPS signal lost. This is your last position.", DeckTone.Warning, spot)
+            MapNote.NeedsInternet -> DeckBadge("The map needs internet", DeckTone.Warning, spot)
+            MapNote.PartsMissing -> DeckBadge("No internet. Parts of the map may be missing.", DeckTone.Warning, spot)
+            MapNote.Failed -> DeckMessage(
+                "The map could not load", spot.background(Deck.SurfaceLow, deckShape(DeckRadius.CONTROL)),
+                tone = DeckTone.Warning, action = "Try again"
+            ) { attempt++ }
+            MapNote.Loading -> DeckBadge("Loading the map", modifier = spot)
+        }
         Column(
             Modifier.align(if (full) Alignment.CenterEnd else BiasAlignment(1f, 0.25f)).padding(end = DeckSpace.S.u),
             Arrangement.spacedBy(DeckSpace.S.u)
         ) {
             if (full && !previewing) {
-                MapButton(R.drawable.os_ic_new, "Zoom in") { zoomBy = (zoomBy + 1).coerceAtMost(3.0) }
-                MapButton(R.drawable.os_ic_less, "Zoom out") { zoomBy = (zoomBy - 1).coerceAtLeast(-6.0) }
+                MapButton(R.drawable.os_ic_new, "Zoom in") {
+                    if (following) zoomBy = (zoomBy + 1).coerceAtMost(3.0) else map?.easeCamera(CameraUpdateFactory.zoomIn())
+                }
+                MapButton(R.drawable.os_ic_less, "Zoom out") {
+                    if (following) zoomBy = (zoomBy - 1).coerceAtLeast(-6.0) else map?.easeCamera(CameraUpdateFactory.zoomOut())
+                }
             }
             if (here != null && !following && !previewing) MapButton(R.drawable.os_ic_map, "Back to my position") { following = true }
         }
-        // The licence of the map asks for this line.
+        // The licences of the map and of the routes ask for this line.
         DeckText(
-            if (full) "© OpenFreeMap © OpenMapTiles © OpenStreetMap" else "© OpenStreetMap", CREDIT,
+            when {
+                !full -> if (route == null) "© OpenStreetMap" else "© OpenStreetMap  •  OSRM"
+                route == null -> MAP_CREDIT
+                // Two lines, or the cards would cover the beginning.
+                else -> "$MAP_CREDIT\nRoute: OSRM, car times without live traffic"
+            }, CREDIT,
             Modifier.align(if (full) Alignment.BottomEnd else BiasAlignment(1f, if (Nav.phase == Nav.Phase.Idle) 1f else 0.6f))
                 .padding(end = DeckSpace.M.u, bottom = DeckSpace.XS.u)
-                .background(Deck.Night.copy(alpha = 0.6f), deckShape(DeckSpace.XS)).padding(horizontal = 4.dp)
+                .background(Deck.Night.copy(alpha = 0.6f), deckShape(DeckSpace.XS)).padding(horizontal = 4.dp),
+            lines = 2, align = TextAlign.End
         )
     }
 }
 
+/** Between the card at the top and the rider. */
+private const val NOTE_AT = -0.25f
+
+private const val MAP_CREDIT = "© OpenFreeMap © OpenMapTiles © OpenStreetMap"
 private val CREDIT = DeckStyle(18, color = Deck.TextSoft)
 
 private fun CameraPosition.isLike(other: CameraPosition): Boolean {
@@ -246,7 +349,7 @@ private fun CameraPosition.isLike(other: CameraPosition): Boolean {
 }
 
 @Composable
-private fun BoxScope.MapMessage(gps: Drive.Gps, onAllow: () -> Unit) {
+private fun BoxScope.MapMessage(gps: Drive.Gps, at: Alignment, onAllow: () -> Unit) {
     val context = LocalContext.current
     val (text, action) = when (gps) {
         Drive.Gps.NotAllowed -> "Location is not allowed" to "Allow"
@@ -254,7 +357,7 @@ private fun BoxScope.MapMessage(gps: Drive.Gps, onAllow: () -> Unit) {
         else -> "Waiting for GPS" to null
     }
     DeckMessage(
-        text, Modifier.align(BiasAlignment(0f, 0.2f)).background(Deck.SurfaceLow, deckShape(DeckRadius.CONTROL)),
+        text, Modifier.align(at).background(Deck.SurfaceLow, deckShape(DeckRadius.CONTROL)),
         icon = R.drawable.os_ic_pin, tone = if (action == null) DeckTone.Neutral else DeckTone.Warning,
         loading = action == null, action = action
     ) {

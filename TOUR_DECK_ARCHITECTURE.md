@@ -179,7 +179,8 @@ Mohan's decision; (3) a real Android 8 phone; (4) decide on 32-bit from the phon
 
 ## Known limitations
 
-- The free OSRM and Photon servers suit personal use, not an app with many users.
+- The free OSRM and Photon servers suit personal use, not an app with many users. Terms and costs:
+  `TOUR_DECK_MAP_PROVIDER_AND_LICENSES.md`. How the map works: `TOUR_DECK_MAP_ARCHITECTURE.md`.
 - The map needs internet. There are no offline maps.
 - The dashboard's texts are in English in the code, not yet in string files.
 - The text size and day/night settings do not affect the dashboard.

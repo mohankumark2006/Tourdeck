@@ -1,5 +1,53 @@
 # TOUR DECK progress
 
+## Batch 6: maps and navigation — done on the emulator, waiting for approval
+
+29 December 2026, branch `b6/maps-navigation`, made from `b5/navigation-lifecycle` at `6daec20`. Batch 7 has not been started.
+
+- What was found and changed, tests, measurements: [TOUR_DECK_MAP_ARCHITECTURE.md](TOUR_DECK_MAP_ARCHITECTURE.md)
+- For riders: [TOUR_DECK_NAVIGATION_GUIDE.md](TOUR_DECK_NAVIGATION_GUIDE.md)
+- Providers, costs, licences: [TOUR_DECK_MAP_PROVIDER_AND_LICENSES.md](TOUR_DECK_MAP_PROVIDER_AND_LICENSES.md)
+
+Same providers, same look, same page navigation, same single GPS request. No new dependency, permission, key or cost. `minSdk` 26.
+`PRIVACY.md` said that nothing is sent to anyone; it now names what the map, search and route services get.
+
+### Tests
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed |
+| Receiver tests | 7,428 run, the same 14 fail as in the untouched original, 1 skipped |
+| Dashboard tests | 175 run, all pass (99 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+On the Android 13 emulator (Pixel 7), release build, with real answers of the services:
+
+| Check | Result |
+|---|---|
+| Suggestions while typing; results with kind, distance, address | works |
+| Route to Mysore Palace; city route with two choices | works |
+| Ride: pages back and forth, home and return, screen off and on | same guidance, one GPS request |
+| Process ended by Android during guidance | route and guidance come back |
+| Location off and on while riding | paused, then goes on; 3 of 3 back within a few seconds |
+| Off the route without internet, then internet back | said so; then a new route by itself |
+| Search without internet, then internet back | said so; then searched by itself |
+| Heard Island, which no road reaches | "No route. No road leads from here to this place." |
+| Moving the map, zoom buttons, back to the rider | works |
+| Crashes | none |
+
+### Not tested
+
+- Any real phone, real GPS, a real ride
+- Android 8: only lint, and automated tests on simulated Android 9 and 15. No Android 8 emulator was used.
+- The route service being overloaded, and a map that fails to load while online: automated tests only
+
+### Known limits
+
+- Car routes and car times, without live traffic. They can use roads closed to motorcycles.
+- The free route server is for light use only. A public release needs another one.
+- No offline maps.
+- Self Auto's picture-in-picture window is mostly black, as in batch 4 and 5.
+
 ## Batch 5: navigation and lifecycle — done on the emulator, approved
 
 29 December 2026, branch `b5/navigation-lifecycle`, made from `b4/design-system` at `a876511`. Batch 6 has not been started.

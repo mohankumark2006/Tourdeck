@@ -46,8 +46,10 @@ import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.semantics.stateDescription
+import androidx.compose.ui.text.TextRange
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -223,12 +225,22 @@ fun DeckTextField(
     actions: KeyboardActions = KeyboardActions.Default, onClear: (() -> Unit)? = null
 ) {
     var focused by remember { mutableStateOf(false) }
+    var field by remember { mutableStateOf(TextFieldValue(value)) }
+    if (field.text != value) field = TextFieldValue(value, TextRange(value.length))
     val shape = deckShape(DeckRadius.CONTROL)
     val ink = if (enabled) Deck.Text else Deck.Off
     Column(modifier, Arrangement.spacedBy(DeckSpace.XS.u)) {
         BasicTextField(
-            value, onChange,
-            Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused }.semantics {
+            field, {
+                val same = it.text == field.text
+                field = it
+                if (!same) onChange(it.text)
+            },
+            Modifier.fillMaxWidth().onFocusChanged {
+                // New letters replace the old words. One more tap puts the cursor between them.
+                if (it.isFocused && !focused) field = field.copy(selection = TextRange(0, field.text.length))
+                focused = it.isFocused
+            }.semantics {
                 contentDescription = hint
                 if (error != null) error(error)
             },

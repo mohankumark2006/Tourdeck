@@ -18,89 +18,110 @@ import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.tourdeck.os.design.*
-import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.launch
 import java.util.Date
 
-private sealed interface Found {
-    data object Nothing : Found
-    data object Searching : Found
-    data object NoInternet : Found
-    class Places(val list: List<Place>) : Found
-}
+/** Above this many km/h the keyboard does not open by itself. */
+private const val RIDING_KMH = 5
 
 @Composable
 fun SearchScreen(modifier: Modifier, onClose: () -> Unit) {
-    val scope = rememberCoroutineScope()
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
-    var text by rememberSaveable { mutableStateOf("") }
-    var found by remember { mutableStateOf<Found>(Found.Nothing) }
-    LaunchedEffect(Unit) { focus.requestFocus() }
-
+    // Android keeps the words when it ends the process. The answers are asked for again.
+    var kept by rememberSaveable { mutableStateOf(PlaceSearch.text) }
+    val riding = Drive.gps == Drive.Gps.Live && Drive.speedKmh > RIDING_KMH
+    LaunchedEffect(Unit) {
+        if (PlaceSearch.text.isEmpty() && kept.isNotEmpty()) PlaceSearch.type(kept)
+        if (!riding && PlaceSearch.found !is PlaceSearch.Found.Places) focus.requestFocus()
+    }
+    LaunchedEffect(PlaceSearch.text) { kept = PlaceSearch.text }
+    val found = PlaceSearch.found
+    // The internet is back: no need to ask the rider for another tap.
+    val online = SystemStatus.online
+    LaunchedEffect(online) {
+        if (online && (PlaceSearch.found as? PlaceSearch.Found.Problem)?.problem == MapProblem.NoInternet) PlaceSearch.search()
+    }
     fun search() {
-        if (text.isBlank() || found == Found.Searching) return
         keyboard?.hide()
-        found = Found.Searching
-        scope.launch {
-            found = try {
-                Found.Places(MapServices.search(text.trim(), Drive.location?.let { Point(it.latitude, it.longitude) }))
-            } catch (e: CancellationException) {
-                throw e
-            } catch (_: Exception) {
-                Found.NoInternet
-            }
-        }
+        PlaceSearch.search()
     }
 
-    Column(modifier.padding(DeckSpace.CARD.u), Arrangement.spacedBy(DeckSpace.M.u)) {
+    Column(modifier.imePadding().padding(DeckSpace.CARD.u), Arrangement.spacedBy(DeckSpace.M.u)) {
         Row(horizontalArrangement = Arrangement.spacedBy(DeckSpace.M.u), verticalAlignment = Alignment.CenterVertically) {
-            DeckSearchField(text, { text = it }, "Where to?", Modifier.weight(1f).focusRequester(focus)) { search() }
+            DeckSearchField(PlaceSearch.text, PlaceSearch::type, "Where to?", Modifier.weight(1f).focusRequester(focus)) { search() }
             val button = Modifier.heightIn(min = DeckSize.TOUCH_PAGE.dp)
-            DeckButton("Search", button, DeckKind.Primary, enabled = text.isNotBlank(), loading = found == Found.Searching) { search() }
+            DeckButton(
+                "Search", button, DeckKind.Primary, enabled = PlaceSearch.text.isNotBlank(), loading = PlaceSearch.searching
+            ) { search() }
             DeckButton("Close", button, onTap = onClose)
         }
-        when (val now = found) {
-            Found.Nothing -> Unit
-            Found.Searching -> DeckMessage("Searching", Modifier.fillMaxWidth(), loading = true)
-            Found.NoInternet -> DeckMessage(
-                "Search needs an internet connection", Modifier.fillMaxWidth(), tone = DeckTone.Warning, action = "Try again"
+        if (riding) DeckBadge("You are moving. Stop safely before you type.", DeckTone.Warning)
+        when (found) {
+            PlaceSearch.Found.Nothing -> if (PlaceSearch.searching) DeckMessage("Searching", Modifier.fillMaxWidth(), loading = true)
+            is PlaceSearch.Found.Problem -> DeckMessage(
+                if (found.problem == MapProblem.NoInternet) "Search needs an internet connection" else "Search does not answer now",
+                Modifier.fillMaxWidth(), tone = DeckTone.Warning, action = "Try again"
             ) { search() }
-            is Found.Places -> if (now.list.isEmpty()) DeckMessage(
+            is PlaceSearch.Found.Places -> if (found.list.isEmpty()) DeckMessage(
                 "Nothing found", Modifier.fillMaxWidth(), "Try another name, or add the town.", R.drawable.os_ic_search
-            ) else LazyColumn(verticalArrangement = Arrangement.spacedBy(DeckSpace.S.u)) {
-                items(now.list) { place ->
-                    DeckListRow(place.name, place.detail, tapLabel = "Show the route") {
-                        Nav.plan(place)
-                        onClose()
+            ) else {
+                // Measured once per answer; the rows must not change under a finger.
+                val here = remember(found) { Drive.location?.let { Point(it.latitude, it.longitude) } }
+                LazyColumn(verticalArrangement = Arrangement.spacedBy(DeckSpace.S.u)) {
+                    items(found.list) { place ->
+                        DeckListRow(place.name, placeDetail(place, here), tapLabel = "Show the route") {
+                            keyboard?.hide()
+                            Nav.plan(place)
+                            onClose()
+                        }
                     }
+                    item { DeckText("Search by Photon, © OpenStreetMap", DeckType.Label) }
                 }
             }
         }
     }
 }
 
+/** The distance is a straight line. The road is longer, and only the route knows how much. */
+internal fun placeDetail(place: Place, here: Point?) = listOf(
+    place.kind, here?.let { distanceText(Route.distance(it, place.point)) + " direct" }.orEmpty(), place.detail
+).filter { it.isNotEmpty() }.joinToString("  •  ")
+
 /** What the card over the map says. */
 internal class Advice(val icon: Int, val angle: Float, val big: String, val small: String, val warning: Boolean = false)
 
 /** From live guidance only. GPS and route problems come before the turn, which may be out of date then. */
-internal fun advice(gps: Drive.Gps): Advice? {
+internal fun advice(gps: Drive.Gps, arrival: (Double) -> String = { "" }): Advice? {
     val place = Nav.place?.name.orEmpty()
     return when (Nav.phase) {
         Nav.Phase.Idle -> null
-        Nav.Phase.Loading -> Advice(R.drawable.os_ic_route, 0f, "Finding a route", place)
+        Nav.Phase.Loading ->
+            if (Nav.waiting) Advice(R.drawable.os_ic_pin, 0f, "Waiting for GPS", "Then the route to $place", true)
+            else Advice(R.drawable.os_ic_route, 0f, "Finding a route", place)
         Nav.Phase.Preview -> {
             val route = Nav.route
             if (route != null) Advice(
-                R.drawable.os_ic_flag, 0f, distanceText(route.metres), "${durationText(route.seconds)}  •  $place"
-            ) else Advice(R.drawable.os_ic_route, 0f, "No route", Nav.message, true)
+                R.drawable.os_ic_flag, 0f, distanceText(route.metres),
+                listOf(durationText(route.seconds), arrival(route.seconds)).filter { it.isNotEmpty() }.joinToString("  •  ") +
+                    "\n$place" + if (route.endsShort) ", ${distanceText(route.short)} from the road" else ""
+            ) else {
+                val problem = Nav.problem ?: MapProblem.BadAnswer
+                Advice(R.drawable.os_ic_route, 0f, problem.title, problem.detail, true)
+            }
         }
-        Nav.Phase.Arrived -> Advice(R.drawable.os_ic_flag, 0f, "You have arrived", place)
+        Nav.Phase.Arrived -> {
+            val route = Nav.route
+            if (route?.endsShort == true)
+                Advice(R.drawable.os_ic_flag, 0f, "End of the route", "$place is ${distanceText(route.short)} from the road")
+            else Advice(R.drawable.os_ic_flag, 0f, "You have arrived", place)
+        }
         Nav.Phase.Driving -> {
             val turn = Nav.next
+            val toRoute = Nav.toRoute
             when {
                 gps != Drive.Gps.Live -> Advice(R.drawable.os_ic_pin, 0f, "No GPS signal", "Guidance is paused", true)
                 Nav.message.isNotEmpty() -> Advice(R.drawable.os_ic_route, 0f, "Off the route", Nav.message, true)
+                toRoute != null -> Advice(R.drawable.os_ic_route, 0f, distanceText(toRoute), "To the start of the route")
                 turn == null -> Advice(R.drawable.os_ic_arrow, 0f, "Follow the route", place)
                 else -> Advice(
                     when {
@@ -132,7 +153,9 @@ fun BoxScope.NavOverlay(full: Boolean, onSearch: () -> Unit, onOpen: () -> Unit)
     val top = Modifier.align(Alignment.TopStart).padding(DeckSpace.L.u).then(width)
     val bottom = Modifier.align(Alignment.BottomStart).padding(DeckSpace.M.u).then(width)
     val open = if (full) null else onOpen
-    val advice = advice(Drive.gps)
+    val clock = remember(context) { DateFormat.getTimeFormat(context) }
+    fun arrival(seconds: Double) = clock.format(Date(System.currentTimeMillis() + (seconds * 1000).toLong()))
+    val advice = advice(Drive.gps) { "Arrive ${arrival(it)}" }
     if (advice == null) {
         MapCard(top, "Search", onSearch) {
             Icon(painterResource(R.drawable.os_ic_search), null, Modifier.size(DeckSize.ICON.u), Deck.Cyan)
@@ -157,26 +180,33 @@ fun BoxScope.NavOverlay(full: Boolean, onSearch: () -> Unit, onOpen: () -> Unit)
         Nav.Phase.Loading -> Choices(bottom) { Choice("Cancel") { Nav.stop() } }
         Nav.Phase.Preview -> Choices(bottom) {
             Choice("Cancel") { Nav.stop() }
-            if (Nav.route != null) Choice("Start", DeckKind.Primary) { Nav.start(context) }
+            val routes = Nav.routes
+            val at = routes.indexOf(Nav.route)
+            if (full && routes.size > 1) Choice("Route ${at + 1} of ${routes.size}") { Nav.choose(routes[(at + 1) % routes.size]) }
+            if (Nav.route != null) Choice("Start", DeckKind.Primary) {
+                Nav.start(context)
+                PlaceSearch.forget()
+            }
             else Choice("Retry", DeckKind.Primary) { Nav.place?.let(Nav::plan) }
         }
         Nav.Phase.Arrived -> Choices(bottom) { Choice("Done", DeckKind.Primary) { Nav.stop() } }
         Nav.Phase.Driving -> MapCard(bottom, "Open navigation", open) {
             Column(Modifier.weight(1f)) {
-                // Without a position nobody knows when.
-                val known = Drive.gps == Drive.Gps.Live
-                val arrival = Date(System.currentTimeMillis() + (Nav.secondsLeft * 1000).toLong())
+                // Without a position or a route from here nobody knows when.
+                val live = Drive.gps == Drive.Gps.Live
+                val known = live && Nav.message.isEmpty()
                 Row {
                     DeckText("ETA", DeckType.Body, Modifier.alignByBaseline().padding(end = DeckSpace.S.u))
                     DeckText(
-                        if (known) DateFormat.getTimeFormat(context).format(arrival) else "--:--", DeckType.Title,
+                        if (known) arrival(Nav.secondsLeft) else "--:--", DeckType.Title,
                         Modifier.alignByBaseline()
                     )
                 }
                 DeckText(
-                    if (known) "${durationText(Nav.secondsLeft)}  •  ${distanceText(Nav.metresLeft)}" else "Waiting for GPS",
+                    if (known) "${durationText(Nav.secondsLeft)}  •  ${distanceText(Nav.metresLeft)}" else if (live) "Not known off the route" else "Waiting for GPS",
                     DeckType.Body, lines = 2
                 )
+                if (full) DeckText("To ${Nav.place?.name.orEmpty()}", DeckType.Label)
             }
             Spacer(Modifier.size(DeckSize.Line, DeckSize.ICON_LARGE.u).background(Deck.Edge))
             if (full) DeckButton("End", Modifier.widthIn(min = 160.u)) { Nav.stop() }

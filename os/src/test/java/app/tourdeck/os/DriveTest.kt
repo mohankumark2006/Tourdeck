@@ -88,4 +88,26 @@ class DriveTest {
         assertEquals("0.0 km", kilometres(Drive.metres.toDouble()))
         assertEquals("12,450 km", kilometres(Drive.totalMetres))
     }
+
+    @Test fun oneWildFixDoesNotMoveTheRider() {
+        repeat(2) { TourDeckOs.onFix(fix(12.0, 0f)) }
+        TourDeckOs.onFix(fix(12.5, 0f))
+        assertEquals(12.0, Drive.location!!.latitude, 0.0)
+        TourDeckOs.onFix(fix(12.0001, 0f))
+        assertEquals(12.0001, Drive.location!!.latitude, 0.0)
+        TourDeckOs.onFix(fix(12.5, 0f))
+        assertEquals("a second wild one, but not in a row", 12.0001, Drive.location!!.latitude, 0.0)
+        TourDeckOs.onFix(fix(12.5, 0f))
+        assertEquals("the rider is there after all", 12.5, Drive.location!!.latitude, 0.0)
+        Drive.forget()
+    }
+
+    @Test fun aFixThatWasLongOnItsWayIsNotNow() {
+        repeat(2) { TourDeckOs.onFix(fix(12.0, 0f)) }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
+        TourDeckOs.onFix(fix(12.0002, 0f).apply { elapsedRealtimeNanos = 1 })
+        assertEquals(12.0, Drive.location!!.latitude, 0.0)
+        assertEquals("not where a trip starts", null, Drive.positionWithin(20_000))
+        Drive.forget()
+    }
 }

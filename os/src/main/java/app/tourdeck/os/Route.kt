@@ -1,18 +1,14 @@
 package app.tourdeck.os
 
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.json.JSONObject
-import java.net.HttpURLConnection
-import java.net.URL
-import java.net.URLEncoder
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
 
-data class Point(val lat: Double, val lng: Double)
+data class Point(val lat: Double, val lng: Double) {
+    val isReal get() = lat in -90.0..90.0 && lng in -180.0..180.0
+}
 
-data class Place(val name: String, val detail: String, val point: Point)
+data class Place(val name: String, val detail: String, val point: Point, val kind: String = "")
 
 /** One instruction. [at] is its distance from the start of the route, in metres. */
 data class Turn(val text: String, val modifier: String, val arrive: Boolean, val at: Double)
@@ -21,12 +17,18 @@ class Route(
     val points: List<Point>,
     val turns: List<Turn>,
     private val legStarts: DoubleArray,
-    private val legSeconds: DoubleArray
+    private val legSeconds: DoubleArray,
+    /** The main roads, to tell two routes apart. */
+    val via: String = "",
+    /** From the end of the route to the place itself. A road does not lead everywhere. */
+    val short: Double = 0.0
 ) {
     /** Distance from the start to each point. */
     private val along = DoubleArray(points.size)
     val metres get() = along.last()
     val seconds get() = legSeconds.sum()
+    /** The place is a walk away from the last road. */
+    val endsShort get() = short > 200
 
     init {
         for (i in 1 until points.size) along[i] = along[i - 1] + distance(points[i - 1], points[i])
@@ -88,96 +90,4 @@ fun distanceText(metres: Double) = when {
 fun durationText(seconds: Double): String {
     val minutes = (seconds / 60).roundToInt().coerceAtLeast(1)
     return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"
-}
-
-/** Free public services: fine for personal use, not for an app with many users. */
-object MapServices {
-    private suspend fun get(url: String): JSONObject = withContext(Dispatchers.IO) {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        // The routing service only answers apps that identify themselves.
-        connection.setRequestProperty("User-Agent", "TouringDashboard/0.2 (Android)")
-        connection.connectTimeout = 10_000
-        connection.readTimeout = 15_000
-        try {
-            JSONObject(connection.inputStream.bufferedReader().readText())
-        } finally {
-            connection.disconnect()
-        }
-    }
-
-    suspend fun search(text: String, near: Point?): List<Place> {
-        // Two decimals, about 1 km, is enough to rank nearby results first.
-        val bias = near?.let { "&lat=%.2f&lon=%.2f".format(java.util.Locale.US, it.lat, it.lng) }.orEmpty()
-        val found = get("https://photon.komoot.io/api/?limit=8$bias&q=" + URLEncoder.encode(text, "UTF-8"))
-            .getJSONArray("features")
-        return (0 until found.length()).map { i ->
-            val item = found.getJSONObject(i)
-            val info = item.getJSONObject("properties")
-            val at = item.getJSONObject("geometry").getJSONArray("coordinates")
-            val detail = listOf("street", "district", "city", "state").map { info.optString(it) }
-                .filter { it.isNotEmpty() }.distinct().joinToString(", ")
-            Place(info.optString("name").ifEmpty { detail }, detail, Point(at.getDouble(1), at.getDouble(0)))
-        }.distinctBy { it.name + it.detail }
-    }
-
-    suspend fun route(from: Point, to: Point): Route {
-        val answer = get(
-            "https://router.project-osrm.org/route/v1/driving/" +
-                "${from.lng},${from.lat};${to.lng},${to.lat}?steps=true&overview=false&geometries=geojson"
-        )
-        val steps = answer.getJSONArray("routes").getJSONObject(0).getJSONArray("legs")
-            .getJSONObject(0).getJSONArray("steps")
-        return withContext(Dispatchers.Default) {
-            val points = mutableListOf<Point>()
-            val turns = mutableListOf<Turn>()
-            val starts = DoubleArray(steps.length())
-            val seconds = DoubleArray(steps.length())
-            var length = 0.0
-            for (i in 0 until steps.length()) {
-                val step = steps.getJSONObject(i)
-                starts[i] = length
-                seconds[i] = step.getDouble("duration")
-                turn(step, length)?.let(turns::add)
-                val line = step.getJSONObject("geometry").getJSONArray("coordinates")
-                for (j in 0 until line.length()) {
-                    val point = line.getJSONArray(j).let { Point(it.getDouble(1), it.getDouble(0)) }
-                    if (points.isNotEmpty()) {
-                        if (points.last() == point) continue
-                        length += Route.distance(points.last(), point)
-                    }
-                    points += point
-                }
-            }
-            Route(points, turns, starts, seconds)
-        }
-    }
-
-    private fun turn(step: JSONObject, at: Double): Turn? {
-        val move = step.getJSONObject("maneuver")
-        val type = move.getString("type")
-        val modifier = move.optString("modifier", "straight")
-        val road = step.optString("name").ifEmpty { step.optString("ref") }
-        val onto = if (road.isEmpty()) "" else " onto $road"
-        val side = if ("left" in modifier) "left" else "right"
-        val text = when (type) {
-            // These need no action from the driver.
-            "depart", "new name", "notification", "exit roundabout", "exit rotary" -> return null
-            "arrive" -> "Arrive at your destination"
-            "roundabout", "rotary" ->
-                if (move.has("exit")) "At the roundabout, take exit ${move.getInt("exit")}$onto"
-                else "Enter the roundabout"
-            "fork" -> if (modifier == "straight") "Keep straight$onto" else "Keep $side$onto"
-            "on ramp" -> "Take the ramp$onto"
-            "off ramp" -> "Take the exit$onto"
-            "merge" -> "Merge$onto"
-            else -> when (modifier) {
-                "straight" -> "Continue$onto"
-                "uturn" -> "Make a U-turn"
-                "slight left", "slight right" -> "Bear $side$onto"
-                "sharp left", "sharp right" -> "Turn sharp $side$onto"
-                else -> "Turn $modifier$onto"
-            }
-        }
-        return Turn(text, modifier, type == "arrive", at)
-    }
 }
