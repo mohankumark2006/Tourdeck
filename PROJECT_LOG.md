@@ -36,6 +36,14 @@ We now plan to use Tourdeck Auto as the base and put our own design around Andro
 - Tests: 8 new ones pass. The full suite has 7,664. 14 fail, and the same 14 fail on the untouched original on this Mac.
   After the last small margin fix only the related tests were run again
 
+### Tourdeck 1.0.0: made our own
+- Every old name, logo, link and donation page replaced. Code packages are now `app.tourdeck`
+- Settings, About, USB and wireless screens use the same dark green look as the home screen
+- Removed the old rename pop-up and the previous developer's app-registration file
+- The licence stays AGPL-3.0. The original copyright notices are kept in `NOTICE.txt`, `licenses/` and the
+  end of the About page, because the licence requires it
+- Tests: 7,659, with the same 14 failures as the untouched original
+
 ## Problems and fixes
 
 | Problem | Cause | Fix |
@@ -56,6 +64,8 @@ We now plan to use Tourdeck Auto as the base and put our own design around Andro
 | Map stretched when the panel was hidden | Picture was stretched to fit | Keeps its proportions |
 | Trip distance jumped | GPS correcting itself | Moves no car could make are ignored |
 | Many original tests failed | They simulate Android versions older than 13 | Run them with `-PtestMinSdk=16` |
+| Protocol files broke a simple rename | The old name is stored inside them with its length | Rebuilt that data with a script |
+| Renamed code did not compile | A variable called `app` hid the new package name | Used imports in those files |
 | Install refused: duplicate permission | Names still shared with Open Headunit | Changed them to our app ID |
 
 ## Still open
