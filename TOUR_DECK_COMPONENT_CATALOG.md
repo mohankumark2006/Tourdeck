@@ -27,7 +27,7 @@ The tests draw all of these into `os/build/cards/` (`…-catalog-….png`) and `
 | `DeckListRow` | a line of a list | pressed, focused | results, contacts |
 | `DeckNumber`, `SpeedDigits` | numbers that change | | clock, speed |
 | `DeckTile` | a big square to go somewhere | pressed, focused | applications |
-| `DeckArtwork`, `DeckPlayerButtons` | media | with and without a picture; playing, paused, disabled | music |
+| `DeckArtwork`, `DeckPlayerButtons` | media | with and without a picture; playing, paused, disabled, previous and next each on their own | music |
 
 `WeatherCard`, `MusicCard`, `RideBar` and `Speedometer` are whole panels made of these. They stay with their data, outside `design`.
 

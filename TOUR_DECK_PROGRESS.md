@@ -1,8 +1,31 @@
 # TOUR DECK progress
 
+## Batch 8: music and media — built and checked on the emulator, waiting for approval
+
+29 December 2026, branch `b8/music-media-system`, made from `b7/route-guidance` at `103e4ab`. Batch 9 has not been started.
+How it works, what each button needs, access, every check: [TOUR_DECK_MEDIA_ARCHITECTURE.md](TOUR_DECK_MEDIA_ARCHITECTURE.md)
+
+**Spotify and YouTube Music are not tested with a song.** Both want a login on the emulator. Only their signed-out sessions
+were seen. No new dependency, permission, key or cost. `minSdk` 26.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,614,627 bytes (30,598,195 before), debug 52,564,788 |
+| Receiver tests | 7,428 run, the same 14 fail as in the untouched original, 1 skipped. Run before a last helper for tests in `MediaHub` |
+| Dashboard tests | 291 run, all pass (237 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+| Emulator, Android 13, made-up players | songs, buttons, switching, call, killed player, access on and off, return; no crash |
+| Guidance, trip, Self Auto on the emulator | work as before; one GPS request |
+
+Batch 7 and 8 on the same guided ride, twice each: processor 49 to 52 and 33 to 34 % of a core before, 30 to 32 and 34 to 37 % now
+(the first run of batch 7 was on a freshly started emulator and does not count); memory 131 and 143 MB before, 142 and 140 MB
+now. No difference beyond the noise. No player was open in at least part of these runs, so the cost of music alone was not measured.
+
+Not tested: real music apps with an account, Bluetooth headphones, any real phone, Android 8.
+
 ## Batch 7: route guidance and motorcycle routing — done on the emulator, approved
 
-29 December 2026, branch `b7/route-guidance`, made from `b6/maps-navigation` at `32fc657`. Batch 8 has not been started.
+29 December 2026, branch `b7/route-guidance`, made from `b6/maps-navigation` at `32fc657`.
 
 - Provider check, terms, costs: [TOUR_DECK_ROUTING_PROVIDER_AUDIT.md](TOUR_DECK_ROUTING_PROVIDER_AUDIT.md)
 - Motorcycle routes and how providers are built in: [TOUR_DECK_MOTORCYCLE_ROUTING.md](TOUR_DECK_MOTORCYCLE_ROUTING.md)

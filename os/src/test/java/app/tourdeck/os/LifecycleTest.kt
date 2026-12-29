@@ -51,6 +51,7 @@ class LifecycleTest {
     @After fun end() {
         Nav.stop()
         listOf(first, second).forEach { SystemStatus.stop(it); MediaHub.stop(it) }
+        MediaHub.forget()
     }
 
     private fun receivers() = shadowOf(app).registeredReceivers.count { it.broadcastReceiver.javaClass.name.contains("SystemStatus") }

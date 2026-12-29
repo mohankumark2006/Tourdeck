@@ -86,7 +86,7 @@ A weather module sets `TourDeckOs.weather` to a `WeatherSource`. Nothing else on
 | Speed on the dashboard | `Drive` with `SpeedFilter` | gauge, map |
 | Clock, Bluetooth and network state | `SystemStatus` in `:os` | header |
 | Trips and fuel database | `TourStore` | Trips and Fuel pages |
-| Music control | `MediaHub` in `:os` | dashboard |
+| Music control | `MediaHub` in `:os`; see `TOUR_DECK_MEDIA_ARCHITECTURE.md` | dashboard |
 | Session audio, its media session | `AapService` | Self Auto |
 | Spoken directions | `Nav` in `:os` | dashboard |
 | Android Auto connection, USB, Wi-Fi, Bluetooth | `AapService`, `CommManager` | Self Auto |

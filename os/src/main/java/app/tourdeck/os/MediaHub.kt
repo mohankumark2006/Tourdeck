@@ -16,19 +16,45 @@ import android.provider.Settings
 import android.service.notification.NotificationListenerService
 import android.view.KeyEvent
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
-/** Android only shares the current song with apps that have notification access. */
-class MediaAccessService : NotificationListenerService()
+/**
+ * Android only shares the current song with apps that have notification access. This service is that access and nothing
+ * more: it reads no notification.
+ */
+class MediaAccessService : NotificationListenerService() {
+    // Allowed or taken back while the dashboard is on screen, for example next to the settings.
+    override fun onListenerConnected() = MediaHub.accessChanged()
+    override fun onListenerDisconnected() = MediaHub.accessChanged()
+}
 
-/** Shows and controls whichever music app is playing in the background. */
+/**
+ * Shows and controls whichever music app is playing in the background. The only place that knows music apps. It plays
+ * nothing itself, takes no sound away from anyone, and sends a command only when the rider taps.
+ */
 object MediaHub {
+    /** A music app the rider can look at. */
+    class Source internal constructor(internal val id: Any, val name: String)
+
     var hasAccess by mutableStateOf(false)
         private set
     /** A music app is there, playing or paused. */
     var connected by mutableStateOf(false)
+        private set
+    /** The name of the music app, or empty. */
+    var source by mutableStateOf("")
+        private set
+    /** Every music app there is right now, the shown one included. */
+    var sources by mutableStateOf<List<Source>>(emptyList())
         private set
     var title by mutableStateOf("")
         private set
@@ -36,46 +62,64 @@ object MediaHub {
         private set
     var art by mutableStateOf<Bitmap?>(null)
         private set
+    /** Playing, or about to: a player that loads the next song is not paused. */
     var playing by mutableStateOf(false)
         private set
     var durationMs by mutableLongStateOf(0L)
         private set
     var canSeek by mutableStateOf(false)
         private set
+    var canPrevious by mutableStateOf(true)
+        private set
+    var canNext by mutableStateOf(true)
+        private set
     /** Null when the music app offers other apps no way to like a song. */
     var liked by mutableStateOf<Boolean?>(null)
         private set
+    /** Goes up with every report of a position, also when someone seeks in the music app itself. */
+    internal var reports by mutableIntStateOf(0)
+        private set
 
-    private var controller: MediaController? = null
-    // Kept from the last report, because asking the controller goes to another process.
-    private var state by mutableStateOf<PlaybackState?>(null)
+    /** What a player said last. Asking it again would go to another process, on the main thread. */
+    private class Known(val player: Player, val name: String) {
+        var data: MediaMetadata? = null
+        var state: PlaybackState? = null
+        /** The higher, the later it began to play. */
+        var began = 0
+        val title get() = words(TITLES)
+        val artist get() = words(ARTISTS)
+        val active get() = state?.state in ACTIVE
+        /** Empty sessions, like those of Bluetooth and of calls, are no player. */
+        val real get() = active || title.isNotEmpty()
+        private fun words(keys: List<String>) = keys.firstNotNullOfOrNull { data?.getString(it)?.trim()?.ifEmpty { null } }.orEmpty()
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var artJob: Job? = null
+    private var artOf: MediaMetadata? = null
+    private var known = emptyList<Known>()
+    private var shown by mutableStateOf<Known?>(null)
+    /** The one the rider picked, until another one starts to play. */
+    private var picked: Any? = null
+    private var starts = 0
     private var likeAction: PlaybackState.CustomAction? = null
     private var ownPackage = ""
     /** The screen this runs for. A new dashboard can start before the old one stops. */
-    private var owner: Any? = null
+    private var owner: Context? = null
 
-    /** Every player there is, so a second one that starts takes over by itself. */
-    private var players = emptyList<MediaController>()
-
-    private val callback = object : MediaController.Callback() {
-        override fun onMetadataChanged(metadata: MediaMetadata?) = pick()
-        override fun onPlaybackStateChanged(state: PlaybackState?) = pick()
-        // Android sends the new list of players next.
-        override fun onSessionDestroyed() = Unit
-    }
-
-    private val sessions = MediaSessionManager.OnActiveSessionsChangedListener { follow(it.orEmpty()) }
+    private val sessions = MediaSessionManager.OnActiveSessionsChangedListener { follow(players(it)) }
+    private fun players(all: List<MediaController>?) = all.orEmpty().map(::SystemPlayer)
 
     private fun component(context: Context) = ComponentName(context, MediaAccessService::class.java)
 
     fun start(context: Context) {
         owner = context
+        ownPackage = context.packageName
         val manager = context.getSystemService(MediaSessionManager::class.java)
         hasAccess = try {
             manager.removeOnActiveSessionsChangedListener(sessions)
             manager.addOnActiveSessionsChangedListener(sessions, component(context))
-            ownPackage = context.packageName
-            follow(manager.getActiveSessions(component(context)))
+            follow(players(manager.getActiveSessions(component(context))))
             true
         } catch (_: SecurityException) {
             // Also when the access was taken back: no song may stay on screen that nobody can control.
@@ -84,91 +128,221 @@ object MediaHub {
         }
     }
 
+    internal fun accessChanged() { owner?.let(::start) }
+
     fun stop(context: Context) {
         if (owner !== context) return
         owner = null
         context.getSystemService(MediaSessionManager::class.java)
             .removeOnActiveSessionsChangedListener(sessions)
-        players.forEach { it.unregisterCallback(callback) }
-        players = emptyList()
-        controller = null
+        // Nothing of now may greet the rider later.
+        follow(emptyList())
     }
 
-    private fun follow(all: List<MediaController>) {
-        players.forEach { it.unregisterCallback(callback) }
-        // Self Auto repeats the music app's song in a session of its own, so the real player comes first.
-        players = all.sortedBy { it.packageName == ownPackage }
-        players.forEach { it.registerCallback(callback) }
+    /** For tests: as if nothing had ever been allowed. */
+    internal fun forget() {
+        owner?.let(::stop)
+        hasAccess = false
+    }
+
+    /** Android's list after every change, the most important first. Players it already had keep their listener. */
+    internal fun follow(all: List<Player>) {
+        val old = known.associateBy { it.player.id }
+        val now = all.distinctBy { it.id }.map { player -> old[player.id] ?: Known(player, label(player.app)) }
+        known.filter { it !in now }.forEach { it.player.letGo() }
+        known = now
+        // Backwards, so that the first of several playing ones counts as the latest.
+        now.filter { it.player.id !in old }.asReversed().forEach { new ->
+            new.player.listen(listener(new))
+            new.data = new.player.readMetadata()
+            hear(new, new.player.readState())
+        }
         pick()
     }
 
-    /** The player that plays, or else the one with a song. Empty sessions, like Bluetooth's, are no player. */
+    private fun label(app: String) = owner?.let { appLabel(it, app) }.orEmpty()
+
+    private fun listener(of: Known) = object : Player.Listener {
+        override fun onMetadata(data: MediaMetadata?) {
+            of.data = data
+            pick()
+        }
+
+        override fun onState(state: PlaybackState?) {
+            hear(of, state)
+            pick()
+        }
+
+        // Android's new list can take a moment. The song goes at once.
+        override fun onGone() {
+            of.player.letGo()
+            known = known - of
+            pick()
+        }
+    }
+
+    private fun hear(of: Known, state: PlaybackState?) {
+        val before = of.active
+        of.state = state
+        if (!of.active || before) return
+        of.began = ++starts
+        if (of.player.id != picked && of.player.app != ownPackage) picked = null
+    }
+
+    /**
+     * The one the rider picked, else the one that began to play last, else the one that was on screen. Self Auto repeats
+     * the music app's song in a session of its own, so it only counts when there is no other.
+     */
     private fun pick() {
-        controller = players.firstOrNull { it.playbackState?.state == PlaybackState.STATE_PLAYING }
-            ?: players.firstOrNull { !it.metadata?.getString(MediaMetadata.METADATA_KEY_TITLE).isNullOrEmpty() }
-        show()
+        val real = known.filter { it.real }
+        fun best(of: List<Known>) = of.maxByOrNull { it.began }
+        val (own, others) = real.partition { it.player.app == ownPackage }
+        val next = real.firstOrNull { it.player.id == picked }
+            ?: best(others.filter { it.active }) ?: best(own.filter { it.active })
+            ?: others.firstOrNull { it === shown } ?: best(others) ?: best(own)
+        shown = next
+        val list = others.ifEmpty { own }
+        if (sources.map { it.id } != list.map { it.player.id }) sources = list.map { Source(it.player.id, it.name) }
+        show(next)
     }
 
-    private fun show() {
-        val data = controller?.metadata
-        title = data?.getString(MediaMetadata.METADATA_KEY_TITLE).orEmpty()
-        artist = data?.getString(MediaMetadata.METADATA_KEY_ARTIST).orEmpty()
-        art = data?.getBitmap(MediaMetadata.METADATA_KEY_ALBUM_ART)
-            ?: data?.getBitmap(MediaMetadata.METADATA_KEY_ART)
-        durationMs = data?.getLong(MediaMetadata.METADATA_KEY_DURATION) ?: 0L
-        val now = controller?.playbackState
-        state = now
-        connected = controller != null
-        playing = now?.state == PlaybackState.STATE_PLAYING
+    fun isShown(source: Source) = shown?.player?.id == source.id
+
+    /** Looks at another music app. It changes nothing about what is playing. */
+    fun choose(source: Source) {
+        picked = source.id
+        pick()
+    }
+
+    private fun show(now: Known?) {
+        val state = now?.state
+        connected = now != null
+        source = now?.name.orEmpty()
+        title = now?.title.orEmpty()
+        artist = now?.artist.orEmpty()
+        durationMs = now?.data?.getLong(MediaMetadata.METADATA_KEY_DURATION)?.coerceAtLeast(0L) ?: 0L
+        playing = now?.active == true
         canSeek = can(PlaybackState.ACTION_SEEK_TO)
-        findLike(data)
+        // A player that says nothing about its buttons may still have them. Without a player Android finds the last one.
+        val silent = (state?.actions ?: 0L) == 0L
+        canPrevious = silent || can(PlaybackState.ACTION_SKIP_TO_PREVIOUS)
+        canNext = silent || can(PlaybackState.ACTION_SKIP_TO_NEXT)
+        reports++
+        findLike(now)
+        showArt(now?.data)
     }
 
-    private fun can(action: Long) = (state?.actions ?: 0L) and action != 0L
+    private fun can(action: Long) = (shown?.state?.actions ?: 0L) and action != 0L
 
-    /** Players either take a heart rating, as Android intends, or bring a button of their own. */
-    private fun findLike(data: MediaMetadata?) {
-        likeAction = null
-        liked = null
-        if (can(PlaybackState.ACTION_SET_RATING) && controller?.ratingType == Rating.RATING_HEART) {
-            val rating = data?.getRating(MediaMetadata.METADATA_KEY_USER_RATING)
-            liked = rating?.isRated == true && rating.hasHeart()
+    private fun showArt(data: MediaMetadata?) {
+        if (data === artOf) return
+        val sameSong = data != null && SONG.all { data.getString(it) == artOf?.getString(it) }
+        artOf = data
+        artJob?.cancel()
+        val picture = SongArt.bitmap(data)
+        val address = if (picture == null) SongArt.address(data) else null
+        if (picture != null && !SongArt.tooLarge(picture)) {
+            // Many players send the same picture again and again.
+            if (art?.sameAs(picture) != true) art = picture
             return
         }
-        val action = state?.customActions?.firstOrNull { isLike("${it.action} ${it.name}") != null } ?: return
+        // Never the picture of the song before.
+        if (!sameSong || (picture == null && address == null)) art = null
+        val context = owner?.applicationContext
+        if (picture == null && (address == null || context == null)) return
+        artJob = scope.launch {
+            art = withContext(Dispatchers.IO) {
+                if (picture != null) SongArt.shrink(picture) else SongArt.load(context!!, address!!)
+            }
+        }
+    }
+
+    /** Players either take a rating, as Android intends, or bring a button of their own. */
+    private fun findLike(now: Known?) {
+        likeAction = null
+        liked = null
+        if (now == null) return
+        if (can(PlaybackState.ACTION_SET_RATING) && now.player.ratingType in RATINGS) {
+            val rating = now.data?.getRating(MediaMetadata.METADATA_KEY_USER_RATING)?.takeIf { it.isRated }
+            liked = when (rating?.ratingStyle) {
+                Rating.RATING_HEART -> rating.hasHeart()
+                Rating.RATING_THUMB_UP_DOWN -> rating.isThumbUp
+                else -> false
+            }
+            return
+        }
+        val action = now.state?.customActions?.firstOrNull { isLike("${it.action} ${it.name}") != null } ?: return
         likeAction = action
         liked = isLike("${action.action} ${action.name}")
     }
 
     fun like() {
-        val controls = controller?.transportControls ?: return
+        val player = shown?.player ?: return
+        val already = liked ?: return
         val action = likeAction
-        if (action != null) controls.sendCustomAction(action, null)
-        else controls.setRating(Rating.newHeartRating(liked != true))
+        when {
+            action != null -> player.custom(action)
+            player.ratingType == Rating.RATING_HEART -> player.rate(Rating.newHeartRating(!already))
+            already -> player.rate(Rating.newUnratedRating(Rating.RATING_THUMB_UP_DOWN))
+            else -> player.rate(Rating.newThumbRating(true))
+        }
     }
 
     /** Players report a position only now and then, so work out where the song is right now. */
     fun positionMs(): Long {
-        val state = state ?: return 0L
-        val since = if (playing) SystemClock.elapsedRealtime() - state.lastPositionUpdateTime else 0L
-        return (state.position + (since * state.playbackSpeed).toLong()).coerceIn(0L, durationMs.coerceAtLeast(0L))
+        val state = shown?.state ?: return 0L
+        // While it loads, the song stands still.
+        val moves = state.state == PlaybackState.STATE_PLAYING && state.lastPositionUpdateTime > 0
+        val since = if (moves) SystemClock.elapsedRealtime() - state.lastPositionUpdateTime else 0L
+        return (state.position + (since * state.playbackSpeed).toLong()).coerceIn(0L, durationMs)
     }
 
     fun seekTo(ms: Long) {
-        controller?.transportControls?.seekTo(ms)
+        if (canSeek) shown?.player?.seekTo(ms.coerceIn(0L, durationMs))
+    }
+
+    /** Says play or pause where the player knows the words. The key for both could do the opposite after a late report. */
+    fun playPause(context: Context) {
+        val player = shown?.player
+        when {
+            player != null && playing && can(PlaybackState.ACTION_PAUSE) -> player.pause()
+            player != null && !playing && can(PlaybackState.ACTION_PLAY) -> player.play()
+            else -> key(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE)
+        }
+    }
+
+    fun next(context: Context) {
+        if (can(PlaybackState.ACTION_SKIP_TO_NEXT)) shown?.player?.next() else key(context, KeyEvent.KEYCODE_MEDIA_NEXT)
+    }
+
+    fun previous(context: Context) {
+        if (can(PlaybackState.ACTION_SKIP_TO_PREVIOUS)) shown?.player?.previous()
+        else key(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS)
     }
 
     /** To the player on screen. Without one, Android wakes the last used player. */
-    fun key(context: Context, code: Int) {
-        controller?.let {
-            it.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
-            it.dispatchMediaButtonEvent(KeyEvent(KeyEvent.ACTION_UP, code))
-            return
-        }
+    private fun key(context: Context, code: Int) {
+        shown?.let { return it.player.key(code) }
         val audio = context.getSystemService(AudioManager::class.java)
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_DOWN, code))
         audio.dispatchMediaKeyEvent(KeyEvent(KeyEvent.ACTION_UP, code))
     }
+
+    private val ACTIVE = setOf(
+        PlaybackState.STATE_PLAYING, PlaybackState.STATE_BUFFERING, PlaybackState.STATE_CONNECTING,
+        PlaybackState.STATE_FAST_FORWARDING, PlaybackState.STATE_REWINDING, PlaybackState.STATE_SKIPPING_TO_NEXT,
+        PlaybackState.STATE_SKIPPING_TO_PREVIOUS, PlaybackState.STATE_SKIPPING_TO_QUEUE_ITEM
+    )
+    private val RATINGS = setOf(Rating.RATING_HEART, Rating.RATING_THUMB_UP_DOWN)
+    private val TITLES = listOf(MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_DISPLAY_TITLE)
+    private val ARTISTS = listOf(
+        MediaMetadata.METADATA_KEY_ARTIST, MediaMetadata.METADATA_KEY_ALBUM_ARTIST, MediaMetadata.METADATA_KEY_DISPLAY_SUBTITLE,
+        MediaMetadata.METADATA_KEY_AUTHOR
+    )
+    private val SONG = listOf(
+        MediaMetadata.METADATA_KEY_MEDIA_ID, MediaMetadata.METADATA_KEY_TITLE, MediaMetadata.METADATA_KEY_ARTIST,
+        MediaMetadata.METADATA_KEY_ALBUM
+    )
 
     /** False or true for a button that likes or unlikes, null for any other button. */
     internal fun isLike(words: String): Boolean? {
@@ -178,7 +352,11 @@ object MediaHub {
         return Regex("unlike|remove|unfavou?rite|unheart").containsMatchIn(text)
     }
 
-    fun accessSettings(context: Context) =
+    /** The page of Android where the rider allows it. Not every phone has the newer one for a single app. */
+    fun openAccessSettings(context: Context) =
+        context.tryOpen(accessSettings(context)) || context.tryOpen(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+
+    private fun accessSettings(context: Context) =
         // Before Android 11 there is only the list of all apps.
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)
         else Intent(Settings.ACTION_NOTIFICATION_LISTENER_DETAIL_SETTINGS).putExtra(

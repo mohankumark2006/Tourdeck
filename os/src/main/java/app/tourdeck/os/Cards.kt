@@ -1,6 +1,5 @@
 package app.tourdeck.os
 
-import android.view.KeyEvent
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -49,13 +48,13 @@ fun MusicCard(modifier: Modifier, art: Boolean = true) {
 }
 
 @Composable
-fun SongText(title: DeckStyle, modifier: Modifier) {
+fun SongText(title: DeckStyle, modifier: Modifier, explain: Boolean = false) {
     val context = LocalContext.current
     val access = MediaHub.hasAccess
     val named = MediaHub.title.isNotEmpty()
     Column(
         if (access) modifier else modifier.heightIn(min = DeckSize.TOUCH.dp).deckTap(deckShape(DeckRadius.CONTROL)) {
-            context.tryOpen(MediaHub.accessSettings(context))
+            MediaHub.openAccessSettings(context)
         }, Arrangement.Center
     ) {
         DeckText(
@@ -68,10 +67,12 @@ fun SongText(title: DeckStyle, modifier: Modifier) {
         )
         DeckText(
             when {
+                !access && explain -> "Tap to allow notification access. Android asks for it before it shares the song. " +
+                    "TOUR DECK reads no notifications."
                 !access -> "Tap to allow"
                 MediaHub.connected -> MediaHub.artist.ifEmpty { "Unknown artist" }
                 else -> "Play starts your last player"
-            }, DeckType.Body, color = if (access) Deck.TextSoft else Deck.Cyan, lines = if (named) 1 else 2
+            }, DeckType.Body, color = if (access) Deck.TextSoft else Deck.Cyan, lines = if (named) 1 else if (explain) 4 else 2
         )
     }
 }
@@ -96,8 +97,18 @@ fun SongProgress(style: DeckStyle = DeckType.Small) {
     val known = length > 0
     var position by remember { mutableLongStateOf(0L) }
     var held by remember { mutableStateOf<Float?>(null) }
+    // A finger that is still down when the next song starts does not move that one.
+    var heldSong by remember { mutableStateOf("") }
+    val song = "${MediaHub.source}/${MediaHub.title}/$length"
+    LaunchedEffect(held) {
+        // A drag that Android takes away has no end of its own.
+        if (held != null) {
+            delay(5000)
+            held = null
+        }
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(length, MediaHub.playing, MediaHub.title, lifecycle) {
+    LaunchedEffect(length, MediaHub.playing, MediaHub.reports, lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             position = MediaHub.positionMs()
             while (MediaHub.playing) {
@@ -106,13 +117,18 @@ fun SongProgress(style: DeckStyle = DeckType.Small) {
             }
         }
     }
-    val shown = held?.let { (it * length).toLong() } ?: position
+    val shown = held?.takeIf { heldSong == song }?.let { (it * length).toLong() } ?: position
     Column {
         DeckSlider(
             if (known) shown.toFloat() / length else null, "Position in the song", enabled = known && MediaHub.canSeek,
-            said = if (known) "${clock(shown)} of ${clock(length)}" else "Unknown", onMove = { held = it }
+            said = if (known) "${clock(shown)} of ${clock(length)}" else "Unknown", onMove = {
+                if (held == null) heldSong = song
+                held = it
+            }
         ) {
+            val old = held != null && heldSong != song
             held = null
+            if (old) return@DeckSlider
             position = (it * length).toLong()
             MediaHub.seekTo(position)
         }
@@ -127,9 +143,9 @@ fun SongProgress(style: DeckStyle = DeckType.Small) {
 fun PlayerButtons(size: Dp, modifier: Modifier) {
     val context = LocalContext.current
     DeckPlayerButtons(
-        MediaHub.playing, size, modifier, onPrevious = { MediaHub.key(context, KeyEvent.KEYCODE_MEDIA_PREVIOUS) },
-        onPlayPause = { MediaHub.key(context, KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE) },
-        onNext = { MediaHub.key(context, KeyEvent.KEYCODE_MEDIA_NEXT) }
+        MediaHub.playing, size, modifier, previous = MediaHub.canPrevious, next = MediaHub.canNext,
+        onPrevious = { MediaHub.previous(context) }, onPlayPause = { MediaHub.playPause(context) },
+        onNext = { MediaHub.next(context) }
     )
 }
 

@@ -155,13 +155,13 @@ fun DeckArtwork(art: Bitmap?, size: Dp, radius: Int = DeckRadius.CONTROL) {
 
 @Composable
 fun DeckPlayerButtons(
-    playing: Boolean, size: Dp, modifier: Modifier = Modifier, enabled: Boolean = true,
-    onPrevious: () -> Unit, onPlayPause: () -> Unit, onNext: () -> Unit
+    playing: Boolean, size: Dp, modifier: Modifier = Modifier, enabled: Boolean = true, previous: Boolean = true,
+    next: Boolean = true, onPrevious: () -> Unit, onPlayPause: () -> Unit, onNext: () -> Unit
 ) = Row(modifier, Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-    DeckIconButton(R.drawable.os_ic_previous, "Previous", size = size, enabled = enabled, onTap = onPrevious)
+    DeckIconButton(R.drawable.os_ic_previous, "Previous", size = size, enabled = enabled && previous, onTap = onPrevious)
     DeckIconButton(
         if (playing) R.drawable.os_ic_pause else R.drawable.os_ic_play, if (playing) "Pause" else "Play", size = size,
         kind = DeckIconKind.Ring, enabled = enabled, onTap = onPlayPause
     )
-    DeckIconButton(R.drawable.os_ic_next, "Next", size = size, enabled = enabled, onTap = onNext)
+    DeckIconButton(R.drawable.os_ic_next, "Next", size = size, enabled = enabled && next, onTap = onNext)
 }

@@ -1,15 +1,19 @@
 package app.tourdeck.os
 
+import android.database.ContentObserver
+import android.media.AudioDeviceCallback
+import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.os.Handler
+import android.os.Looper
+import android.provider.Settings
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.repeatOnLifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.tourdeck.os.design.*
 import kotlinx.coroutines.delay
 import kotlin.math.roundToInt
@@ -19,15 +23,24 @@ fun MusicScreen(modifier: Modifier) {
     val context = LocalContext.current
     val audio = remember { context.getSystemService(AudioManager::class.java) }
     val max = remember { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC).coerceAtLeast(1) }
-    var volume by remember { mutableFloatStateOf(0f) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    // Follow the phone's volume keys too.
-    LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
-                delay(1000)
-            }
+    fun now() = audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat() / max
+    var volume by remember { mutableFloatStateOf(now()) }
+    // Follow the phone's volume keys, and headphones that bring a volume of their own.
+    LifecycleStartEffect(context) {
+        volume = now()
+        val main = Handler(Looper.getMainLooper())
+        val keys = object : ContentObserver(main) {
+            override fun onChange(self: Boolean) { volume = now() }
+        }
+        val devices = object : AudioDeviceCallback() {
+            override fun onAudioDevicesAdded(added: Array<out AudioDeviceInfo>?) { volume = now() }
+            override fun onAudioDevicesRemoved(removed: Array<out AudioDeviceInfo>?) { volume = now() }
+        }
+        context.contentResolver.registerContentObserver(Settings.System.CONTENT_URI, true, keys)
+        audio.registerAudioDeviceCallback(devices, main)
+        onStopOrDispose {
+            context.contentResolver.unregisterContentObserver(keys)
+            audio.unregisterAudioDeviceCallback(devices)
         }
     }
     fun set(to: Float) {
@@ -44,8 +57,9 @@ fun MusicScreen(modifier: Modifier) {
             DeckArtwork(MediaHub.art, art, DeckRadius.PANEL)
             Column(Modifier.weight(1f).fillMaxHeight(), Arrangement.SpaceEvenly) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    SongText(DeckType.Display, Modifier.weight(1f))
+                    SongText(DeckType.Display, Modifier.weight(1f), explain = true)
                     LikeButton(DeckSize.TOUCH_PAGE.dp)
+                    SourceButton()
                 }
                 SongProgress(DeckType.Body)
                 PlayerButtons(116.u.coerceAtLeast(DeckSize.TOUCH_PAGE.dp), Modifier.fillMaxWidth())
@@ -59,6 +73,19 @@ fun MusicScreen(modifier: Modifier) {
             }
         }
     }
+}
+
+/** Which music app this is. With more than one, a tap shows the next one; none of them starts or stops by that. */
+@Composable
+private fun SourceButton() {
+    val sources = MediaHub.sources
+    val at = sources.indexOfFirst(MediaHub::isShown)
+    if (at < 0) return
+    val name = sources[at].name.ifEmpty { "Music app" }
+    if (sources.size < 2) DeckText(name, DeckType.Label, Modifier.widthIn(max = 260.u).padding(start = DeckSpace.M.u))
+    else DeckButton(
+        "$name ${at + 1}/${sources.size}", Modifier.padding(start = DeckSpace.M.u).heightIn(min = DeckSize.TOUCH_PAGE.dp)
+    ) { MediaHub.choose(sources[(at + 1) % sources.size]) }
 }
 
 /** The way to everything that is not on the dashboard itself. */
