@@ -90,10 +90,10 @@ android {
 
     defaultConfig {
         applicationId = "app.tourdeck.auto"
-        // The original tests simulate older Android versions, which refuse an app that needs 13.
-        // Run them with -PtestMinSdk=16.
-        minSdk = (findProperty("testMinSdk") as String?)?.toInt() ?: 33
-        // Every phone with Android 13 that this is meant for is 64-bit; the other builds only add size.
+        // Android 8.0. The original tests simulate still older versions, which refuse an app that needs 8.
+        // Run them with -PtestMinSdk=23.
+        minSdk = (findProperty("testMinSdk") as String?)?.toInt() ?: 26
+        // 64-bit phones only. Some Android 8 phones are 32-bit; see TOUR_DECK_ARCHITECTURE.md.
         ndk { abiFilters += "arm64-v8a" }
         targetSdk = 36
         versionCode = 1
@@ -296,6 +296,7 @@ dependencies {
     testImplementation("org.robolectric:robolectric:4.16")
 
     implementation(project(":contract"))
+    implementation(project(":os"))
 
     // Multidex
     implementation("androidx.multidex:multidex:2.0.1")

@@ -1967,7 +1967,7 @@ class AapService : Service() {
 
         // Start GpsLocationService and NightModeManager sensor tracking
         AppLog.i("AapService: Starting GpsLocationService and NightModeManager since connection is established")
-        startService(GpsLocationService.intent(this))
+        GpsLocationService.hold(this, GpsLocationService.User.SELF_AUTO)
         nightModeManager?.start()
 
         serviceScope.launch { commManager.startHandshake() }
@@ -2361,7 +2361,7 @@ class AapService : Service() {
 
         // Stop GpsLocationService and NightModeManager sensor tracking
         AppLog.i("AapService: Stopping GpsLocationService and NightModeManager since connection is disconnected")
-        stopService(GpsLocationService.intent(this))
+        GpsLocationService.release(this, GpsLocationService.User.SELF_AUTO)
         nightModeManager?.stop()
 
         carKeysManager.onSessionEnded()
@@ -4050,7 +4050,7 @@ class AapService : Service() {
         MicRecorder.foregroundClaim = null
         commManager.destroy()
         nightModeManager?.stop()
-        stopService(GpsLocationService.intent(this))
+        GpsLocationService.release(this, GpsLocationService.User.SELF_AUTO)
         try {
             unregisterReceiver(nightModeUpdateReceiver)
             unregisterReceiver(sensorRefreshReceiver)

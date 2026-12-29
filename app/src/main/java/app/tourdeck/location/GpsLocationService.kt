@@ -1,37 +1,115 @@
 package app.tourdeck.location
 
+import android.Manifest
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.content.pm.ServiceInfo
+import android.os.Build
 import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
+import app.tourdeck.R
+import app.tourdeck.os.TourDeckOs
+import app.tourdeck.utils.AppLog
 
+/**
+ * The only GPS subscription in the app. It runs while at least one [User] holds it. The dashboard
+ * keeps recording with the screen off, so for it the service runs in the foreground; Self Auto has
+ * a foreground service of its own. Main thread only.
+ */
 class GpsLocationService : Service() {
+    enum class User { DASHBOARD, SELF_AUTO }
+
     private var gpsLocation: GpsLocation? = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        if (gpsLocation == null) {
-            gpsLocation = GpsLocation(this)
+        running = this
+        // Android kills the app if a foreground start is not answered, even when nobody needs it any more.
+        if (intent?.getBooleanExtra(EXTRA_FOREGROUND, false) == true) goForeground()
+        if (User.DASHBOARD !in users) leaveForeground()
+        if (users.isEmpty()) {
+            stopSelf()
+            return START_NOT_STICKY
         }
+        val gps = gpsLocation ?: GpsLocation(this).also { gpsLocation = it }
+        gps.start()
+        return START_NOT_STICKY
+    }
 
-        gpsLocation?.start()
-
-        return START_STICKY
+    // Swiping the app away ends the recording, so GPS never drains the battery unnoticed.
+    override fun onTaskRemoved(rootIntent: Intent?) {
+        TourDeckOs.onAppSwipedAway()
+        release(this, User.DASHBOARD)
     }
 
     override fun onDestroy() {
         super.onDestroy()
-
+        running = null
         gpsLocation?.stop()
+        app.tourdeck.Trip.save(this)
     }
 
-    override fun onBind(intent: Intent): IBinder? {
-        return null
+    override fun onBind(intent: Intent): IBinder? = null
+
+    private fun goForeground() {
+        val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
+        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
+    }
+
+    private fun leaveForeground() = ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+
+    private fun notification(): Notification {
+        getSystemService(NotificationManager::class.java).createNotificationChannel(
+            NotificationChannel(CHANNEL, getString(R.string.td_recording_channel), NotificationManager.IMPORTANCE_LOW))
+        return NotificationCompat.Builder(this, CHANNEL)
+            .setSmallIcon(app.tourdeck.os.R.drawable.os_ic_map)
+            .setContentTitle(getString(R.string.td_recording))
+            .setContentText(getString(R.string.td_recording_detail))
+            .setContentIntent(PendingIntent.getActivity(this, 0,
+                TourDeckOs.intent(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+                PendingIntent.FLAG_IMMUTABLE))
+            .setOngoing(true)
+            .build()
     }
 
     companion object {
-        fun intent(context: Context): Intent {
-            return Intent(context, GpsLocationService::class.java)
+        private const val EXTRA_FOREGROUND = "foreground"
+        private const val CHANNEL = "trip"
+        // 1, 2, 42, 43 and 99 belong to Self Auto.
+        private const val NOTIFICATION_ID = 5
+
+        private val users = mutableSetOf<User>()
+        private var running: GpsLocationService? = null
+
+        fun hold(context: Context, user: User) {
+            val intent = Intent(context, GpsLocationService::class.java)
+            if (user == User.DASHBOARD) {
+                // Android 14 refuses a location service without the permission.
+                if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
+                    != PackageManager.PERMISSION_GRANTED) return
+                users += user
+                ContextCompat.startForegroundService(context, intent.putExtra(EXTRA_FOREGROUND, true))
+            } else {
+                users += user
+                context.startService(intent)
+            }
+            AppLog.i("GpsLocationService: held by $users")
+        }
+
+        fun release(context: Context, user: User) {
+            if (!users.remove(user)) return
+            AppLog.i("GpsLocationService: held by $users")
+            // Not started yet: onStartCommand sees that nobody is left and stops by itself.
+            val service = running ?: return
+            if (users.isEmpty()) context.stopService(Intent(context, GpsLocationService::class.java))
+            else if (user == User.DASHBOARD) service.leaveForeground()
         }
     }
-
 }

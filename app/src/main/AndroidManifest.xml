@@ -97,6 +97,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_LOCATION" />
     <!-- Declared so the microphone type can be claimed; it is only ever requested when
          RECORD_AUDIO is actually granted, because claiming it without throws on Android 14+. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
@@ -142,13 +143,10 @@
             android:theme="@style/TourdeckTheme"
             android:windowSoftInputMode="stateHidden|adjustNothing" />
 
+        <!-- TOUR DECK OS is what the app opens with. Self Auto (HomeActivity) is only reached from it. -->
         <activity
-            android:name="app.tourdeck.HomeActivity"
-            android:configChanges="uiMode|keyboard|keyboardHidden|navigation"
-            android:exported="true"
-            android:launchMode="singleTop"
-            android:screenOrientation="sensorLandscape"
-            android:theme="@style/TourdeckTheme">
+            android:name="app.tourdeck.os.DashboardActivity"
+            android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
@@ -158,6 +156,14 @@
                 android:name="android.app.shortcuts"
                 android:resource="@xml/shortcuts" />
         </activity>
+
+        <activity
+            android:name="app.tourdeck.HomeActivity"
+            android:configChanges="uiMode|keyboard|keyboardHidden|navigation"
+            android:exported="false"
+            android:launchMode="singleTop"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/TourdeckTheme" />
         <activity
             android:name=".connection.carplaybox.CarPlayBoxActivity"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
@@ -315,7 +321,10 @@
                 <action android:name="android.intent.action.MEDIA_BUTTON" />
             </intent-filter>
         </service>
-        <service android:name=".location.GpsLocationService" />
+        <service
+            android:name=".location.GpsLocationService"
+            android:exported="false"
+            android:foregroundServiceType="location" />
         <service
             android:name=".main.FloatingButtonService"
             android:exported="false" />

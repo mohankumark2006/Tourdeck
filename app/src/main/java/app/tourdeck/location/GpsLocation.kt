@@ -15,6 +15,7 @@ import android.os.SystemClock
 import androidx.core.content.PermissionChecker
 import app.tourdeck.App
 import app.tourdeck.contract.LocationUpdateIntent
+import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.AppLog
 
 class GpsLocation constructor(private val context: Context): LocationListener {
@@ -85,8 +86,9 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         }
         AppLog.i("Request location updates")
         val hasPermission = PermissionChecker.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION) == PermissionChecker.PERMISSION_GRANTED
-        val providerEnabled = locationManager.isProviderEnabled(LocationManager.GPS_PROVIDER)
-        if (hasPermission && providerEnabled) {
+        val hasGps = LocationManager.GPS_PROVIDER in locationManager.allProviders
+        // Asked for even while location is switched off: fixes then begin the moment it is switched on.
+        if (hasPermission && hasGps) {
             // No minDistance: Android ANDs the time and distance gates, so any non-zero distance
             // stops a stationary head unit after its very first fix. Asking on time alone is what
             // a real head unit does, and it costs nothing extra - the chip is already running.
@@ -104,7 +106,7 @@ class GpsLocation constructor(private val context: Context): LocationListener {
             subscribedAtMs = SystemClock.elapsedRealtime()
             handler.postDelayed(periodicResend, RESEND_INTERVAL_MS)
         } else {
-            AppLog.i("GpsLocation: not requesting updates, ACCESS_FINE_LOCATION granted=$hasPermission GPS_PROVIDER enabled=$providerEnabled")
+            AppLog.i("GpsLocation: not requesting updates, ACCESS_FINE_LOCATION granted=$hasPermission GPS_PROVIDER exists=$hasGps")
         }
     }
 
@@ -139,6 +141,7 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         // Real fixes only: a resend repeats an old speed, and the volume should follow the car.
         speedVolume.onFix(location)
         Trip.onLocation(context, location)
+        TourDeckOs.onFix(location)
     }
 
     override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {

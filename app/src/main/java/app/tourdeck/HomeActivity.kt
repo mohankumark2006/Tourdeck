@@ -4,8 +4,8 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
-import android.view.ViewGroup
 import android.widget.TextView
+import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
@@ -18,11 +18,12 @@ import app.tourdeck.aap.AapService
 import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.main.MainActivity
 import app.tourdeck.main.SettingsActivity
+import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.AppPermissions
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
-/** The first screen. It goes straight to Android Auto and says plainly what is wrong when it cannot. */
+/** Self Auto. It connects at once when picked on the dashboard, and says plainly what is wrong when it cannot. */
 class HomeActivity : TourScreen() {
 
     private enum class Screen { SAFETY, READY, CONNECTING, RETRYING, RUNNING, SERVER_OFF, FAILED }
@@ -51,11 +52,12 @@ class HomeActivity : TourScreen() {
         findViewById<View>(R.id.td_mode_usb).setOnClickListener { choose(ConnectMode.USB) }
         findViewById<View>(R.id.td_mode_wireless).setOnClickListener { choose(ConnectMode.WIRELESS) }
 
-        autoStartPending = savedInstanceState == null
-        // Android Auto starts underneath it, so this costs no waiting.
-        if (savedInstanceState == null && !comm.isConnected) {
-            addContentView(StartupView(this), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
-        }
+        // Only a tap on the dashboard connects by itself. Coming back here from Android Auto does not.
+        autoStartPending = savedInstanceState == null && intent.getBooleanExtra(EXTRA_CONNECT, false)
+        findViewById<View>(R.id.td_dashboard).setOnClickListener { leave() }
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() = leave()
+        })
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(comm.connectionState, PhoneLink.problem) { state, problem -> screenFor(state, problem) }
@@ -77,6 +79,12 @@ class HomeActivity : TourScreen() {
         if (isFinishing && !comm.isConnected && AapService.instance != null) {
             stopService(Intent(this, AapService::class.java))
         }
+    }
+
+    /** Brings the dashboard to the front itself: the Android Auto screen can be the one underneath. */
+    private fun leave() {
+        startActivity(TourDeckOs.intent(this).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        finish()
     }
 
     private fun screenFor(state: ConnectionState, problem: PhoneLink.Problem): Screen {
@@ -145,7 +153,7 @@ class HomeActivity : TourScreen() {
         if (missing.isEmpty()) autoStart() else permissions.launch(missing.toTypedArray())
     }
 
-    /** Opening the app is enough on the phone itself. Another phone is only looked for on request. */
+    /** Picking Self Auto is enough on the phone itself. Another phone is only looked for on request. */
     private fun autoStart() {
         if (!autoStartPending) return
         autoStartPending = false
@@ -209,6 +217,11 @@ class HomeActivity : TourScreen() {
     }
 
     companion object {
+        private const val EXTRA_CONNECT = "connect"
+
         fun intent(context: Context) = Intent(context, HomeActivity::class.java)
+
+        /** For when the user picks Self Auto. */
+        fun connectIntent(context: Context) = intent(context).putExtra(EXTRA_CONNECT, true)
     }
 }

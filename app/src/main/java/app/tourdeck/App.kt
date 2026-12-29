@@ -4,6 +4,7 @@ import android.app.Activity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.OemAppManager
 import androidx.appcompat.app.AppCompatDelegate
 import android.app.Application
@@ -46,6 +47,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
     override fun onCreate() {
         super.onCreate()
         instance = this
+        TourDeckOs.host = TourHost(this)
         registerActivityLifecycleCallbacks(this)
 
         try {

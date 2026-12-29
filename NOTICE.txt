@@ -9,4 +9,7 @@ Copyright (C) 2011-2015 Michael A. Reid (Headunit for Android Auto)
 Copyright (C) 2025-2026 Andre Rinas and the Open Headunit contributors
 Original project: https://github.com/andreknieriem/open-headunit
 
+The dashboard map uses MapLibre Native for Android (BSD 2-Clause License, https://github.com/maplibre/maplibre-native).
+Map tiles: OpenFreeMap. Map data: OpenStreetMap contributors, Open Database License. Search: Photon. Routes: OSRM.
+
 Android Auto and Google Maps are trademarks of Google LLC. Tourdeck is not affiliated with Google.

@@ -1,13 +1,22 @@
 # Tourdeck
 
-A phone-only car dashboard for long tours. Android Auto runs on the phone's own screen, so you need no
-car monitor and no extra hardware.
+A phone-only dashboard for long tours. It opens as TOUR DECK OS, its own dashboard. Self Auto, one tap away, runs
+Android Auto on the phone's own screen. You need no car monitor and no extra hardware.
 
 Made by Mohan · [godzemohan.in](https://godzemohan.in)
 
 ## What it does
 
-- Opens straight into Android Auto on this phone, and says what to do when it cannot
+TOUR DECK OS
+
+- Live map that turns with you, place search and spoken directions
+- Speed and trip meter, also counted with the screen off
+- Player for any music app running in the background
+- Contacts and dial pad
+
+Self Auto
+
+- Android Auto on this phone, started only when you pick it; it says what to do when it cannot connect
 - Trip panel beside the map: speed, distance, driving time, average, break timer and battery
 - Trip history: route, stops, distance and driving time, kept on the phone
 - Fuel log: mileage, cost per km and total spent
@@ -16,7 +25,12 @@ Made by Mohan · [godzemohan.in](https://godzemohan.in)
 - One short Settings page with only what Android Auto needs
 - Three ways to connect: this phone, another phone by USB cable, another phone wirelessly
 
-Needs Android 13 or newer on a 64-bit phone. Android Auto's "head unit server" must be on; Tourdeck shows how.
+Needs Android 8 or newer on a 64-bit phone. Android 8 to 12 are not tested yet. For Self Auto, Android Auto's "head unit
+server" must be on; Tourdeck shows how.
+
+Maps by OpenFreeMap, data from OpenStreetMap contributors. Search by Photon, routes by OSRM.
+
+How it is built: [TOUR_DECK_ARCHITECTURE.md](TOUR_DECK_ARCHITECTURE.md). Progress: [TOUR_DECK_PROGRESS.md](TOUR_DECK_PROGRESS.md).
 
 ## Build
 
@@ -24,7 +38,7 @@ Needs Java 21.
 
 ```
 ./gradlew assembleGithubRelease
-./gradlew testGithubDebugUnitTest -PtestMinSdk=16
+./gradlew :app:testGithubDebugUnitTest :os:testDebugUnitTest -PtestMinSdk=23
 ```
 
 The app is written to `app/build/outputs/apk/github/release/`.

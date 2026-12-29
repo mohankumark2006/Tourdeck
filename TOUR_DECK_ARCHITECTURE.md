@@ -1,0 +1,143 @@
+# TOUR DECK architecture
+
+State after Batch 1 (branch `b1/unified-app`). Test results and open work are in `TOUR_DECK_PROGRESS.md`.
+
+## Before: two separate apps
+
+| | Dashboard app | Android Auto receiver |
+|---|---|---|
+| Source | `main` | `android-auto` |
+| App ID | `app.tourdeck` | `app.tourdeck.auto` |
+| Size | about 1,460 lines, 8 files | about 143,000 lines |
+| Screens | Compose, one activity | Views and fragments |
+| Lowest Android | 13 (API 33) | 13 (its original code goes back much further) |
+| Build | AGP 9.5, compileSdk 37 | AGP 8.13, compileSdk 36, native code |
+| GPS | own foreground service | own service, only during a session |
+| Trip | distance and time | distance, time, route, stops, breaks, history |
+| Map | MapLibre with OpenFreeMap, OSRM routes, Photon search | none (Android Auto draws its own) |
+| Music | controls any player through notification access | plays the audio of the session |
+| Calls | contacts and dial pad | through Android Auto |
+
+The conflicts: both had a class `app.tourdeck.Trip`, a preferences file `trip`, a GPS service and notification
+number 1. The two branches share no Git history.
+
+## Now: one app, two experiences
+
+```
+ launcher icon
+      |
+ :os   DashboardActivity  --- TOUR DECK OS, always first
+      |        ^
+      | OsHost | TourDeckOs.onFix
+      v        |
+ :app  TourHost -- GpsLocationService -- Trip -- TourStore
+      |
+      |  only when the user taps "Self Auto"
+      v
+       HomeActivity -> AapService -> AapProjectionActivity
+```
+
+### Modules
+
+| Module | Holds | May use |
+|---|---|---|
+| `:os` | TOUR DECK OS: dashboard, map, navigation, music control, phone | nothing of ours |
+| `:app` | start of the app, Self Auto, shared services, settings, storage | `:os`, `:contract` |
+| `:contract` | intents shared by parts of the receiver | nothing of ours |
+
+`:os` cannot see the receiver; the compiler enforces it. `:app` hands it one small interface, `OsHost`.
+
+### Who owns what
+
+| Thing | Owner | Used by |
+|---|---|---|
+| GPS subscription | `GpsLocationService` | dashboard, navigation, trip, Self Auto |
+| Trip meter | `Trip` | dashboard, panel beside Android Auto, trip history |
+| Trips and fuel database | `TourStore` | Trips and Fuel pages |
+| Music control | `MediaHub` in `:os` | dashboard |
+| Session audio, its media session | `AapService` | Self Auto |
+| Spoken directions | `Nav` in `:os` | dashboard |
+| Android Auto connection, USB, Wi-Fi, Bluetooth | `AapService`, `CommManager` | Self Auto |
+| Receiver settings | `utils/Settings` | Self Auto |
+| Tourdeck's own choices | preferences `tourdeck` | connection mode, panel, speed alert |
+| Permissions | `DashboardActivity` asks for location and notifications; `PhoneScreen` for contacts and calls; `HomeActivity` for the rest | |
+| Logs | `AppLog` | `:app` |
+
+### GPS
+
+There is one subscription, at one fix a second. The service counts its users: `DASHBOARD` and `SELF_AUTO`. It
+starts with the first and stops with the last. For the dashboard it runs in the foreground, so a trip is still
+counted with the screen off. Swiping the app away ends that, as it did in the first app.
+
+### Lifecycle
+
+1. The icon opens `DashboardActivity`. The startup artwork plays once, on a fresh start only.
+2. Android Auto is not started. `ConnectMode.prepare` also sets the receiver to the chosen connection only, before
+   Self Auto was ever opened.
+3. "Self Auto" opens `HomeActivity`, which connects. In USB and wireless mode it opens the connection screen.
+4. Leaving Android Auto returns to `HomeActivity`; Back or "Dashboard" there brings the dashboard to the front.
+   A live session keeps running, so its music goes on. Without a session the receiver's service stops.
+5. Back on the dashboard sends the app to the background.
+
+If the user chose USB mode, plugging in a phone can still open Self Auto. That is the receiver's behaviour for that
+choice and was kept.
+
+## Decisions
+
+- **The dashboard moved into the receiver's project**, not the other way round: it is a hundredth of the size.
+- **No dependency injection framework.** One interface with one implementation needs none.
+- **Compose 1.10 instead of the newest.** Newer Compose needs AGP 9.1 and compileSdk 37. Moving the receiver's native
+  build there is separate work with its own risk.
+- **The app ID stays `app.tourdeck.auto`**, so existing trips, fuel and settings survive an update. Numbers in the old
+  dashboard app (`app.tourdeck`) are not carried over; Android keeps apps' data apart.
+- **Both interface kinds stay.** Rewriting the receiver's screens would risk it for no gain.
+
+## Android versions
+
+`minSdk` is 26 (Android 8.0), was 33. `targetSdk` is 36.
+
+| Feature | Below which Android it differs | What happens there |
+|---|---|---|
+| Full screen | 11 | handled by AndroidX |
+| Location foreground service type | 10 | started without a type |
+| Notification permission | 13 | not asked for, not needed |
+| Song access page | 11 | opens the list of apps instead of our own entry |
+| Bluetooth permissions | 12 | the older ones are used |
+| Nearby Wi-Fi permission | 13 | location permission is used |
+
+Limits that code cannot remove:
+
+- **Android Auto on the same phone** needs Google's Android Auto app. Google decides which Android versions it still
+  updates and supports. If it refuses an older phone, the dashboard still works and Self Auto can take another phone.
+- **32-bit phones are not supported.** The app contains 64-bit native code only, and some Android 8 phones run a 32-bit
+  system. Adding `armeabi-v7a` is possible but makes the download larger and needs a real 32-bit phone to test.
+- **Wireless Android Auto** depends on the phone's Wi-Fi hardware, more so on older phones.
+- **Current song** needs notification access on every version. Android has no other way.
+
+Plan: (1) minSdk 26 and version checks, done here; (2) an Android 8 emulator run; (3) a real Android 8 phone;
+(4) decide on 32-bit from the phones people actually have.
+
+## Security and permissions
+
+- New in the unified app: contacts, calls, notification access (for the song), location foreground service. Each is asked
+  for on the screen that needs it.
+- `HomeActivity` can no longer be opened by other apps. The dashboard can, because it is the launcher.
+- The receiver's automation commands stay open to other apps, as before. They can start a session. Worth a decision.
+- Map, search and route requests go to OpenFreeMap, Photon and OSRM. Search sends the position rounded to about 1 km;
+  a route needs the exact start.
+- No keys or passwords are in the repository.
+
+## Performance
+
+- One GPS subscription in place of two.
+- While Android Auto covers the dashboard, its map and media listeners are stopped.
+- The map stays loaded behind the other dashboard pages, so returning is instant; that costs memory.
+- 60 frames a second is the aim, not a promise. Measurements are in the progress file.
+
+## Known limitations
+
+- The free OSRM and Photon servers suit personal use, not an app with many users.
+- The map needs internet. There are no offline maps.
+- The dashboard's texts are in English in the code, not yet in string files.
+- The text size and day/night settings do not affect the dashboard.
+- GPS keeps running in the background while a trip is recorded, also when parked, until the app is swiped away.

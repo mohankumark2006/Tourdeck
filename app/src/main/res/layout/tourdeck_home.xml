@@ -106,7 +106,8 @@
             android:layout_width="wrap_content"
             android:layout_height="48dp"
             android:layout_gravity="end">
-            <TextView android:id="@+id/td_trips" style="@style/TdTopButton" android:text="@string/td_trips" />
+            <TextView android:id="@+id/td_dashboard" style="@style/TdTopButton" android:text="@string/td_dashboard" />
+            <TextView android:id="@+id/td_trips" style="@style/TdTopButton" android:layout_marginStart="8dp" android:text="@string/td_trips" />
             <TextView android:id="@+id/td_fuel" style="@style/TdTopButton" android:layout_marginStart="8dp" android:text="@string/td_fuel" />
             <TextView android:id="@+id/td_settings" style="@style/TdTopButton" android:layout_marginStart="8dp" android:text="@string/td_settings" />
         </LinearLayout>
