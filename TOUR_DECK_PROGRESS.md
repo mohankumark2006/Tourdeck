@@ -8,12 +8,13 @@
 
 | What | Where | Commit |
 |---|---|---|
-| Dashboard app, untouched | `main` | `91d2403` |
-| Receiver, untouched | `android-auto` (called `main` in the TourdeckAuto folder) | `4a675ce` |
-| Work that was not committed before Batch 1 | `safety/pre-b1-settings-and-brand` | `35f6e0e` |
+| Dashboard app, untouched | `main` | `455a883` |
+| Receiver, untouched | `android-auto` (called `main` in the TourdeckAuto folder) | `6526a36` |
+| Work that was not committed before Batch 1 | first Batch 1 commit on `b1/unified-app` | `c590a63` |
 | Batch 1 | `b1/unified-app` | see `git log` |
 
-- On GitHub: only `main` and `android-auto`, same commits as here. **Nothing from Batch 1 has been pushed.**
+- On GitHub: `main`, `android-auto` and `b1/unified-app`. Batch 1 was pushed on 29 December 2026.
+- The commit messages of all three branches were cleaned up that day, so their commit numbers changed. The code did not.
 - Backups of both repositories as they were: `~/AndroidStudioProjects/backups/*.bundle`, on the same Mac.
 - `main` and `android-auto` share no history, so GitHub cannot open a pull request from this branch to `main`.
   It can to `android-auto`, which this branch continues.
@@ -81,5 +82,5 @@ On the Android 13 emulator (Pixel 7), all worked:
 ### Next
 
 1. Approval of Batch 1.
-2. Push and pull request, only when told.
+2. Pull request, only when told.
 3. Batch 2: brand, icon and boot, on a new branch from `b1/unified-app`.
