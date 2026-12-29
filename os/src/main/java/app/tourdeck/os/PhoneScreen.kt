@@ -72,11 +72,11 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
     }
 
     Row(modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(1f).fillMaxHeight().background(Panel, RoundedCornerShape(24.dp))) {
+        Box(Modifier.weight(1f).fillMaxHeight().background(Deck.Surface, RoundedCornerShape(24.dp))) {
             if (!contactsAllowed) {
                 BigButton("Allow contacts and calls", Modifier.align(Alignment.Center)) { ask.launch(needed) }
             } else if (people.isEmpty()) {
-                Text("No contacts with numbers", Modifier.align(Alignment.Center), Color.LightGray, fontSize = 18.sp)
+                Text("No contacts with numbers", Modifier.align(Alignment.Center), Deck.TextSoft, fontSize = 18.sp)
             } else LazyColumn(contentPadding = PaddingValues(8.dp)) {
                 items(people) { person ->
                     Column(
@@ -84,7 +84,7 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
                             .clickable { call(person.number) }.padding(16.dp)
                     ) {
                         Text(person.name, color = Color.White, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(person.number, color = Color.LightGray, fontSize = 16.sp)
+                        Text(person.number, color = Deck.TextSoft, fontSize = 16.sp)
                     }
                 }
             }
@@ -106,7 +106,7 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
                 BigButton("Delete", Modifier.weight(1f).fillMaxHeight()) { number = number.dropLast(1) }
                 Box(
                     Modifier.weight(2f).fillMaxHeight().clip(RoundedCornerShape(16.dp))
-                        .background(Color(0xFF1E8E4E)).clickable { call(number) },
+                        .background(Deck.Go).clickable { call(number) },
                     contentAlignment = Alignment.Center
                 ) { Icon(painterResource(R.drawable.os_ic_phone), "Call", tint = Color.White) }
             }

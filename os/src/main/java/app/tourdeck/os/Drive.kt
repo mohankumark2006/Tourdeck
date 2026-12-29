@@ -1,20 +1,31 @@
 package app.tourdeck.os
 
+import android.Manifest
+import android.content.Context
+import android.content.pm.PackageManager
 import android.location.Location
+import android.location.LocationManager
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
-import kotlin.math.roundToInt
 
 /** Live driving numbers for the screens. The trip itself is counted and stored by the app. */
 internal object Drive {
     private const val MAX_ERROR_M = 30f
     private const val MOVING_KMH = 3
     private const val ROUGH_BEARING = 30f
+    /** An old speed is worse than none, for example inside a tunnel. */
+    private const val FRESH_MS = 5000L
+
+    enum class Gps { NotAllowed, Off, Searching, Lost, Live }
 
     var speedKmh by mutableIntStateOf(0)
         private set
@@ -24,19 +35,52 @@ internal object Drive {
         private set
     var averageKmh by mutableIntStateOf(0)
         private set
+    /** Everything ever recorded by this app. Not the odometer of the motorcycle. */
+    var totalMetres by mutableDoubleStateOf(0.0)
+        private set
     var location by mutableStateOf<Location?>(null)
         private set
-    var lastFixAt by mutableLongStateOf(0L)
-        private set
+
+    private var allowed by mutableStateOf(true)
+    private var enabled by mutableStateOf(true)
+    private var fresh by mutableStateOf(false)
+    val gps by derivedStateOf {
+        when {
+            !allowed -> Gps.NotAllowed
+            !enabled -> Gps.Off
+            fresh -> Gps.Live
+            location == null -> Gps.Searching
+            else -> Gps.Lost
+        }
+    }
 
     private var previous: Location? = null
     private var heading = 0f
+    private var lastFixAt = 0L
+    private val filter = SpeedFilter()
+    private val main = Handler(Looper.getMainLooper())
+    private val stale = Runnable { fresh = false }
+
+    /** Reads what the user allows. Called when that may have changed, not over and over. */
+    fun check(context: Context) {
+        allowed = context.checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) ==
+            PackageManager.PERMISSION_GRANTED
+        enabled = context.getSystemService(LocationManager::class.java)
+            .isProviderEnabled(LocationManager.GPS_PROVIDER)
+        // The timer sleeps with the phone.
+        if (SystemClock.elapsedRealtime() - lastFixAt >= FRESH_MS) fresh = false
+    }
 
     fun onFix(fix: Location) {
         if (!fix.hasAccuracy() || fix.accuracy > MAX_ERROR_M) return
         // The same object is on its way to other parts of the app.
         val here = Location(fix)
-        val speed = if (here.hasSpeed()) (here.speed * 3.6f).roundToInt() else 0
+        val now = SystemClock.elapsedRealtime()
+        val last = location
+        val speed = filter.next(
+            if (here.hasSpeed()) here.speed else null, last?.distanceTo(here) ?: 0f,
+            here.accuracy + (last?.accuracy ?: 0f), now
+        ) ?: speedKmh
         val from = previous
         if (from == null) {
             previous = here
@@ -50,7 +94,10 @@ internal object Drive {
         }
         speedKmh = speed
         location = here
-        lastFixAt = SystemClock.elapsedRealtime()
+        lastFixAt = now
+        fresh = true
+        main.removeCallbacks(stale)
+        main.postDelayed(stale, FRESH_MS)
         refreshTrip()
         Nav.onLocation(here)
     }
@@ -61,5 +108,6 @@ internal object Drive {
         metres = trip.metres
         movingMs = trip.movingMs
         averageKmh = trip.averageKmh
+        totalMetres = trip.totalMetres
     }
 }

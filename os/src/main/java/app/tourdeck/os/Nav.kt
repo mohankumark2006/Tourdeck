@@ -85,6 +85,7 @@ object Nav {
         offCount = 0
         saidEarly = null
         saidNow = null
+        next = null
         message = ""
     }
 
@@ -155,7 +156,7 @@ object Nav {
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                message = "Off route, no internet. Head back to the blue line."
+                message = "Off route, no internet. Head back to the marked line."
             }
         }
     }

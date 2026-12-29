@@ -1,17 +1,11 @@
 package app.tourdeck.os
 
 import android.Manifest
-import android.content.Context
 import android.content.Intent
-import android.content.IntentFilter
 import android.content.pm.PackageManager
-import android.media.AudioManager
-import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
-import android.os.SystemClock
-import android.view.KeyEvent
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowManager
@@ -21,46 +15,34 @@ import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
-import kotlinx.coroutines.delay
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
-val Panel = Color(0xFF1C1F24)
-val Accent = Color(0xFF7CC4FF)
-private val Button = Color(0xFF2B3038)
-
-enum class Screen(val label: String, val icon: Int) {
+enum class Screen(val label: String, val icon: Int, val inRail: Boolean = true) {
     Home("Home", R.drawable.os_ic_home),
-    Map("Map", R.drawable.os_ic_map),
+    Map("Navigation", R.drawable.os_ic_navigate),
     Music("Music", R.drawable.os_ic_music),
-    Phone("Phone", R.drawable.os_ic_phone)
+    Apps("Apps", R.drawable.os_ic_apps),
+    Settings("Settings", R.drawable.os_ic_settings),
+    Phone("Phone", R.drawable.os_ic_phone, inRail = false)
 }
 
 /** TOUR DECK OS, the first screen of the app. */
@@ -84,14 +66,17 @@ class DashboardActivity : ComponentActivity() {
             }
         }
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Accent)) {
+            MaterialTheme(colorScheme = darkColorScheme(primary = Deck.Cyan)) {
                 val ask = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions()
-                ) { host.startDrive() }
+                ) {
+                    host.startDrive()
+                    Drive.check(this)
+                }
                 LaunchedEffect(booting) {
                     if (!booting && savedInstanceState == null && !canUseGps()) ask.launch(needed())
                 }
-                Tourdeck({ host.openSelfAuto(this) }, { host.openSettings(this) }, ::onMapReady)
+                Dashboard({ ask.launch(needed()) }, ::onMapReady)
             }
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -129,6 +114,7 @@ class DashboardActivity : ComponentActivity() {
         super.onStart()
         Drive.refreshTrip()
         if (canUseGps()) host.startDrive()
+        SystemStatus.start(this)
         MediaHub.start(this)
     }
 
@@ -140,271 +126,97 @@ class DashboardActivity : ComponentActivity() {
     override fun onStop() {
         boot?.remove()
         MediaHub.stop(this)
+        SystemStatus.stop()
         super.onStop()
     }
 }
 
 @Composable
-private fun Tourdeck(onSelfAuto: () -> Unit, onSettings: () -> Unit, onMapReady: () -> Unit) {
-    var screen by remember { mutableStateOf(Screen.Home) }
-    var searching by remember { mutableStateOf(false) }
-    val activity = LocalActivity.current
+private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
+    var screen by rememberSaveable { mutableStateOf(Screen.Home) }
+    var searching by rememberSaveable { mutableStateOf(false) }
+    val activity = LocalActivity.current ?: return
+    val host = TourDeckOs.host
     BackHandler {
         when {
             searching -> searching = false
+            screen == Screen.Phone -> screen = Screen.Apps
             screen != Screen.Home -> screen = Screen.Home
             // Self Auto may be underneath; Back must leave the app, not uncover it.
-            else -> activity?.moveTaskToBack(true)
+            else -> activity.moveTaskToBack(true)
         }
     }
-    Row(
-        Modifier.fillMaxSize().background(Color.Black)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal))
-    ) {
-        SideBar(screen, onSelfAuto, onSettings) {
-            searching = false
-            screen = it
-        }
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            Row(Modifier.fillMaxSize()) {
-                // The map stays loaded behind the other screens, so returning to it is instant.
-                Box(Modifier.weight(1f).fillMaxHeight()) {
-                    MapPane(Modifier.fillMaxSize(), onMapReady)
-                    SpeedBadge(Modifier.align(Alignment.TopStart).padding(12.dp))
-                    NavOverlay { searching = true }
+    val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+    val density = LocalDensity.current
+    val direction = LocalLayoutDirection.current
+    BoxWithConstraints(Modifier.fillMaxSize().background(Deck.Night)) {
+        val free = maxWidth - with(density) { (sides.getLeft(this, direction) + sides.getRight(this, direction)).toDp() }
+        val height = maxHeight
+        val layout = remember(free, height) { DeckLayout.of(free.value, height.value) }
+        CompositionLocalProvider(LocalUnit provides layout.unit) {
+            Spacer(Modifier.fillMaxSize().deckBackground())
+            Box(Modifier.fillMaxSize().windowInsetsPadding(sides)) {
+                Header(Modifier.at(layout.header))
+                Rail(screen, Modifier.at(layout.rail)) {
+                    searching = false
+                    if (it == Screen.Settings) host.openSettings(activity) else screen = it
                 }
-                if (screen == Screen.Home) Column(
-                    Modifier.width(280.dp).padding(12.dp),
-                    verticalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    MusicCard(Modifier.weight(1.2f).fillMaxWidth())
-                    TripCard(Modifier.weight(1f).fillMaxWidth())
+                // One map for both sizes. It stays loaded behind the other screens, so returning to it is instant.
+                val full = screen != Screen.Home
+                val place = if (full) layout.page else layout.map
+                Box(Modifier.at(place)) {
+                    MapPane(Modifier.fillMaxSize(), full, height - place.bottom.dp, onAllow, onMapReady)
+                    if (screen == Screen.Home || screen == Screen.Map) {
+                        NavOverlay(full, { searching = true }) { screen = Screen.Map }
+                    }
+                }
+                if (screen == Screen.Home) {
+                    Speed(Modifier.at(layout.gauge))
+                    MusicCard(Modifier.at(layout.music))
+                    WeatherCard(
+                        TourDeckOs.weather?.now ?: Weather.Unavailable("Weather unavailable"), Modifier.at(layout.weather)
+                    )
+                    RideBar(Modifier.at(layout.ride)) { host.openTrips(activity) }
+                }
+                // The empty pointerInput stops touches from reaching the map underneath.
+                val cover = Modifier.at(layout.page).background(Deck.Night).pointerInput(Unit) {}
+                when (screen) {
+                    Screen.Music -> MusicScreen(cover)
+                    Screen.Apps -> AppsScreen(
+                        cover, { host.openSelfAuto(activity) }, { screen = Screen.Phone },
+                        { host.openTrips(activity) }, { host.openFuel(activity) }
+                    )
+                    Screen.Phone -> PhoneScreen(cover)
+                    else -> Unit
                 }
             }
-            // The empty pointerInput stops touches from reaching the map underneath.
-            val cover = Modifier.fillMaxSize().background(Color.Black).pointerInput(Unit) {}
-            if (screen == Screen.Music) MusicScreen(cover)
-            if (screen == Screen.Phone) PhoneScreen(cover)
-            if (searching) SearchScreen(cover) { searching = false }
+            // Over everything: the keyboard needs the room.
+            if (searching) SearchScreen(
+                Modifier.fillMaxSize().background(Deck.Night).pointerInput(Unit) {}.windowInsetsPadding(sides)
+            ) { searching = false }
         }
     }
 }
 
+/** Reads the speed on its own, so a new one redraws the gauge and nothing around it. */
 @Composable
-private fun SideBar(current: Screen, onSelfAuto: () -> Unit, onSettings: () -> Unit, onPick: (Screen) -> Unit) {
-    val context = LocalContext.current
-    var time by remember { mutableStateOf("") }
-    var battery by remember { mutableIntStateOf(0) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            time = SimpleDateFormat("h:mm", Locale.getDefault()).format(Date())
-            battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
-                ?.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) ?: 0
-            delay(1000)
-        }
-    }
-    Column(
-        Modifier.width(84.dp).fillMaxHeight().background(Color(0xFF0E1013)).padding(vertical = 12.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text(time, color = Color.White, fontSize = 22.sp, fontWeight = FontWeight.Bold)
-        Screen.entries.forEach { item ->
-            SideButton(item.icon, item.label, item == current) { onPick(item) }
-        }
-        SideButton(R.drawable.os_ic_car, "Self Auto", false, onSelfAuto)
-        SideButton(R.drawable.os_ic_settings, "Settings", false, onSettings)
-        Text("$battery%", color = if (battery <= 20) Color(0xFFFF8A80) else Color.LightGray, fontSize = 16.sp)
-    }
-}
-
-@Composable
-private fun SideButton(icon: Int, label: String, selected: Boolean, onClick: () -> Unit) {
-    Box(
-        Modifier.size(48.dp).clip(RoundedCornerShape(16.dp))
-            .background(if (selected) Accent else Button).clickable(onClick = onClick),
-        contentAlignment = Alignment.Center
-    ) { Icon(painterResource(icon), label, Modifier.size(28.dp), if (selected) Color.Black else Color.White) }
-}
-
-@Composable
-private fun SpeedBadge(modifier: Modifier) {
-    var now by remember { mutableLongStateOf(SystemClock.elapsedRealtime()) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            now = SystemClock.elapsedRealtime()
-            delay(1000)
-        }
-    }
-    // An old speed is worse than none, for example inside a tunnel.
-    val live = Drive.lastFixAt > 0 && now - Drive.lastFixAt < 5000
-    Column(
-        modifier.background(Panel, RoundedCornerShape(20.dp)).padding(horizontal = 18.dp, vertical = 8.dp),
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(if (live) "${Drive.speedKmh}" else "--", color = Color.White, fontSize = 44.sp, fontWeight = FontWeight.Bold)
-        Text("km/h", color = Accent, fontSize = 16.sp)
-    }
-}
-
-@Composable
-private fun TripCard(modifier: Modifier) {
-    val minutes = Drive.movingMs / 60_000
-    Column(
-        modifier.background(Panel, RoundedCornerShape(24.dp)).padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Text("%.1f km".format(Drive.metres / 1000f), color = Color.White, fontSize = 30.sp, fontWeight = FontWeight.Bold)
-        Text(
-            "${minutes / 60} h ${minutes % 60} min  ·  avg ${Drive.averageKmh} km/h",
-            color = Color.LightGray, fontSize = 16.sp, maxLines = 1
-        )
-        BigButton("Reset trip", Modifier.fillMaxWidth().height(48.dp)) {
-            TourDeckOs.host.resetTrip()
-            Drive.refreshTrip()
-        }
-    }
-}
-
-@Composable
-private fun MusicCard(modifier: Modifier) {
-    Column(
-        modifier.background(Panel, RoundedCornerShape(24.dp)).padding(16.dp),
-        verticalArrangement = Arrangement.SpaceBetween
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-            Artwork(64.dp)
-            SongText(18, TextAlign.Start)
-        }
-        PlayerButtons(56.dp)
-    }
-}
-
-@Composable
-private fun MusicScreen(modifier: Modifier) {
-    val context = LocalContext.current
-    val audio = remember { context.getSystemService(AudioManager::class.java) }
-    val max = remember { audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC) }
-    var volume by remember { mutableFloatStateOf(audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()) }
-    // Follow the phone's volume keys too.
-    LaunchedEffect(Unit) {
-        while (true) {
-            delay(1000)
-            volume = audio.getStreamVolume(AudioManager.STREAM_MUSIC).toFloat()
-        }
-    }
-    Row(
-        modifier.padding(24.dp), Arrangement.spacedBy(32.dp), Alignment.CenterVertically
-    ) {
-        Artwork(240.dp)
-        Column(
-            Modifier.weight(1f), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally
-        ) {
-            SongText(30, TextAlign.Center)
-            SeekBar()
-            PlayerButtons(72.dp)
-            Slider(
-                volume, {
-                    volume = it
-                    audio.setStreamVolume(AudioManager.STREAM_MUSIC, it.toInt(), 0)
-                },
-                valueRange = 0f..max.toFloat(), steps = (max - 1).coerceAtLeast(0)
-            )
-            Text("Volume", color = Color.LightGray, fontSize = 16.sp)
-        }
-    }
-}
-
-private fun clock(ms: Long) = "%d:%02d".format(ms / 60_000, ms / 1000 % 60)
-
-@Composable
-private fun SeekBar() {
-    val length = MediaHub.durationMs
-    if (length <= 0) return
-    var position by remember { mutableLongStateOf(MediaHub.positionMs()) }
-    var dragging by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) {
-        while (true) {
-            if (!dragging) position = MediaHub.positionMs()
-            delay(500)
-        }
-    }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(clock(position), color = Color.LightGray, fontSize = 16.sp)
-        Slider(
-            position.toFloat(),
-            {
-                dragging = true
-                position = it.toLong()
-            },
-            Modifier.weight(1f), valueRange = 0f..length.toFloat(),
-            onValueChangeFinished = {
-                MediaHub.seekTo(position)
-                dragging = false
-            }
-        )
-        Text(clock(length), color = Color.LightGray, fontSize = 16.sp)
-    }
-}
-
-@Composable
-private fun Artwork(size: Dp) {
-    val art = MediaHub.art
-    Box(
-        Modifier.size(size).clip(RoundedCornerShape(16.dp)).background(Button),
-        contentAlignment = Alignment.Center
-    ) {
-        if (art != null) Image(art.asImageBitmap(), null, Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-        else Icon(painterResource(R.drawable.os_ic_music), null, Modifier.size(size / 2), Accent)
-    }
-}
-
-@Composable
-private fun SongText(size: Int, align: TextAlign) {
-    val context = LocalContext.current
-    if (!MediaHub.hasAccess) {
-        BigButton("Allow song info", Modifier.height(56.dp)) {
-            context.startActivity(MediaHub.accessSettings(context))
-        }
-        return
-    }
-    Column {
-        Text(
-            MediaHub.title.ifEmpty { "Nothing playing" }, Modifier.fillMaxWidth(), Color.White, fontSize = size.sp,
-            fontWeight = FontWeight.Bold, textAlign = align, maxLines = 2, overflow = TextOverflow.Ellipsis
-        )
-        Text(
-            MediaHub.artist, Modifier.fillMaxWidth(), Color.LightGray, fontSize = (size * 0.8f).sp,
-            textAlign = align, maxLines = 1, overflow = TextOverflow.Ellipsis
-        )
-    }
-}
-
-@Composable
-private fun PlayerButtons(size: Dp) {
-    val context = LocalContext.current
-    Row(Modifier.fillMaxWidth(), Arrangement.SpaceEvenly) {
-        listOf(
-            Triple(R.drawable.os_ic_previous, "Previous", KeyEvent.KEYCODE_MEDIA_PREVIOUS),
-            Triple(
-                if (MediaHub.playing) R.drawable.os_ic_pause else R.drawable.os_ic_play,
-                if (MediaHub.playing) "Pause" else "Play", KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE
-            ),
-            Triple(R.drawable.os_ic_next, "Next", KeyEvent.KEYCODE_MEDIA_NEXT)
-        ).forEach { (icon, label, key) ->
-            Box(
-                Modifier.size(size).clip(RoundedCornerShape(size / 3)).background(Button)
-                    .clickable { MediaHub.key(context, key) },
-                contentAlignment = Alignment.Center
-            ) { Icon(painterResource(icon), label, Modifier.size(size * 0.6f), Color.White) }
-        }
-    }
+private fun Speed(modifier: Modifier) {
+    val gps = Drive.gps
+    Speedometer(
+        if (gps == Drive.Gps.Live) Drive.speedKmh else null,
+        when (gps) {
+            Drive.Gps.NotAllowed -> "Location not allowed"
+            Drive.Gps.Off -> "Location is off"
+            Drive.Gps.Lost -> "GPS signal lost"
+            else -> "Searching for GPS"
+        }, modifier
+    )
 }
 
 @Composable
 fun BigButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
     Box(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Button).clickable(onClick = onClick)
+        modifier.clip(RoundedCornerShape(16.dp)).background(Deck.Raised).clickable(onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 4.dp),
         contentAlignment = Alignment.Center
     ) { Text(label, color = Color.White, fontSize = 20.sp, maxLines = 1) }
