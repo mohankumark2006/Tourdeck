@@ -19,6 +19,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import app.tourdeck.os.design.*
 import java.util.Date
+import kotlin.math.abs
+import kotlin.math.roundToInt
 
 /** Above this many km/h the keyboard does not open by itself. */
 private const val RIDING_KMH = 5
@@ -88,7 +90,28 @@ internal fun placeDetail(place: Place, here: Point?) = listOf(
 ).filter { it.isNotEmpty() }.joinToString("  •  ")
 
 /** What the card over the map says. */
-internal class Advice(val icon: Int, val angle: Float, val big: String, val small: String, val warning: Boolean = false)
+internal class Advice(
+    val icon: Int, val angle: Float, val big: String, val small: String, val warning: Boolean = false,
+    /** For the full page only: what is known about the route, and what is not. */
+    val note: String = ""
+)
+
+/** What tells this route from the first one, and what the provider knows about it. Nothing is said for it. */
+internal fun routeNote(route: Route, best: Route): String {
+    val minutes = ((route.seconds - best.seconds) / 60).roundToInt()
+    val metres = route.metres - best.metres
+    fun more(text: String, more: Boolean, up: String, down: String) = "$text ${if (more) up else down}"
+    return listOf(
+        if (route.via.isEmpty()) "" else "Via ${route.via}",
+        if (route === best || minutes == 0) "" else more(durationText(abs(minutes) * 60.0), minutes > 0, "longer", "faster"),
+        if (route === best || abs(metres) < 500) "" else more(distanceText(abs(metres)), metres > 0, "farther", "shorter"),
+        when (route.facts.tolls) { true -> "Has tolls"; false -> "No tolls"; null -> "" },
+        if (route.facts.timeLimits == true) "Some roads close at certain hours" else ""
+    ).filter { it.isNotEmpty() }.joinToString("  •  ") + "\n" + when (route.profile) {
+        TravelProfile.Motorcycle -> "Motorcycle route. Keeps off roads the map marks as closed to motorcycles. Signs come first."
+        TravelProfile.Car -> "Car route. Some roads on it may be closed to motorcycles."
+    }
+}
 
 /** From live guidance only. GPS and route problems come before the turn, which may be out of date then. */
 internal fun advice(gps: Drive.Gps, arrival: (Double) -> String = { "" }): Advice? {
@@ -103,7 +126,8 @@ internal fun advice(gps: Drive.Gps, arrival: (Double) -> String = { "" }): Advic
             if (route != null) Advice(
                 R.drawable.os_ic_flag, 0f, distanceText(route.metres),
                 listOf(durationText(route.seconds), arrival(route.seconds)).filter { it.isNotEmpty() }.joinToString("  •  ") +
-                    "\n$place" + if (route.endsShort) ", ${distanceText(route.short)} from the road" else ""
+                    "\n$place" + if (route.endsShort) ", ${distanceText(route.short)} from the road" else "",
+                note = routeNote(route, Nav.routes.firstOrNull() ?: route)
             ) else {
                 val problem = Nav.problem ?: MapProblem.BadAnswer
                 Advice(R.drawable.os_ic_route, 0f, problem.title, problem.detail, true)
@@ -126,11 +150,13 @@ internal fun advice(gps: Drive.Gps, arrival: (Double) -> String = { "" }): Advic
                 else -> Advice(
                     when {
                         turn.arrive -> R.drawable.os_ic_flag
+                        turn.kind == TurnKind.Roundabout -> R.drawable.os_ic_roundabout
+                        turn.kind == TurnKind.UTurn -> R.drawable.os_ic_uturn
                         turn.modifier == "right" || turn.modifier == "sharp right" -> R.drawable.os_ic_turn_right
                         turn.modifier == "left" || turn.modifier == "sharp left" -> R.drawable.os_ic_turn_left
                         else -> R.drawable.os_ic_arrow
                     },
-                    if (turn.arrive) 0f else angle(turn.modifier), distanceText(Nav.toNext), turn.text
+                    if (turn.arrive || turn.kind != TurnKind.Turn) 0f else angle(turn.modifier), distanceText(Nav.toNext), turn.text
                 )
             }
         }
@@ -140,7 +166,6 @@ internal fun advice(gps: Drive.Gps, arrival: (Double) -> String = { "" }): Advic
 /** Only for the straight arrow; left and right have pictures of their own. */
 private fun angle(modifier: String) = when (modifier) {
     "slight right" -> 45f
-    "uturn" -> 180f
     "slight left" -> -45f
     else -> 0f
 }
@@ -173,21 +198,29 @@ fun BoxScope.NavOverlay(full: Boolean, onSearch: () -> Unit, onOpen: () -> Unit)
             DeckText(advice.big, DeckType.Number, color = color, lines = 2)
             // The card grows with a long street name.
             DeckText(advice.small, DeckType.Body, lines = 3)
+            if (full && advice.note.isNotEmpty()) DeckText(advice.note, DeckType.Label, lines = 4)
         }
     }
     when (Nav.phase) {
         Nav.Phase.Idle -> Unit
         Nav.Phase.Loading -> Choices(bottom) { Choice("Cancel") { Nav.stop() } }
-        Nav.Phase.Preview -> Choices(bottom) {
-            Choice("Cancel") { Nav.stop() }
-            val routes = Nav.routes
-            val at = routes.indexOf(Nav.route)
-            if (full && routes.size > 1) Choice("Route ${at + 1} of ${routes.size}") { Nav.choose(routes[(at + 1) % routes.size]) }
-            if (Nav.route != null) Choice("Start", DeckKind.Primary) {
-                Nav.start(context)
-                PlaceSearch.forget()
+        Nav.Phase.Preview -> Column(bottom, Arrangement.spacedBy(DeckSpace.M.u)) {
+            // Only with a server that knows motorcycles is there something to choose.
+            val offered = remember { Routing.profiles }
+            if (full && offered.size > 1) Choices(Modifier) {
+                offered.forEach { Choice(it.label, if (it == Nav.profile) DeckKind.Primary else DeckKind.Secondary) { Nav.travelAs(context, it) } }
             }
-            else Choice("Retry", DeckKind.Primary) { Nav.place?.let(Nav::plan) }
+            Choices(Modifier) {
+                Choice("Cancel") { Nav.stop() }
+                val routes = Nav.routes
+                val at = routes.indexOf(Nav.route)
+                if (full && routes.size > 1) Choice("Route ${at + 1} of ${routes.size}") { Nav.choose(routes[(at + 1) % routes.size]) }
+                if (Nav.route != null) Choice("Start", DeckKind.Primary) {
+                    Nav.start(context)
+                    PlaceSearch.forget()
+                }
+                else Choice("Retry", DeckKind.Primary) { Nav.place?.let(Nav::plan) }
+            }
         }
         Nav.Phase.Arrived -> Choices(bottom) { Choice("Done", DeckKind.Primary) { Nav.stop() } }
         Nav.Phase.Driving -> MapCard(bottom, "Open navigation", open) {
@@ -209,7 +242,10 @@ fun BoxScope.NavOverlay(full: Boolean, onSearch: () -> Unit, onOpen: () -> Unit)
                 if (full) DeckText("To ${Nav.place?.name.orEmpty()}", DeckType.Label)
             }
             Spacer(Modifier.size(DeckSize.Line, DeckSize.ICON_LARGE.u).background(Deck.Edge))
-            if (full) DeckButton("End", Modifier.widthIn(min = 160.u)) { Nav.stop() }
+            if (full) {
+                DeckButton(if (Nav.muted) "Voice on" else "Mute", Modifier.widthIn(min = 160.u)) { Nav.mute(context, !Nav.muted) }
+                DeckButton("End", Modifier.widthIn(min = 160.u)) { Nav.stop() }
+            }
             else Icon(painterResource(R.drawable.os_ic_pin), null, Modifier.size(DeckSize.ICON.u), Deck.Text)
         }
     }

@@ -216,4 +216,126 @@ class NavTest {
         ride(12.004 to 77.0, 12.008 to 77.0, 12.009 to 77.004, 12.009 to 77.007, 12.009 to 77.0091)
         assertEquals("End of the route", card().big)
     }
+
+    @Test fun oneWrongFixIsNoReasonForANewRoute() {
+        drive()
+        ride(12.004 to 77.0, 12.0045 to 77.002, 12.005 to 77.0, 12.0055 to 77.0)
+        settle()
+        assertEquals(1, maps.asked.size)
+        assertEquals("Turn right onto East Road", card().small)
+    }
+
+    /** At a fuel station 80 m beside the road, with a GPS that wanders by some metres. */
+    @Test fun aStandingRiderGetsNoNewRoute() {
+        drive()
+        ride(12.004 to 77.0)
+        repeat(30) { i -> pass(1); TourDeckOs.onFix(fix(12.004 + (i % 3) * 0.00003, 77.00075 + (i % 2) * 0.00004, 0f)) }
+        settle()
+        assertEquals(1, maps.asked.size)
+    }
+
+    @Test fun theNewRouteKeepsPlaceAndGuidance() {
+        drive()
+        ride(12.004 to 77.0, 12.004 to 77.002, 12.004 to 77.0022, 12.004 to 77.0024); settle()
+        assertTrue("where the rider is moving to", "bearings=90,60;" in maps.asked[1])
+        maps.answer(routes(line("New Road", 90)))
+        assertEquals(Nav.Phase.Driving, Nav.phase)
+        assertSame(END, Nav.place)
+        assertEquals("New Road", Nav.route!!.via)
+        assertEquals("the numbers of the new answer", 180.0, Nav.secondsLeft, 5.0)
+        assertEquals("", Nav.message)
+    }
+
+    @Test fun ridingBackOnTheSameRoadAsksForANewRoute() {
+        drive()
+        ride(12.004 to 77.0, 12.006 to 77.0, 12.0055 to 77.0, 12.005 to 77.0)
+        settle()
+        assertEquals("not yet sure", 1, maps.asked.size)
+        ride(12.0045 to 77.0, 12.004 to 77.0, 12.0035 to 77.0); settle()
+        assertEquals(2, maps.asked.size)
+        assertTrue(maps.asked[1], "bearings=180,60;" in maps.asked[1])
+    }
+
+    @Test fun withoutANetworkNothingIsAsked() {
+        drive()
+        val network = shadowOf(app.getSystemService(android.net.ConnectivityManager::class.java))
+        val before = app.getSystemService(android.net.ConnectivityManager::class.java).activeNetworkInfo
+        network.setDefaultNetworkActive(false); network.setActiveNetworkInfo(null)
+        ride(12.004 to 77.0, 12.004 to 77.002, 12.004 to 77.0022, 12.004 to 77.0024)
+        repeat(10) { ride(12.004 to 77.0024) }
+        settle()
+        assertEquals(1, maps.asked.size)
+        assertEquals("No internet. Head back to the marked line.", card().small)
+        network.setDefaultNetworkActive(true); network.setActiveNetworkInfo(before)
+        ride(12.004 to 77.0024); settle()
+        assertEquals("asks as soon as there is one", 2, maps.asked.size)
+    }
+
+    /** Every new route is wrong at once, as with a new road that is not on the map. */
+    @Test fun aMapThatIsWrongHereDoesNotAskForEver() {
+        drive()
+        ride(12.004 to 77.0)
+        var lng = 77.002
+        repeat(60) {
+            lng += 0.0003
+            ride(12.004 to lng); settle()
+            if (maps.asked.size > 1) runCatching { maps.answer(routes()) }
+        }
+        assertTrue("${maps.asked.size} questions in four minutes", maps.asked.size in 3..9)
+    }
+
+    @Test fun anotherPlaceOnTheWayEndsTheOldGuidance() {
+        drive()
+        ride(12.004 to 77.0)
+        Nav.plan(END.copy(name = "Second")); settle()
+        assertNull(Nav.route)
+        maps.answer(routes(line("Second Road")))
+        assertEquals("the rider starts it", Nav.Phase.Preview, Nav.phase)
+        assertEquals("Second", Nav.place!!.name)
+    }
+
+    @Test fun cancelledWhileAskingForANewRouteStaysCancelled() {
+        drive()
+        ride(12.004 to 77.0, 12.004 to 77.002, 12.004 to 77.0022, 12.004 to 77.0024); settle()
+        Nav.stop()
+        maps.answer(routes())
+        assertEquals(Nav.Phase.Idle, Nav.phase)
+        assertNull(Nav.route)
+    }
+
+    @Test fun theVoiceSaysEachTurnOnceAndIsSilentWhenMuted() {
+        val said = mutableListOf<String>()
+        fun heard() = org.robolectric.shadows.ShadowLog.getLogsForTag("TourdeckVoice").map { it.msg }.also { said.clear(); said += it }
+        org.robolectric.shadows.ShadowLog.clear()
+        drive()
+        org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance()?.let { shadowOf(it).onInitListener.onInit(0) }
+        ride(12.005 to 77.0, 12.0065 to 77.0, 12.0064 to 77.0, 12.0075 to 77.0, 12.0087 to 77.0, 12.0086 to 77.0, 12.0088 to 77.0)
+        heard()
+        assertEquals("$said", 2, said.size)
+        assertTrue("$said", said[0].startsWith("In ") && said[0].endsWith(" metres, turn right onto East Road"))
+        assertEquals("Turn right onto East Road", said[1])
+        Nav.mute(app, true)
+        ride(12.009 to 77.001, 12.009 to 77.005, 12.009 to 77.0075, 12.009 to 77.0091)
+        assertEquals(Nav.Phase.Arrived, Nav.phase)
+        assertEquals("muted", 2, heard().size)
+        Nav.load(app)
+        assertTrue("kept for the next start", Nav.muted)
+        Nav.mute(app, false)
+    }
+
+    @Test fun carAndMotorcycleAreNeverMixedUp() {
+        preview()
+        assertTrue(card().note, card().note.endsWith("Car route. Some roads on it may be closed to motorcycles."))
+        Nav.travelAs(app, TravelProfile.Motorcycle)
+        assertEquals("nobody offers it", TravelProfile.Car, Nav.profile)
+        Routing.providers = listOf(ValhallaRoutes("https://routes.test"), OsrmRoutes)
+        Nav.travelAs(app, TravelProfile.Motorcycle); settle()
+        assertTrue(maps.asked.last(), maps.asked.last().startsWith("https://routes.test/route?json="))
+        maps.fail()
+        assertEquals("No connection", card().big)
+        assertEquals("no car route instead", 2, maps.asked.size)
+        Nav.travelAs(app, TravelProfile.Car); settle(); maps.answer(routes())
+        assertEquals(TravelProfile.Car, Nav.route!!.profile)
+        assertTrue(maps.asked.last(), "project-osrm" in maps.asked.last())
+    }
 }

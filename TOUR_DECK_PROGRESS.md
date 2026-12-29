@@ -1,8 +1,67 @@
 # TOUR DECK progress
 
+## Batch 7: route guidance and motorcycle routing — done on the emulator, waiting for approval
+
+29 December 2026, branch `b7/route-guidance`, made from `b6/maps-navigation` at `32fc657`. Batch 8 has not been started.
+
+- Provider check, terms, costs: [TOUR_DECK_ROUTING_PROVIDER_AUDIT.md](TOUR_DECK_ROUTING_PROVIDER_AUDIT.md)
+- Motorcycle routes and how providers are built in: [TOUR_DECK_MOTORCYCLE_ROUTING.md](TOUR_DECK_MOTORCYCLE_ROUTING.md)
+- Leaving the route, new routes, turns, voice: [TOUR_DECK_ROUTE_GUIDANCE.md](TOUR_DECK_ROUTE_GUIDANCE.md)
+
+**A normal build still offers car routes only.** Motorcycle routes are built and tested, but need a route server that may
+be used for this product. The free one may not. No new dependency, permission, key or cost. `minSdk` 26.
+
+### Tests
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed |
+| Receiver tests | 7,428 run, the same 14 fail as in the untouched original, 1 skipped. Run before two last changes in `os` (map frame, one picture) |
+| Dashboard tests | 237 run, all pass (175 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+Simulated GPS in automated tests, not a real road:
+
+| | Result |
+|---|---|
+| False "off the route" in 1,000 rides of ten minutes, on the line, GPS error about 15 m with leaps of 120 m | 1 ride |
+| A real turn away at 43 km/h, 500 times | seen after 8.8 s on average, 12 s at most |
+| Work per GPS fix | 5 microseconds on the Mac |
+
+Android 13 emulator (Pixel 7), release build, real answers of the servers, simulated GPS:
+
+| Check | Result |
+|---|---|
+| Motorcycle route to Mysore Palace (test build with the FOSSGIS server) | 164 km, 5 h 18 min, not on the expressway, 3 choices, 4.4 s for two questions |
+| Car route to the same place | 141 km, 1 h 57 min, on the expressway, 1.2 s, with the note about motorcycles |
+| City ride with a roundabout | each turn said once ahead and once at the turn |
+| Leaving the route | new route in the direction of travel; the server answered in 0.2 to 0.6 s |
+| Leaving it without internet | no question asked; new route 1 s after the network was back |
+| Riding back on the same road | new route after about 150 m |
+| Mute | silent, screen goes on |
+| Location off and on; process ended | paused and back; guidance back by itself |
+| GPS requests of the app; crashes | one; none |
+
+Batch 6 and 7 on the same guided ride, twice each: processor 38, 34, 38, 35 % of a core before, 30, 34, 30, 35 % now; memory 140 and
+149 MB before, 145 and 142 MB now; start 1.19 and 0.99 s before, 1.18 and 0.98 s now. No difference beyond the noise. The frame
+counter saw only about one frame a second, because it does not count the map, so nothing is claimed about the map's frame rate.
+
+### Not tested
+
+- Any real phone, real GPS, a real ride, a real phone call during a spoken turn
+- Whether the travel times of either server are right
+- Android 8: only lint, and automated tests on simulated Android 9 and 15
+
+### Known limits
+
+- Car routes can use roads closed to motorcycles. The app says so before the start, not at the road.
+- Riding back without internet, the card says "Head back to the marked line" although the rider is on it.
+- During one check the emulator lost its connection for a moment: "No connection", and Retry worked.
+- Everything else from batch 6 stays, also Self Auto's mostly black picture-in-picture window.
+
 ## Batch 6: maps and navigation — done on the emulator, approved
 
-29 December 2026, branch `b6/maps-navigation`, made from `b5/navigation-lifecycle` at `6daec20`. Batch 7 has not been started.
+29 December 2026, branch `b6/maps-navigation`, made from `b5/navigation-lifecycle` at `6daec20`.
 
 - What was found and changed, tests, measurements: [TOUR_DECK_MAP_ARCHITECTURE.md](TOUR_DECK_MAP_ARCHITECTURE.md)
 - For riders: [TOUR_DECK_NAVIGATION_GUIDE.md](TOUR_DECK_NAVIGATION_GUIDE.md)

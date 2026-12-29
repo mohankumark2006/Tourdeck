@@ -6,6 +6,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Assert.fail
+import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -19,7 +20,11 @@ class MapServicesTest {
     private val start = Point(12.0, 77.0)
     private var url = ""
 
-    @After fun end() { MapServices.fetch = MapServices::download }
+    @Before fun begin() { Routing.budget = RequestBudget(0, 1000) }
+    @After fun end() { MapServices.fetch = MapServices::download; Routing.budget = RequestBudget() }
+
+    private suspend fun ask(from: Point, to: Point, others: Boolean = true) =
+        Routing.routes(RouteRequest(from, to, TravelProfile.Car, others))
 
     private fun answer(body: String, code: Int = 200) { MapServices.fetch = { url = it; MapServices.Answer(code, body) } }
 
@@ -34,7 +39,7 @@ class MapServicesTest {
     }
 
     private fun search(text: String = "fuel") = runBlocking { MapServices.search(text, start) }
-    private fun routes(to: Point = FakeMaps.END.point) = runBlocking { MapServices.routes(start, to) }
+    private fun routes(to: Point = FakeMaps.END.point) = runBlocking { ask(start, to) }
 
     @Test fun readsPlaces() {
         answer(FakeMaps.places(FakeMaps.place("Pump", 77.1, 12.1, ""","housenumber":"4","street":"Main Road","city":"Testville","country":"Testland"""")))
@@ -78,15 +83,15 @@ class MapServicesTest {
         answer(FakeMaps.routes(FakeMaps.line("North Road, North Road"), FakeMaps.line("South Road", 90)))
         assertEquals(listOf("North Road", "South Road"), routes().map { it.via })
         assertTrue("alternatives" in url)
-        runBlocking { MapServices.route(start, FakeMaps.END.point) }
+        runBlocking { ask(start, FakeMaps.END.point, others = false) }
         assertFalse("a new route on the way needs only one", "alternatives" in url)
     }
 
     /** The service itself answers with a road in another country, as if nothing were wrong. */
     @Test fun aPlaceWithoutARoadGetsNoRoute() {
         answer(FakeMaps.routes())
-        assertEquals(MapProblem.NoRoad, problem { MapServices.routes(start, Point(-40.0, 72.0)) })
-        assertEquals("also far from the first road", MapProblem.NoRoad, problem { MapServices.routes(Point(13.0, 77.0), FakeMaps.END.point) })
+        assertEquals(MapProblem.NoRoad, problem { ask(start, Point(-40.0, 72.0)) })
+        assertEquals("also far from the first road", MapProblem.NoRoad, problem { ask(Point(13.0, 77.0), FakeMaps.END.point) })
     }
 
     @Test fun aWalkFromTheRoadIsTold() {
@@ -98,13 +103,13 @@ class MapServicesTest {
 
     @Test fun impossiblePlacesAreNotAskedFor() {
         answer(FakeMaps.routes())
-        assertEquals(MapProblem.NoRoad, problem { MapServices.routes(start, Point(95.0, 77.0)) })
-        assertEquals(MapProblem.NoRoad, problem { MapServices.routes(start, Point(Double.NaN, 77.0)) })
+        assertEquals(MapProblem.NoRoad, problem { ask(start, Point(95.0, 77.0)) })
+        assertEquals(MapProblem.NoRoad, problem { ask(start, Point(Double.NaN, 77.0)) })
         assertEquals("", url)
     }
 
     @Test fun everyFailureHasItsOwnReason() {
-        val ask = suspend { MapServices.routes(start, FakeMaps.END.point) }
+        val ask = suspend { ask(start, FakeMaps.END.point) }
         MapServices.fetch = { throw SocketTimeoutException() }
         assertEquals(MapProblem.NoInternet, problem(ask))
         answer("Too many", 429)
@@ -125,7 +130,7 @@ class MapServicesTest {
     }
 
     @Test fun aRouteWithHolesIsNotShown() {
-        val ask = suspend { MapServices.routes(start, FakeMaps.END.point) }
+        val ask = suspend { ask(start, FakeMaps.END.point) }
         answer("""{"code":"Ok","routes":[{"legs":[{"steps":[{"name":"No time and no line"}]}]}]}""")
         assertEquals(MapProblem.BadAnswer, problem(ask))
         answer("""{"code":"Ok","routes":[{"legs":[{"steps":[]}]}]}""")

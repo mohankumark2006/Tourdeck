@@ -80,6 +80,7 @@ class DashboardActivity : ComponentActivity() {
         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         host.onDashboardCreated(this)
         // Only fills in what the end of the process has taken; a running route stays as it is.
+        Nav.load(this)
         Nav.restore(this, savedInstanceState?.getBundle(ROUTE))
         boot?.let {
             addContentView(it, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))

@@ -1,5 +1,6 @@
 package app.tourdeck.os
 
+import kotlin.math.atan2
 import kotlin.math.cos
 import kotlin.math.hypot
 import kotlin.math.roundToInt
@@ -11,7 +12,14 @@ data class Point(val lat: Double, val lng: Double) {
 data class Place(val name: String, val detail: String, val point: Point, val kind: String = "")
 
 /** One instruction. [at] is its distance from the start of the route, in metres. */
-data class Turn(val text: String, val modifier: String, val arrive: Boolean, val at: Double)
+data class Turn(
+    val text: String, val modifier: String, val arrive: Boolean, val at: Double, val kind: TurnKind = TurnKind.Turn
+)
+
+enum class TurnKind { Turn, UTurn, Roundabout }
+
+/** For a turn the provider does not describe. Nothing is guessed from the shape of the line. */
+internal const val NO_WORDS = "Follow the marked line"
 
 class Route(
     val points: List<Point>,
@@ -21,7 +29,11 @@ class Route(
     /** The main roads, to tell two routes apart. */
     val via: String = "",
     /** From the end of the route to the place itself. A road does not lead everywhere. */
-    val short: Double = 0.0
+    val short: Double = 0.0,
+    /** Who worked it out, and for what. */
+    val provider: String = "",
+    val profile: TravelProfile = TravelProfile.Car,
+    val facts: RouteFacts = RouteFacts()
 ) {
     /** Distance from the start to each point. */
     private val along = DoubleArray(points.size)
@@ -34,16 +46,21 @@ class Route(
         for (i in 1 until points.size) along[i] = along[i - 1] + distance(points[i - 1], points[i])
     }
 
-    class Match(val along: Double, val offBy: Double)
+    /** [heading] is where the road leads at that place, in degrees from north. */
+    class Match(val along: Double, val offBy: Double, val heading: Double = 0.0)
 
-    /** Finds where [here] is on the route, preferring the stretch just ahead of [from]. */
-    fun match(here: Point, from: Double): Match {
+    /**
+     * Finds where [here] is on the route, preferring the stretch just ahead of [from]. Where the route uses a road in
+     * both directions, [heading] tells which of the two it is.
+     */
+    fun match(here: Point, from: Double, heading: Float? = null): Match {
+        if (heading != null) nearest(here, from - 100, from + 1500, heading)?.takeIf { it.offBy <= OFF_ROUTE }?.let { return it }
         val near = nearest(here, from - 100, from + 1500)
         return if (near != null && near.offBy <= OFF_ROUTE) near
         else nearest(here, 0.0, metres) ?: Match(from, Double.MAX_VALUE)
     }
 
-    private fun nearest(here: Point, low: Double, high: Double): Match? {
+    private fun nearest(here: Point, low: Double, high: Double, heading: Float? = null): Match? {
         var best: Match? = null
         val kx = 111_320 * cos(Math.toRadians(here.lat))
         for (i in 1 until points.size) {
@@ -54,9 +71,13 @@ class Route(
             val dx = (points[i].lng - here.lng) * kx - ax
             val dy = (points[i].lat - here.lat) * 111_320 - ay
             val length = dx * dx + dy * dy
+            val leads = Math.toDegrees(atan2(dx, dy)).mod(360.0)
+            if (heading != null && (length == 0.0 || OffRoute.apart(leads, heading.toDouble()) > 90)) continue
             val t = if (length == 0.0) 0.0 else (-(ax * dx + ay * dy) / length).coerceIn(0.0, 1.0)
             val off = hypot(ax + t * dx, ay + t * dy)
-            if (best == null || off < best.offBy) best = Match(along[i - 1] + t * (along[i] - along[i - 1]), off)
+            if (best == null || off < best.offBy) best = Match(
+                along[i - 1] + t * (along[i] - along[i - 1]), off, leads
+            )
         }
         return best
     }
@@ -73,6 +94,7 @@ class Route(
     }
 
     companion object {
+        /** Metres. Closer than this to the line counts as on it when looking for the place. */
         const val OFF_ROUTE = 50.0
 
         fun distance(a: Point, b: Point) = hypot(

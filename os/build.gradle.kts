@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import java.util.Properties
 
 // TOUR DECK OS: the dashboard. It knows nothing about Android Auto; the app gives it an OsHost.
 plugins {
@@ -7,14 +8,26 @@ plugins {
     id("org.jetbrains.kotlin.plugin.compose")
 }
 
+// The address of a Valhalla server for motorcycle routes, for example "tourdeck.motorcycle.server=https://routes.example.org"
+// in local.properties, which is not in Git, or with -P for one build. Without it the app offers car routes only.
+val motorcycleServer = Properties().apply {
+    rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
+}.getProperty("tourdeck.motorcycle.server") ?: findProperty("tourdeck.motorcycle.server") as String? ?: ""
+
 android {
     namespace = "app.tourdeck.os"
     compileSdk = 36
     // A library's resources lose silently to same-named ones in the app.
     resourcePrefix = "os_"
 
-    defaultConfig { minSdk = (findProperty("testMinSdk") as String?)?.toInt() ?: 26 }
-    buildFeatures { compose = true }
+    defaultConfig {
+        minSdk = (findProperty("testMinSdk") as String?)?.toInt() ?: 26
+        buildConfigField("String", "MOTORCYCLE_SERVER", "\"$motorcycleServer\"")
+    }
+    buildFeatures {
+        compose = true
+        buildConfig = true
+    }
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17

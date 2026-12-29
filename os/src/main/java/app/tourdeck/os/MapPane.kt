@@ -250,10 +250,15 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
 
     // Show the whole route once, before the trip starts.
     val previewing = Nav.phase == Nav.Phase.Preview && route != null
-    LaunchedEffect(map, previewing, route, size) {
+    // On the wide page the cards take the left side, so the route goes beside them. Elsewhere between them.
+    val cards = if (full) with(LocalDensity.current) { (760.u + DeckSpace.L.u * 2).roundToPx() } else 0
+    LaunchedEffect(map, previewing, route, size, cards) {
         if (previewing && size.height > 0) {
             val bounds = LatLngBounds.Builder().includes(route.points.map { LatLng(it.lat, it.lng) }).build()
-            map?.easeCamera(CameraUpdateFactory.newLatLngBounds(bounds, 0.0, 0.0, size.width / 9, size.height * 3 / 10, size.width / 9, size.height / 4), 800)
+            val beside = cards > 0 && size.width > cards * 1.6
+            val (left, top, bottom) = if (beside) Triple(cards + size.width / 20, size.height / 8, size.height / 6)
+                else Triple(size.width / 9, size.height * 3 / 10, size.height / 4)
+            map?.easeCamera(CameraUpdateFactory.newLatLngBounds(bounds, 0.0, 0.0, left, top, size.width / 9, bottom), 800)
             shown = null
         } else following = true
     }
@@ -322,10 +327,10 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
         // The licences of the map and of the routes ask for this line.
         DeckText(
             when {
-                !full -> if (route == null) "© OpenStreetMap" else "© OpenStreetMap  •  OSRM"
+                !full -> if (route == null) "© OpenStreetMap" else "© OpenStreetMap  •  ${route.provider}"
                 route == null -> MAP_CREDIT
                 // Two lines, or the cards would cover the beginning.
-                else -> "$MAP_CREDIT\nRoute: OSRM, car times without live traffic"
+                else -> "$MAP_CREDIT\nRoute: ${route.provider}, times without live traffic"
             }, CREDIT,
             Modifier.align(if (full) Alignment.BottomEnd else BiasAlignment(1f, if (Nav.phase == Nav.Phase.Idle) 1f else 0.6f))
                 .padding(end = DeckSpace.M.u, bottom = DeckSpace.XS.u)

@@ -8,9 +8,10 @@ For riders and for the team. The technical side is in `TOUR_DECK_MAP_ARCHITECTUR
 2. Type at least three letters. Suggestions come after a short pause. The Search key asks at once.
 3. Each result says what it is, how far away it is in a straight line, and its address. Tap one.
 4. The preview shows the whole route, the distance, the time and the arrival. On the map page, **Route 1 of 2** shows
-   another route, if the route service has one. **Start** begins, **Cancel** goes back.
+   another route, if the route service has one, and the small text says what is different about it. **Start** begins, **Cancel** goes back.
 5. Riding: the top card shows the next turn and the distance to it. The bottom card shows the arrival, the time and distance
-   left, and on the map page the destination. A voice says each turn twice.
+   left, and on the map page the destination. A voice says each turn twice; **Mute** on the map page
+   switches it off, and the choice is remembered.
 6. **End** stops the guidance at any time.
 
 The dashboard and the map page show the same guidance. Changing the page changes nothing about it.
@@ -33,7 +34,8 @@ button brings the map back to you. Grey means an old position.
 
 ## Honest limits
 
-- Times are for **cars** and know **no live traffic**. There is no motorcycle routing: the provider has none.
+- Times are for **cars** and know **no live traffic**. Motorcycle routes need a server that a normal build does not have
+  (`TOUR_DECK_MOTORCYCLE_ROUTING.md`). With one, the map page offers **Motorcycle** and **Car**.
   **A car route can use roads that are closed to motorcycles**, such as the main lanes of the Bengaluru-Mysuru Expressway.
   Road signs always come first.
 - Distances in the search list are straight lines. Only the route knows the length of the road.

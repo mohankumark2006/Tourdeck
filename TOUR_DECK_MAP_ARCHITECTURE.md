@@ -59,8 +59,9 @@ than one, and an old answer cannot replace a newer one. The last 20 answers are 
 ## Route and guidance
 
 `Idle -> Loading -> Preview -> Driving -> Arrived`. A new place cancels the request for the old one. OSRM offers up to two
-alternatives; often there are none, and then no button shows. While driving, three fixes in a row more than 50 m (plus the
-GPS error) from the line count as "off the route". Back on the line cancels the question for a new one.
+alternatives; often there are none, and then no button shows. Since batch 7 providers sit behind
+one interface ([TOUR_DECK_MOTORCYCLE_ROUTING.md](TOUR_DECK_MOTORCYCLE_ROUTING.md)), and leaving the route, new routes and voice
+have a document of their own ([TOUR_DECK_ROUTE_GUIDANCE.md](TOUR_DECK_ROUTE_GUIDANCE.md)).
 
 Android keeps the destination while it ends the process; the route is then asked for again from the current position.
 

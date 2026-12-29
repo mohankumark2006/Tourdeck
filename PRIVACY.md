@@ -25,7 +25,8 @@ The dashboard's own map, search and routes come from free public services, witho
 
 - **OpenFreeMap** delivers the map, so it sees which area is shown.
 - **Photon** (komoot) gets the words you search for and your position rounded to about 1 km.
-- **OSRM** gets the exact start and destination of a route when you ask for one, or when you leave the route.
+- **OSRM** gets the exact start and destination of a route when you ask for one, or when you leave the route. Then it also gets the direction you are moving in.
+- **A motorcycle route server**, only if whoever built the app has set one up, gets the same instead of OSRM for motorcycle routes.
 
 For Android Auto, the application functions strictly as a display and input receiver for your Android smartphone using the Android Auto Protocol (AAP). All data displayed on that screen (such as navigation maps, music metadata, messages, and contacts) remains on your connected phone and is processed directly by the official Android Auto application installed on that phone, subject to Google's Privacy Policy.
 

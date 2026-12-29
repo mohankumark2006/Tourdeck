@@ -5,6 +5,7 @@ import android.location.Location
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.net.ConnectivityManager
 import android.os.Bundle
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
@@ -57,19 +58,56 @@ object Nav {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
     private var along = 0.0
-    private var offCount = 0
+    private val offRoute = OffRoute()
+    private val announcer = Announcer { Voice.say(it) }
+    private var app: Context? = null
+
+    /** What routes are made for. The rider's choice, kept for the next time. */
+    var profile by mutableStateOf(TravelProfile.Car)
+        private set
+    /** The spoken directions are switched off. The screen goes on. */
+    var muted by mutableStateOf(false)
+        private set
     private var lastReroute = 0L
-    private var saidEarly: Turn? = null
-    private var saidNow: Turn? = null
     /** Set while a route is on its way that shall start by itself. */
     private var guide: Context? = null
     private var reroutes = 0
     private var joined = false
     private var farthest = 0.0
+    private var joinedAt = 0.0
+    /** Below this many m/s the direction of GPS means nothing. */
+    private const val HEADING_SPEED = 2f
+    /** Metres on a new route before the waiting times start again. A map that is wrong here would ask for ever. */
+    private const val SETTLED_M = 500.0
     /** An older position than this is not where a trip starts. */
     private const val USABLE_MS = 120_000L
     /** Milliseconds between questions for a new route. Longer each time, for the free server and the battery. */
     private val WAITS = longArrayOf(10_000, 10_000, 20_000, 40_000, 60_000)
+
+    /** Reads the choices of the rider. */
+    fun load(context: Context) {
+        app = context.applicationContext
+        val kept = prefs(context)
+        muted = kept.getBoolean("muted", false)
+        val offered = Routing.profiles
+        profile = offered.firstOrNull { it.name == kept.getString("profile", null) } ?: offered.first()
+    }
+
+    private fun prefs(context: Context) = context.getSharedPreferences("navigation", Context.MODE_PRIVATE)
+
+    fun mute(context: Context, on: Boolean) {
+        muted = on
+        prefs(context).edit().putBoolean("muted", on).apply()
+        if (on) Voice.quiet()
+    }
+
+    /** Asks again for the same place. Never by itself: a car route is something else than a motorcycle route. */
+    fun travelAs(context: Context, by: TravelProfile) {
+        if (by == profile || by !in Routing.profiles) return
+        profile = by
+        prefs(context).edit().putString("profile", by.name).apply()
+        if (phase == Phase.Preview) place?.let(::plan)
+    }
 
     /** The destination, for Android to keep until the app is closed. It is never written to a file of ours. */
     fun save(): Bundle? {
@@ -112,7 +150,9 @@ object Nav {
         if (from == null) return
         job = scope.launch {
             try {
-                routes = MapServices.routes(Point(from.latitude, from.longitude), to.point, others = guide == null)
+                routes = Routing.routes(
+                    RouteRequest(Point(from.latitude, from.longitude), to.point, profile, guide == null, heading(from))
+                )
                 route = routes.first()
             } catch (e: MapException) {
                 problem = e.problem
@@ -133,6 +173,8 @@ object Nav {
         routes = listOf(line)
         reroutes = 0
         lastReroute = -WAITS.last()
+        app = context.applicationContext
+        announcer.reset()
         Voice.prepare(context)
         begin()
         phase = Phase.Driving
@@ -141,9 +183,7 @@ object Nav {
 
     private fun begin() {
         along = 0.0
-        offCount = 0
-        saidEarly = null
-        saidNow = null
+        offRoute.reset()
         next = null
         message = ""
         joined = false
@@ -177,29 +217,34 @@ object Nav {
         val line = route ?: return
         if (phase != Phase.Driving) return
         val point = Point(here.latitude, here.longitude)
-        val match = line.match(point, along)
-        // Allow for a poor GPS fix before deciding the driver has left the route.
-        if (match.offBy > Route.OFF_ROUTE + here.accuracy) {
-            if (!joined) {
-                // The start can be away from any road, on a car park for example. A new route would begin at the same
-                // road again, so ask for one only when the rider moves off in another direction.
-                if (farthest == 0.0) farthest = match.offBy + 2 * Route.OFF_ROUTE
-                if (match.offBy <= farthest) {
-                    toRoute = match.offBy
-                    return
-                }
+        val heading = heading(here)
+        val match = line.match(point, along, heading)
+        val beside = match.offBy > Route.OFF_ROUTE + here.accuracy
+        if (beside && !joined) {
+            // The start can be away from any road, on a car park for example. A new route would begin at the same
+            // road again, so ask for one only when the rider moves off in another direction.
+            if (farthest == 0.0) farthest = match.offBy + 2 * Route.OFF_ROUTE
+            if (match.offBy <= farthest) {
+                toRoute = match.offBy
+                return
             }
-            if (++offCount >= 3) reroute(point)
-            return
         }
-        joined = true
+        when (offRoute.next(point, match, here.accuracy, heading, SystemClock.elapsedRealtime())) {
+            OffRoute.State.On -> Unit
+            // The card keeps the last turn. Nothing is said while it is not clear that it still counts.
+            OffRoute.State.Unsure -> return
+            OffRoute.State.Off -> return reroute(point, heading)
+        }
+        if (!joined) {
+            joined = true
+            joinedAt = match.along
+        }
         toRoute = null
-        offCount = 0
         // Back on the line: the answer to a question of before is not needed any more.
         if (job?.isActive == true) job?.cancel()
-        reroutes = 0
         message = ""
         along = match.along
+        if (along - joinedAt > SETTLED_M) reroutes = 0
         metresLeft = line.metres - along
         secondsLeft = line.secondsLeft(along)
         if (metresLeft < 30) {
@@ -210,48 +255,45 @@ object Nav {
         val turn = line.turns.firstOrNull { it.at > along + 5 } ?: return
         next = turn
         toNext = turn.at - along
-        announce(turn, if (here.hasSpeed()) here.speed else 0f)
+        announcer.update(line, turn, toNext, if (here.hasSpeed()) here.speed else 0f, SystemClock.elapsedRealtime())
     }
 
-    /** Speaks once well ahead and once just before each turn, earlier at higher speed. */
-    private fun announce(turn: Turn, speed: Float) {
-        val now = maxOf(40f, speed * 5)
-        val early = maxOf(250f, speed * 30)
-        if (toNext <= now) {
-            if (saidNow !== turn) {
-                saidNow = turn
-                saidEarly = turn
-                if (!turn.arrive) Voice.say(turn.text)
-            }
-        } else if (toNext <= early && saidEarly !== turn) {
-            saidEarly = turn
-            val distance = distanceText(toNext).replace(" km", " kilometres").replace(" m", " metres")
-            // Skip the early call when the turn itself comes only moments later.
-            if (toNext > now * 1.5) Voice.say("In $distance, ${turn.text.replaceFirstChar(Char::lowercase)}")
-        }
-    }
+    private fun heading(here: Location) =
+        if (here.hasBearing() && here.hasSpeed() && here.speed >= HEADING_SPEED) here.bearing else null
 
-    private fun reroute(from: Point) {
+    private fun reroute(from: Point, heading: Float?) {
         val to = place ?: return
         val now = SystemClock.elapsedRealtime()
         if (job?.isActive == true || now - lastReroute < WAITS[reroutes.coerceAtMost(WAITS.size - 1)]) return
+        // Not a question without a network: it costs battery, and the next fix after its return asks.
+        if (app?.let(::connected) == false) {
+            message = NO_INTERNET
+            return
+        }
         lastReroute = now
         reroutes++
         message = "Finding a new route"
         job = scope.launch {
             try {
-                val line = MapServices.route(from, to.point)
+                val old = route
+                val line = Routing.routes(RouteRequest(from, to.point, old?.profile ?: profile, false, heading)).first()
                 routes = listOf(line)
                 route = line
                 begin()
+                announcer.newRoute(SystemClock.elapsedRealtime())
             } catch (e: CancellationException) {
                 throw e
             } catch (e: MapException) {
-                message = if (e.problem == MapProblem.NoInternet) "No internet. Head back to the marked line."
+                message = if (e.problem == MapProblem.NoInternet) NO_INTERNET
                     else "No new route yet. Head back to the marked line."
             }
         }
     }
+
+    private const val NO_INTERNET = "No internet. Head back to the marked line."
+
+    private fun connected(context: Context) =
+        context.getSystemService(ConnectivityManager::class.java).activeNetwork != null
 }
 
 /** Speaks directions and lowers the music while talking. */
@@ -305,6 +347,7 @@ private object Voice {
             waiting = text
             return
         }
+        if (Nav.muted) return
         Log.d("TourdeckVoice", text)
         // During a call Android says no. The next turn is on the screen all the same.
         if (audio?.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
@@ -321,7 +364,7 @@ private object Voice {
         waiting = text
     }
 
-    private fun quiet() {
+    fun quiet() {
         speech?.stop()
         release()
     }

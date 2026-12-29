@@ -9,7 +9,7 @@ Checked on 29 December 2026 on the providers' own pages. Terms can change; check
 | Drawing the map | MapLibre Native for Android 13.8.1, vector map drawn on the phone | none | free, BSD 2-Clause | `MapPane.kt` |
 | Map data and style | OpenFreeMap, "dark" style recoloured by TOUR DECK | none | free, no limit on views or requests | `MapPane.kt` |
 | Place search and addresses (geocoding) | Photon, public server run by komoot | none | free, "please be fair", heavy use is slowed down | `MapServices.search` |
-| Routes | OSRM, public demo server `router.project-osrm.org`, car profile | none | free, for light use only | `MapServices.routes` |
+| Routes | OSRM, public demo server `router.project-osrm.org`, car profile | none | free, for light use only | `OsrmRoutes.kt` |
 
 No provider was changed in batch 6, and no paid service or key was added. The repository contains no map key.
 
@@ -35,7 +35,7 @@ The small map on the dashboard names OpenStreetMap and OSRM. The full list is on
 - FOSSGIS also asks for a link to "fix the map" (https://www.openstreetmap.org/fixthemap). TOUR DECK has no such link on
   the map yet, because a web link on a riding screen is a distraction. Decide this before a public release.
 - **Before a public release** choose one: run our own OSRM and Photon servers, or pay a provider. Both cost money and need
-  approval first. Only `MapServices.kt` would change.
+  approval first. Only `OsrmRoutes.kt` and `MapServices.kt` would change.
 
 ## Internet and privacy
 
@@ -46,9 +46,7 @@ The small map on the dashboard names OpenStreetMap and OSRM. The full list is on
 - Sent to OpenFreeMap: which map tiles are needed, so roughly the area shown.
 - Nothing is sent to TOUR DECK. We have no server.
 
-## Looked at, not used: motorcycle routes
+## Motorcycle routes
 
-FOSSGIS runs a free Valhalla server (`valhalla1.openstreetmap.de`) that has a real motorcycle profile and alternatives. Two
-requests on 29 December 2026 worked: Bengaluru to Mysore Palace gave 164 km by motorcycle and 159 km by car, 330 and 250 minutes.
-OSRM gives about 2 hours for the same trip, over the expressway. The motorcycle time looks long and would need checking on real trips.
-Same limits as above: about 10 requests a minute for all users together. It would be a second provider, so it needs a decision.
+Since batch 7 the app can use a Valhalla server for them, but none is set in a normal build. The free one by FOSSGIS does
+not allow a product like this. Everything about it, with costs: [TOUR_DECK_ROUTING_PROVIDER_AUDIT.md](TOUR_DECK_ROUTING_PROVIDER_AUDIT.md).

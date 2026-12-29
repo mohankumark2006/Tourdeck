@@ -12,7 +12,11 @@ internal class FakeMaps {
     val asked = mutableListOf<String>()
     private val waiting = mutableListOf<CompletableDeferred<MapServices.Answer>>()
 
-    init { MapServices.fetch = { url -> asked += url; CompletableDeferred<MapServices.Answer>().also(waiting::add).await() } }
+    init {
+        // The clock of these tests stands still between two questions.
+        Routing.budget = RequestBudget(0, 1000)
+        MapServices.fetch = { url -> asked += url; CompletableDeferred<MapServices.Answer>().also(waiting::add).await() }
+    }
 
     /** Answers question number [at]. A cancelled one can still be answered, like a slow server would. */
     fun answer(body: String, code: Int = 200, at: Int = waiting.lastIndex) {
@@ -25,7 +29,11 @@ internal class FakeMaps {
         settle()
     }
 
-    fun end() { MapServices.fetch = MapServices::download }
+    fun end() {
+        MapServices.fetch = MapServices::download
+        Routing.budget = RequestBudget()
+        Routing.providers = Routing.standard()
+    }
 
     companion object {
         /** Routes are read on a real other thread, so this waits a moment for it. */
@@ -50,6 +58,35 @@ internal class FakeMaps {
             ${step("arrive", "straight", "", 0, 12.009 to 77.0092)}]}]}"""
 
         fun routes(vararg lines: String = arrayOf(line())) = """{"code":"Ok","routes":[${lines.joinToString(",")}]}"""
+
+        /** The same line in the words of a Valhalla server. */
+        fun trip(toll: Boolean = false, hours: Boolean = false, seconds: Int = 60, east: Double = 77.0092, type: Int = 10): String {
+            val shape = pack(listOf(Point(12.0, 77.0), Point(12.009, 77.0), Point(12.009, east))).replace("\\", "\\\\")
+            return """{"summary":{"has_toll":$toll,"has_time_restrictions":$hours},"legs":[{"shape":"$shape","maneuvers":[
+                {"type":1,"instruction":"Drive north.","begin_shape_index":0,"time":$seconds,"length":1.0,"street_names":["Test Road"]},
+                {"type":$type,"instruction":"Turn right onto East Road.","begin_shape_index":1,"time":$seconds,"length":1.0,"street_names":["East Road"]},
+                {"type":4,"instruction":"You have arrived.","begin_shape_index":2,"time":0,"length":0}]}]}"""
+        }
+
+        fun trips(first: String = trip(), vararg others: String) =
+            """{"trip":$first,"alternates":[${others.joinToString(",") { """{"trip":$it}""" }}]}"""
+
+        /** The opposite of what the app does with such a line. */
+        fun pack(points: List<Point>) = buildString {
+            var lat = 0
+            var lng = 0
+            fun number(value: Int) {
+                var left = if (value < 0) (value shl 1).inv() else value shl 1
+                while (left >= 32) { append(((left and 31 or 32) + 63).toChar()); left = left shr 5 }
+                append((left + 63).toChar())
+            }
+            points.forEach {
+                val y = Math.round(it.lat * 1e6).toInt()
+                val x = Math.round(it.lng * 1e6).toInt()
+                number(y - lat); number(x - lng)
+                lat = y; lng = x
+            }
+        }
 
         val END = Place("Test Palace", "Testville", Point(12.009, 77.0092))
 
