@@ -2,8 +2,6 @@ package app.tourdeck
 
 import android.app.Activity
 import android.content.Context
-import android.view.ViewGroup
-import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.content.Intent
 import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.app.ProjectionRaiseGate
@@ -24,12 +22,11 @@ class TourHost(private val context: Context) : OsHost {
 
     override fun startDrive() = GpsLocationService.hold(context, GpsLocationService.User.DASHBOARD)
 
-    override fun onDashboardCreated(activity: Activity, firstStart: Boolean) {
+    override val selfAutoRunning get() = App.provide(context).commManager.isConnected
+
+    override fun onDashboardCreated(activity: Activity) {
         // Also turns off the receiver's own ways of starting by itself, before Self Auto is ever opened.
         ConnectMode.prepare(activity)
-        if (firstStart && !App.provide(activity).commManager.isConnected) {
-            activity.addContentView(StartupView(activity), ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
-        }
     }
 
     override fun onDashboardResumed() = ProjectionRaiseGate.noteOurScreenInFront()

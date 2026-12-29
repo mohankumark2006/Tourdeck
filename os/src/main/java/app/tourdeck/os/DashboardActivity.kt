@@ -9,8 +9,11 @@ import android.media.AudioManager
 import android.os.BatteryManager
 import android.os.Build
 import android.os.Bundle
+import android.os.Looper
 import android.os.SystemClock
 import android.view.KeyEvent
+import android.view.ViewGroup
+import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.BackHandler
@@ -43,6 +46,7 @@ import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
+import androidx.core.view.doOnPreDraw
 import kotlinx.coroutines.delay
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -62,27 +66,54 @@ enum class Screen(val label: String, val icon: Int) {
 /** TOUR DECK OS, the first screen of the app. */
 class DashboardActivity : ComponentActivity() {
     private val host get() = TourDeckOs.host
+    private var boot: BootView? = null
+    private var booting by mutableStateOf(false)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
+        // Only for a start from the launcher: not after a recreation, and not on the way back from Self Auto.
+        if (savedInstanceState == null && intent.action == Intent.ACTION_MAIN && !host.selfAutoRunning) {
+            booting = true
+            boot = BootView(this) {
+                boot = null
+                booting = false
+                // Android's own mark for "ready to use"; shows in its startup log.
+                reportFullyDrawn()
+            }
+        }
         setContent {
             MaterialTheme(colorScheme = darkColorScheme(primary = Accent)) {
                 val ask = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions()
                 ) { host.startDrive() }
-                LaunchedEffect(Unit) {
-                    if (savedInstanceState == null && !canUseGps()) ask.launch(needed())
+                LaunchedEffect(booting) {
+                    if (!booting && savedInstanceState == null && !canUseGps()) ask.launch(needed())
                 }
-                Tourdeck({ host.openSelfAuto(this) }, { host.openSettings(this) })
+                Tourdeck({ host.openSelfAuto(this) }, { host.openSettings(this) }, ::onMapReady)
             }
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
             systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
-        host.onDashboardCreated(this, savedInstanceState == null)
+        // The theme's flag has done its work. Left on, it would keep old Android from making room for the keyboard.
+        window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+        host.onDashboardCreated(this)
+        boot?.let {
+            addContentView(it, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
+            it.doOnPreDraw { boot?.done(BootStep.DashboardDrawn) }
+        }
+    }
+
+    private fun onMapReady() {
+        boot?.done(BootStep.MapReady)
+        // The first quiet moment of the main thread: the fade to the dashboard will be smooth.
+        Looper.myQueue().addIdleHandler {
+            boot?.done(BootStep.Settled)
+            false
+        }
     }
 
     private fun canUseGps() =
@@ -107,13 +138,14 @@ class DashboardActivity : ComponentActivity() {
     }
 
     override fun onStop() {
+        boot?.remove()
         MediaHub.stop(this)
         super.onStop()
     }
 }
 
 @Composable
-private fun Tourdeck(onSelfAuto: () -> Unit, onSettings: () -> Unit) {
+private fun Tourdeck(onSelfAuto: () -> Unit, onSettings: () -> Unit, onMapReady: () -> Unit) {
     var screen by remember { mutableStateOf(Screen.Home) }
     var searching by remember { mutableStateOf(false) }
     val activity = LocalActivity.current
@@ -137,7 +169,7 @@ private fun Tourdeck(onSelfAuto: () -> Unit, onSettings: () -> Unit) {
             Row(Modifier.fillMaxSize()) {
                 // The map stays loaded behind the other screens, so returning to it is instant.
                 Box(Modifier.weight(1f).fillMaxHeight()) {
-                    MapPane(Modifier.fillMaxSize())
+                    MapPane(Modifier.fillMaxSize(), onMapReady)
                     SpeedBadge(Modifier.align(Alignment.TopStart).padding(12.dp))
                     NavOverlay { searching = true }
                 }

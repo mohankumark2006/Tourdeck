@@ -16,7 +16,10 @@ interface OsHost {
     /** The dashboard is on screen and may use GPS. Recording goes on until the app is swiped away. */
     fun startDrive()
 
-    fun onDashboardCreated(activity: Activity, firstStart: Boolean)
+    /** Android Auto is connected, so the user is coming back to something and not starting up. */
+    val selfAutoRunning: Boolean
+
+    fun onDashboardCreated(activity: Activity)
     fun onDashboardResumed()
     fun openSelfAuto(activity: Activity)
     fun openSettings(activity: Activity)

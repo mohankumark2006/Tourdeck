@@ -62,7 +62,7 @@ private fun drawRoute(style: Style, route: Route?) {
 }
 
 @Composable
-fun MapPane(modifier: Modifier = Modifier) {
+fun MapPane(modifier: Modifier = Modifier, onReady: () -> Unit = {}) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     var map by remember { mutableStateOf<MapLibreMap?>(null) }
@@ -82,6 +82,7 @@ fun MapPane(modifier: Modifier = Modifier) {
                     if (reason == MapLibreMap.OnCameraMoveStartedListener.REASON_API_GESTURE) following = false
                 }
                 map = ready
+                onReady()
             }
         }
     }

@@ -21,7 +21,8 @@ class DriveTest {
             override fun trip() = numbers
             override fun resetTrip() { numbers = TripNumbers(0f, 0, 0) }
             override fun startDrive() = Unit
-            override fun onDashboardCreated(activity: Activity, firstStart: Boolean) = Unit
+            override val selfAutoRunning = false
+            override fun onDashboardCreated(activity: Activity) = Unit
             override fun onDashboardResumed() = Unit
             override fun openSelfAuto(activity: Activity) = Unit
             override fun openSettings(activity: Activity) = Unit
