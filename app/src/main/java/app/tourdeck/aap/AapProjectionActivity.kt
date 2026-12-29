@@ -109,8 +109,6 @@ import android.view.ViewGroup
 import android.widget.ImageView
 import android.widget.VideoView
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
-import app.tourdeck.main.QuickSettingsFragment
-import app.tourdeck.main.Aa174Notice
 import androidx.localbroadcastmanager.content.LocalBroadcastManager
 import app.tourdeck.main.AutoStartOfferPolicy
 import app.tourdeck.main.ExitActionPolicy
@@ -266,7 +264,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private var isNightModeReceiverRegistered = false
     private var isFinishReceiverRegistered = false
     private var isKeyEventReceiverRegistered = false
-    private var isSettingsReceiverRegistered = false
 
     /**
      * Asks for video while the surface the decoder holds has never shown a picture.
@@ -743,36 +740,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
              } else {
                  AppLog.e("Watchdog: SurfaceView NOT valid.")
              }
-        }
-    }
-
-    private val settingsReceiver = object : BroadcastReceiver() {
-        override fun onReceive(context: Context, intent: Intent) {
-            val needsViewRecreate = intent.getBooleanExtra(QuickSettingsFragment.EXTRA_NEEDS_VIEW_RECREATE, false)
-            val needsAudioRestart = intent.getBooleanExtra(QuickSettingsFragment.EXTRA_NEEDS_AUDIO_RESTART, false)
-            val sensorRefresh = intent.getBooleanExtra(QuickSettingsFragment.EXTRA_SENSOR_REFRESH, false)
-            val applyFullscreen = intent.getBooleanExtra(QuickSettingsFragment.EXTRA_APPLY_FULLSCREEN, false)
-
-            if (needsViewRecreate) {
-                recreateProjectionView()
-            }
-            if (applyFullscreen) {
-                setFullscreen()
-            }
-            if (sensorRefresh) {
-                sendBroadcast(Intent(AapService.ACTION_REFRESH_SENSORS).apply {
-                    setPackage(packageName)
-                })
-            }
-            if (needsAudioRestart) {
-                sendBroadcast(Intent(AapService.ACTION_RESTART_AUDIO).apply {
-                    setPackage(packageName)
-                })
-            }
-
-            updateDesaturation(NightMode(settings, false).current)
-
-            applyOverlaySettings()
         }
     }
 
@@ -1519,7 +1486,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         AppLog.i("AapProjectionActivity: onPause")
         super.onPause()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O_MR1) setTurnScreenOn(false)
-        Aa174Notice.dismiss()
         // Clear any activity-local fullscreen override when leaving the Activity so
         // the stored settings remain authoritative on next resume.
         activityFullscreenOverride = null
@@ -1548,10 +1514,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         if (isKeyEventReceiverRegistered) {
             unregisterReceiver(keyEventReceiver)
             isKeyEventReceiverRegistered = false
-        }
-        if (isSettingsReceiverRegistered) {
-            LocalBroadcastManager.getInstance(this).unregisterReceiver(settingsReceiver)
-            isSettingsReceiverRegistered = false
         }
         // After the removeCallbacks above, never before: the tick posts on the same handler.
         callRaise.onCovered()
@@ -1622,7 +1584,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         TsMainUiAudioChannel.restore(this, "projection resumed", settings.enableAudioSink)
         showAuxDisplay()
         // Show the one-time rename notice even here, on top of an active projection.
-        Aa174Notice.maybeShow(this, App.provide(this).settings)
         // The whole rule, not only the session hold: an orientation changed in Settings while this
         // was paused arrived while its receiver was unregistered.
         applyOrientationSettings()
@@ -1655,11 +1616,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // Register night mode receiver for AA monochrome filter
         ContextCompat.registerReceiver(this, nightModeReceiver, IntentFilter(AapService.ACTION_NIGHT_MODE_CHANGED), ContextCompat.RECEIVER_NOT_EXPORTED)
         isNightModeReceiverRegistered = true
-
-        if (!isSettingsReceiverRegistered) {
-            LocalBroadcastManager.getInstance(this).registerReceiver(settingsReceiver, IntentFilter(QuickSettingsFragment.ACTION_SETTINGS_CHANGED))
-            isSettingsReceiverRegistered = true
-        }
 
         // Request current night mode state for initial desaturation
         sendBroadcast(Intent(AapService.ACTION_REQUEST_NIGHT_MODE_UPDATE).apply {
@@ -2309,8 +2265,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             ExitOption(R.string.exit_dialog_end_stay_armed, R.drawable.ic_stop, Color.LTGRAY)
         ProjectionExitMenuPolicy.Option.PIP -> ExitOption(R.string.exit_dialog_pip, R.drawable.ic_pip, Color.LTGRAY)
         ProjectionExitMenuPolicy.Option.BACKGROUND -> ExitOption(R.string.exit_dialog_background, R.drawable.ic_home, Color.LTGRAY)
-        ProjectionExitMenuPolicy.Option.SETTINGS ->
-            ExitOption(R.string.exit_dialog_settings, R.drawable.ic_settings_quick, Color.LTGRAY)
         ProjectionExitMenuPolicy.Option.SWITCH_PHONE -> ExitOption(R.string.switch_driver, R.drawable.ic_phone, Color.LTGRAY)
     }
 
@@ -2380,9 +2334,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                     R.string.exit_dialog_background -> {
                         moveToBackground()
                     }
-                    R.string.exit_dialog_settings -> {
-                        showQuickSettings()
-                    }
                     R.string.switch_driver -> {
                         switchDriver()
                     }
@@ -2407,12 +2358,6 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             val root = dialog.window?.findViewById<View>(android.R.id.content) ?: dialog.window?.decorView
             root?.scaleX = -1.0f
         }
-    }
-
-    private fun showQuickSettings() {
-        // We will implement QuickSettingsFragment as a DialogFragment for easy overlay
-        val quickSettings = QuickSettingsFragment()
-        quickSettings.show(supportFragmentManager, "quick_settings")
     }
 
     /**

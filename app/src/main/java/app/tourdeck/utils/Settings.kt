@@ -647,6 +647,11 @@ class Settings(private val context: Context) {
         if (portrait) dpiPortraitOverride = value else dpiFloorOverride = value
     }
 
+    /** Android Auto's text and button size, as a percentage of the automatic one. */
+    var textSizePercent: Int
+        get() = prefs.getInt("text-size-percent", 100)
+        set(value) { prefs.edit().putInt("text-size-percent", value).apply() }
+
     /** The wizard's screen size, a [SystemOptimizer.DisplaySizePreset] name; null until picked. */
     var displaySizePreset: String?
         get() = prefs.getString("display-size-preset", null)

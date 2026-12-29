@@ -63,8 +63,6 @@
     <dimen name="home_widget_strip_max">110dp</dimen>
 
     <!-- Customization: the scaled-down new home that previews the connection colors. -->
-    <dimen name="customization_home_preview_padding">8dp</dimen>
-    <dimen name="customization_home_preview_max_height">220dp</dimen>
     <!-- The one-time hint for adding pages; the _small ones are for 800x480 class screens. -->
     <dimen name="home_hint_callout_radius">20dp</dimen>
     <dimen name="home_hint_callout_width">380dp</dimen>

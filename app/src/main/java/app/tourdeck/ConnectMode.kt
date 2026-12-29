@@ -6,7 +6,6 @@ import androidx.core.content.ContextCompat
 import app.tourdeck.App
 import app.tourdeck.aap.AapService
 import app.tourdeck.connection.wifi.WifiLauncherMode
-import app.tourdeck.main.OnboardingActivity
 import app.tourdeck.utils.Settings
 import app.tourdeck.utils.Settings.ConnectionMode
 
@@ -41,7 +40,6 @@ enum class ConnectMode {
         /** Settings Tourdeck always runs with, whatever an earlier version stored. */
         fun prepare(context: Context) {
             val settings = App.provide(context).settings
-            settings.onboardingVersion = OnboardingActivity.CURRENT_ONBOARDING_VERSION
             settings.projectionPlatform = Settings.ProjectionPlatform.ANDROID_AUTO
             settings.screenOrientation = Settings.ScreenOrientation.LANDSCAPE
             // Square pixels whatever the width, so hiding the panel mid-drive cannot stretch the map.

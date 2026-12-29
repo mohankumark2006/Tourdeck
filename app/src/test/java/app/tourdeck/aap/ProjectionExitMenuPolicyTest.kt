@@ -19,7 +19,7 @@ class ProjectionExitMenuPolicyTest {
     @Test
     fun `outside the home role the full menu is offered`() {
         assertEquals(
-            listOf(Option.STOP, Option.PIP, Option.BACKGROUND, Option.SETTINGS),
+            listOf(Option.STOP, Option.PIP, Option.BACKGROUND),
             ProjectionExitMenuPolicy.options(input())
         )
     }

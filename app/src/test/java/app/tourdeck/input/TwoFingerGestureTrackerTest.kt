@@ -76,7 +76,6 @@ class TwoFingerGestureTrackerTest {
         assertTrue(main.isDirectory)
         assertTrue(hits.any { it.endsWith("Settings.kt") })
         assertTrue(hits.any { it.endsWith("AapProjectionActivity.kt") })
-        assertTrue(hits.any { it.endsWith("GesturesFragment.kt") })
     }
 
     @Test fun aTouchInTheMiddleNeedsDownEnabledToBecomeAGesture() {

@@ -13,6 +13,7 @@ Made by Mohan · [godzemohan.in](https://godzemohan.in)
 - Fuel log: mileage, cost per km and total spent
 - Speed alert: beeps and turns orange above the limit you pick
 - Reconnects by itself when Android Auto stops answering
+- One short Settings page with only what Android Auto needs
 - Three ways to connect: this phone, another phone by USB cable, another phone wirelessly
 
 Needs Android 13 or newer on a 64-bit phone. Android Auto's "head unit server" must be on; Tourdeck shows how.

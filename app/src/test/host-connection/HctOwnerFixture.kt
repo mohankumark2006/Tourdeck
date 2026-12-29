@@ -17,15 +17,10 @@ class AapService {
     val wifiLauncherManager = RecordingLauncher()
     var releaseParked: () -> Unit = {}
     fun releaseParkedHct() = releaseParked()
-    val appliedSettings = mutableListOf<Boolean>()
     val carPlayWirelessManagerIfMade: CarPlayWirelessStub? = null
     val carPlayWirelessManager: CarPlayWirelessStub? = null
     companion object {
         var instance: AapService? = null
-        fun applyWirelessSettings(context: AapService, startWireless: Boolean) {
-            context.appliedSettings.add(startWireless)
-            if (!startWireless) context.stopWirelessForCommand(fromSettings = true)
-        }
     }
     // STOP_WIRELESS
 }
@@ -33,41 +28,6 @@ class CarPlayWirelessStub { fun close() = Unit; suspend fun start() = Unit }
 object CarPlayNativeWiring { fun enabled(context: AapService) = false }
 interface CancelRestart { fun cancelPendingSettingsRestart() = Unit }
 class RecordingLauncher { var onStop: () -> Unit = {}; fun stop() = onStop() }
-class Settings {
-    enum class ConnectionMode { USB, WIFI, SELF }
-    var connectionModes = setOf(ConnectionMode.USB, ConnectionMode.WIFI)
-    var wifiConnectionMode = WifiLauncherMode.NATIVE
-    fun showsWifi() = connectionModes.isEmpty() || ConnectionMode.WIFI in connectionModes
-    fun showsAndroidAuto() = true
-    fun showsCarPlay() = false
-}
-enum class WifiLauncherMode { NATIVE, MANUAL }
-object WirelessRearmPolicy { fun requiresRearm(before: Boolean, after: Boolean) = before != after }
-object R {
-    object style { const val DarkAlertDialog = 0 }
-    object string { const val connection_kind_usb = 0; const val connection_kind_wifi = 1; const val self_mode = 2; const val connection_mode = 3; const val cancel = 4 }
-}
-object android { object R { object string { const val ok = 1 } } }
-class MaterialAlertDialogBuilder(context: AapService, style: Int) {
-    companion object { lateinit var latest: MaterialAlertDialogBuilder }
-    init { latest = this }
-    lateinit var toggle: (Any?, Int, Boolean) -> Unit
-    lateinit var accept: (MaterialAlertDialogBuilder, Int) -> Unit
-    fun setTitle(id: Int) = this
-    fun setMultiChoiceItems(labels: Array<String>, checked: BooleanArray, action: (Any?, Int, Boolean) -> Unit) = apply { toggle = action }
-    fun setPositiveButton(id: Int, action: (MaterialAlertDialogBuilder, Int) -> Unit) = apply { accept = action }
-    fun setNegativeButton(id: Int, action: Any?) = this
-    fun show() = Unit
-    fun dismiss() = Unit
-}
-class SettingsScreen(val service: AapService) {
-    val settings = Settings()
-    fun requireContext() = service
-    fun getString(id: Int) = id.toString()
-    fun updateSettingsList() = Unit
-    fun wirelessRearmConfig() = settings.showsWifi()
-    // CONNECTION_DIALOG
-}
 object Wireless { data class WifiVersionRequest(val tag: Int) }
 interface HandshakeLink
 interface ExternalModuleCarrier { val sendsWake: Boolean; fun requestWake(userAsked: Boolean); fun close() }
@@ -178,37 +138,20 @@ fun main() = runBlocking {
     owner.releaseParked(); third.close() // Idempotent, with no retained client to find.
     owner.close(); replacementServing.join(); serving.join(); runner.join()
 
-    // Exercise the actual dialog callback, not a direct call to the owner cleanup helper.
+    // Stopping wireless from the app closes the channel for good.
     val fourth = attach(4)
     check(fourth.requestWakeFor("11:22:33:44:55:66"))
-    val dialogServing = launch { HctAaCarrier.all.last().serve(object : HandshakeLink {}) }
+    val fourthServing = launch { HctAaCarrier.all.last().serve(object : HandshakeLink {}) }
     withTimeout(2_000) { while (4 !in served) delay(1) }
     service.wirelessPausedForSettings = false
     service.releaseParked = { owner.releaseParked() }
     service.wifiLauncherManager.onStop = { fourth.close() }
-    val screen = SettingsScreen(service)
-    screen.showConnectionModeDialog() // Merely opening it preserves the live projection.
-    check(HctRetainedChannel.latest.isOpen && service.appliedSettings.isEmpty())
-    MaterialAlertDialogBuilder.latest.toggle(null, 1, false) // USB stays selected.
-    MaterialAlertDialogBuilder.latest.accept(MaterialAlertDialogBuilder.latest, 0)
-    check(service.appliedSettings == listOf(false))
+    check(HctRetainedChannel.latest.isOpen)
+    service.stopWirelessForCommand(fromSettings = true)
     check(!HctRetainedChannel.latest.isOpen)
-    owner.park(); fourth.close() // Later Exit cannot resurrect a channel closed by settings.
+    owner.park(); fourth.close() // Later Exit cannot resurrect a channel closed by a stop.
     check(!HctRetainedChannel.latest.isOpen)
-    dialogServing.join()
-    service.appliedSettings.clear()
-    screen.showConnectionModeDialog()
-    MaterialAlertDialogBuilder.latest.accept(MaterialAlertDialogBuilder.latest, 0)
-    check(service.appliedSettings.isEmpty()) // An unchanged choice does not cancel a manual start.
-    screen.showConnectionModeDialog()
-    MaterialAlertDialogBuilder.latest.toggle(null, 0, false) // Empty means all modes, including Wi-Fi.
-    MaterialAlertDialogBuilder.latest.accept(MaterialAlertDialogBuilder.latest, 0)
-    check(service.appliedSettings == listOf(true))
-    service.appliedSettings.clear()
-    check(screen.settings.connectionModes.isEmpty())
-    screen.showConnectionModeDialog()
-    MaterialAlertDialogBuilder.latest.accept(MaterialAlertDialogBuilder.latest, 0)
-    check(screen.settings.connectionModes.isEmpty() && service.appliedSettings.isEmpty())
+    fourthServing.join()
     owner.close(); service.serviceScope.cancel()
     println("PASS HCT owner: selection before run, single carrier, retained reuse, current opening callback and stale client close")
 }

@@ -4,7 +4,6 @@ import android.app.Application
 import android.content.Context
 import app.tourdeck.input.InputAction
 import app.tourdeck.input.LocalAction
-import app.tourdeck.main.SettingsPendingCopy
 import org.json.JSONObject
 import org.junit.Assert.*
 import org.junit.Test
@@ -20,24 +19,6 @@ class SettingsBackupManagerTest {
     private val context: Context get() = RuntimeEnvironment.getApplication()
     private val prefs get() = context.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)
     private val scanPrefs get() = context.getSharedPreferences("wifi-scan-option", Context.MODE_PRIVATE)
-
-    @Test fun `every preference read by the settings screen has a backup registration`() {
-        val trackedPrefs = spy(prefs)
-        val trackedContext = mock(Context::class.java)
-        `when`(trackedContext.getSharedPreferences(Settings.PREFS_NAME, Context.MODE_PRIVATE)).thenReturn(trackedPrefs)
-        SettingsPendingCopy().loadFrom(Settings(trackedContext))
-        val readKeys = mockingDetails(trackedPrefs).invocations
-            .filter { it.method.name.startsWith("get") && it.arguments.firstOrNull() is String }
-            .map { it.arguments[0] as String }.toSet()
-        val migrationKeys = setOf(
-            "wifi-launcher-mode", "native-aa-wireless", "debug-force-p2p-band-24",
-            "p2p-legacy-5ghz", "p2p-legacy-5ghz-upper", "stand-down-station-for-wifi-direct",
-            "start-in-fullscreen-mode", "auto-start-bt-mac", "forced_scale"
-        )
-        // Read by the screen and cleared by a reset, but deliberately never exported or imported.
-        val grantKeys = SettingsBackupManager.resetOnlyKeys
-        assertEquals(emptySet<String>(), readKeys - SettingsBackupManager.backupKeys.keys - migrationKeys - grantKeys)
-    }
 
     @Test fun `navigation share apps are never exported or imported but a reset clears them`() {
         val key = Settings.KEY_NAVIGATION_UPDATE_SHARE_PACKAGES

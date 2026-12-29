@@ -659,7 +659,7 @@ class VideoCodecSessionTest {
     }
 
     @Test fun `idle restart picture preserves ownership and does not hide later reference loss`() {
-        val clip = File("src/main/res/raw/preflight_h264_480p.h264").readBytes()
+        val clip = File("src/test/resources/video/preflight_h264_480p.h264").readBytes()
         val first = AnnexBAccessUnits.split(clip, CodecType.H264).first()
         val packet = clip.copyOfRange(first.offset, first.offset + first.length)
         assertTrue(VideoKeyframeScanner.containsKeyframe(packet, 0, packet.size, false))
@@ -761,7 +761,7 @@ class VideoCodecSessionTest {
         checkBundledReplayGap(ReplayGap.WIRE_LOSS)
 
     private fun checkBundledReplayGap(gap: ReplayGap) {
-        val clip = File("src/main/res/raw/preflight_h264_480p.h264").readBytes()
+        val clip = File("src/test/resources/video/preflight_h264_480p.h264").readBytes()
         val first = AnnexBAccessUnits.split(clip, CodecType.H264).first()
         val packet = clip.copyOfRange(first.offset, first.offset + first.length)
         val dependent = slice(CodecType.H264)
@@ -1074,7 +1074,7 @@ class VideoCodecSessionTest {
     @Test fun `same-ID CSD update during retirement invalidates an older retained keyframe`() {
         val type = CodecType.H264
         fun firstPicture(name: String): Pair<ByteArray, ByteArray> {
-            val clip = File("src/main/res/raw/$name").readBytes()
+            val clip = File("src/test/resources/video/$name").readBytes()
             val unit = AnnexBAccessUnits.split(clip, type).first()
             val prefix = AnnexBAccessUnits.parameterSetPrefix(clip, unit, type)
             assertTrue(prefix > 0)
@@ -1188,7 +1188,7 @@ class VideoCodecSessionTest {
     private fun checkRetainedConfigControl(control: RetainedConfigControl) {
         val type = CodecType.H264
         fun firstPicture(name: String): Pair<ByteArray, ByteArray> {
-            val clip = File("src/main/res/raw/$name").readBytes()
+            val clip = File("src/test/resources/video/$name").readBytes()
             val unit = AnnexBAccessUnits.split(clip, type).first()
             val prefix = AnnexBAccessUnits.parameterSetPrefix(clip, unit, type)
             assertTrue(prefix > 0)

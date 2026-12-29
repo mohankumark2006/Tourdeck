@@ -143,7 +143,7 @@ class CodecTypeSelectionPolicyTest {
             "preflight_h264_1080p.h264" to CodecType.H264,
             "preflight_h265_1080p.h265" to CodecType.H265,
         )) {
-            val data = File("src/main/res/raw/$name").readBytes()
+            val data = File("src/test/resources/video/$name").readBytes()
             val first = AnnexBAccessUnits.split(data, codec).first()
             val prefix = AnnexBAccessUnits.parameterSetPrefix(data, first, codec)
             val detected = CodecTypeSelectionPolicy.detect(data, first.offset, prefix)
@@ -202,7 +202,7 @@ class CodecTypeSelectionPolicyTest {
     }
 
     private fun shippedHevcVps(): ByteArray {
-        val data = File("src/main/res/raw/preflight_h265_1080p.h265").readBytes()
+        val data = File("src/test/resources/video/preflight_h265_1080p.h265").readBytes()
         val header = if (data[2] == 1.toByte()) 3 else 4
         assertEquals(0x40, data[header].toInt() and 0xFF)
         assertEquals(0x01, data[header + 1].toInt() and 0xFF)

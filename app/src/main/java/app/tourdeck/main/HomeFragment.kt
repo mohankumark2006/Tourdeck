@@ -2344,11 +2344,6 @@ class HomeFragment : Fragment() {
             if (!hasCheckedNativeDriverSelection) checkNativeDriverSelectionOnStartup()
         }
 
-        activity?.let { act ->
-            if (!ActivityState.isGone(act)) {
-                Aa174Notice.maybeShow(act, App.provide(requireContext()).settings)
-            }
-        }
         refreshProjectionHealthSuggestion()
         // After the notices above and any auto-connect have had their moment.
         root.removeCallbacks(pagesHintCheck)
@@ -2375,8 +2370,7 @@ class HomeFragment : Fragment() {
             connected = commManager.isConnected,
             status = decision?.status,
             bringUpRunning = ConnectionStageTracker.stage.value != null || MainActivity.overlayOwnsScreen(),
-            otherNoticeShowing = Aa174Notice.isShowing() ||
-                activeDialog?.isShowing == true || actionDialog?.isShowing == true ||
+            otherNoticeShowing = activeDialog?.isShowing == true || actionDialog?.isShowing == true ||
                 main?.connectionIssueBannerShown() == true,
             onMainPage = (pager?.currentPage ?: 0) == 0,
         )
@@ -2643,7 +2637,6 @@ class HomeFragment : Fragment() {
         activeDialog = null
         actionDialog?.dismiss()
         actionDialog = null
-        Aa174Notice.dismiss()
         view?.removeCallbacks(pagesHintCheck)
         pagesHint?.close(HomePagesHintView.Reason.LEFT)
     }

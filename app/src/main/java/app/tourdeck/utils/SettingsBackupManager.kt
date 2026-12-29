@@ -183,6 +183,7 @@ object SettingsBackupManager {
         "carplay-dpi" to ValueType.INT,
         "dpi-auto-layout" to ValueType.STRING,
         "display-size-preset" to ValueType.STRING,
+        "text-size-percent" to ValueType.INT,
         "pixel-aspect-ratio-e4" to ValueType.INT,
         "inset-left" to ValueType.INT,
         "inset-top" to ValueType.INT,

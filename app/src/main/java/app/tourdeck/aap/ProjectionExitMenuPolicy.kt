@@ -4,13 +4,13 @@ package app.tourdeck.aap
  * What the projection's exit menu offers, in the order it lists them.
  *
  * While this app is the unit's home its home screen is one tap away, so the menu leaves out what
- * the driver can reach from there: picture-in-picture and quick settings. It keeps what no other
+ * the driver can reach from there: picture-in-picture. It keeps what no other
  * screen does: stopping, the WiFi Direct "stay ready" stop, the background and the phone switch.
  * Pure, so every combination is a unit test rather than a head unit.
  */
 object ProjectionExitMenuPolicy {
 
-    enum class Option { STOP, END_STAY_ARMED, PIP, BACKGROUND, SETTINGS, SWITCH_PHONE }
+    enum class Option { STOP, END_STAY_ARMED, PIP, BACKGROUND, SWITCH_PHONE }
 
     data class Input(
         /** This app holds the home role, not only the car launcher switch: a declined role leaves the factory home. */
@@ -32,7 +32,6 @@ object ProjectionExitMenuPolicy {
         if (input.nativeWireless && input.wifiDirectGroup) options.add(Option.END_STAY_ARMED)
         if (!short && input.pipWorks) options.add(Option.PIP)
         options.add(Option.BACKGROUND)
-        if (!short) options.add(Option.SETTINGS)
         if (input.nativeWireless && !input.externalBtModule) options.add(Option.SWITCH_PHONE)
         return options
     }

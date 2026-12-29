@@ -207,10 +207,7 @@ class MainActivity : BaseActivity() {
                                     notice = com.google.android.material.snackbar.Snackbar.make(
                                         findViewById(android.R.id.content), if (adbRecovery) R.string.wifi_scan_fyt_recovery else R.string.wifi_scan_recovery_notice,
                                         com.google.android.material.snackbar.Snackbar.LENGTH_INDEFINITE
-                                    ).setAction(R.string.wifi_scan_restore_short) {
-                                        startActivity(Intent(this@MainActivity, SettingsActivity::class.java)
-                                            .putExtra(SettingsActivity.EXTRA_SEARCH_QUERY, getString(R.string.wifi_scan_title)))
-                                    }
+                                    )
                                     notice?.show()
                                 }
                             } else if (state != WifiScanControl.State.WORKING) {
@@ -1366,7 +1363,6 @@ class MainActivity : BaseActivity() {
         isForeground = true
         ProjectionRaiseGate.noteOurScreenInFront()
         userLeftDeliberately = false
-        SettingsActivity.onMainScreenResumed()
         val imm = getSystemService(Context.INPUT_METHOD_SERVICE) as? android.view.inputmethod.InputMethodManager
         window.peekDecorView()?.let { v ->
             imm?.hideSoftInputFromWindow(v.windowToken, 0)
@@ -1452,7 +1448,7 @@ class MainActivity : BaseActivity() {
                 dismissedAtEpochMs = settings.connectionIssueDismissedAtEpochMs,
                 sessionConnected = App.provide(this).commManager.isConnected,
                 onboardingComplete =
-                    settings.onboardingVersion >= OnboardingActivity.CURRENT_ONBOARDING_VERSION,
+                    true,
                 relevant = ConnectionIssueBannerPolicy.relevantNow(
                     mode = settings.wifiConnectionMode.id,
                     transport = settings.nativeApStrategy,
@@ -1561,22 +1557,9 @@ class MainActivity : BaseActivity() {
         }
     }
 
-    /**
-     * Open Settings on the row that fixes [issue].
-     *
-     * Seeds the search box rather than using EXTRA_DESTINATION, which targets a whole screen: every
-     * remedy is a row inside the settings list, and search is the only thing that reaches them
-     * regardless of the Basic/Advanced tier. Static BSSID is Advanced-only, so a Basic-mode user
-     * sent to Settings without this would not find the row the banner just named.
-     *
-     * The hotspot query is a phrase carried in both override rows' search keywords rather than
-     * either row's title, because that condition needs *both* of them: with a manual name set the
-     * device's own configuration is never read, so a blank password is sent as an open network
-     * instead of falling back. Seeding the name alone landed the user on one row, with nothing on
-     * screen saying the other was also required.
-     */
+    /** Does what can be done about [issue] from here. The banner itself says the rest. */
     private fun openRemedyFor(issue: ConnectionIssue) {
-        val query = when (issue) {
+        when (issue) {
             // The remedy is on the phone, so there is no row here to send anyone to.
             ConnectionIssue.HEADUNIT_SERVER_NOT_ANSWERING -> return
             // No setting here reaches Android Auto's role.
@@ -1605,23 +1588,10 @@ class MainActivity : BaseActivity() {
                 }
                 return
             }
-            ConnectionIssue.BLUETOOTH_SENT_NO_DATA -> getString(R.string.wireless_mode)
-            ConnectionIssue.BSSID_UNAVAILABLE -> getString(R.string.static_bssid_title)
-            ConnectionIssue.HOTSPOT_CONFIG_UNREADABLE ->
-                getString(R.string.connection_issue_remedy_hotspot_query)
-            ConnectionIssue.HOTSPOT_NOT_RUNNING -> getString(R.string.auto_enable_hotspot)
-            ConnectionIssue.LOCAL_HOTSPOT_FAILED -> getString(R.string.use_system_hotspot)
-            ConnectionIssue.WIFI_DIRECT_GROUP_REFUSED -> getString(R.string.native_ap_transport)
-            ConnectionIssue.WIFI_DIRECT_STACK_CYCLED -> getString(R.string.native_ap_transport)
-            ConnectionIssue.WIFI_DIRECT_RESTARTS_UNIT -> getString(R.string.native_ap_transport)
-            ConnectionIssue.WIFI_RADIO_OFF -> getString(R.string.native_ap_transport)
-            ConnectionIssue.VIDEO_LINK_TOO_SLOW -> getString(R.string.fps_limit)
-            ConnectionIssue.FIVE_GHZ_CHANNEL_REFUSED -> getString(R.string.wifi_direct_band)
+            ConnectionIssue.WIFI_RADIO_OFF -> openWifiPanel()
+            // Tourdeck picks these connection values itself, so there is nothing here to change.
+            else -> return
         }
-        startActivity(
-            Intent(this, SettingsActivity::class.java)
-                .putExtra(SettingsActivity.EXTRA_SEARCH_QUERY, query)
-        )
     }
 
     /**
@@ -1697,22 +1667,7 @@ class MainActivity : BaseActivity() {
     }
 
     fun checkSetupFlow() {
-        val appSettings = Settings(this)
-        // Show the intelligent onboarding wizard once whenever the stored version is
-        // older than the current one (covers fresh installs and upgraders alike).
-        val wizardPending = appSettings.onboardingVersion < OnboardingActivity.CURRENT_ONBOARDING_VERSION
-        if (wizardPending && !OnboardingActivity.deferredThisSession) {
-            // The wizard's permissions step handles runtime permissions, so don't also prompt here.
-            // The wizard has a task of its own (see the manifest), so a Home intent that clears
-            // this singleTask activity's task leaves it alive. NEW_TASK with the same plain intent
-            // brings that task back as it was, at the step and screen the user left, instead of
-            // starting a second wizard, however many times this runs.
-            startActivity(Intent(this, OnboardingActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
-        } else if (!wizardPending) {
-            // Onboarding already completed (e.g. upgraders): request runtime permissions directly.
-            requestPermissions()
-        }
-        // Wizard deferred this session ("Do it later"): wait until it runs on the next launch.
+        requestPermissions()
     }
 
     override fun onWindowFocusChanged(hasFocus: Boolean) {

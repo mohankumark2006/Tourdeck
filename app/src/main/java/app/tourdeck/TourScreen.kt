@@ -1,6 +1,7 @@
 package app.tourdeck
 
 import android.content.Context
+import android.content.Intent
 import android.os.Bundle
 import android.text.format.DateUtils
 import android.view.View
@@ -27,6 +28,17 @@ abstract class TourScreen : AppCompatActivity() {
     override fun onResume() {
         super.onResume()
         ProjectionRaiseGate.noteOurScreenInFront()
+    }
+
+    /** False when Android Auto is not on this phone. */
+    protected fun openAndroidAutoSettings(): Boolean = try {
+        startActivity(Intent().setClassName(
+            "com.google.android.projection.gearhead",
+            "com.google.android.projection.gearhead.companion.settings.DefaultSettingsActivity"
+        ))
+        true
+    } catch (_: Exception) {
+        false
     }
 
     protected fun day(at: Long): String = DateUtils.formatDateTime(this, at,

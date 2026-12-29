@@ -25,9 +25,7 @@ def method(text, declaration):
             if depth == 0: return text[start:end+1]
     raise ValueError(declaration)
 fixture = (HERE / 'HctOwnerFixture.kt').read_text()
-settings = (SRC / 'main/SettingsFragment.kt').read_text()
 service = (SRC / 'aap/AapService.kt').read_text()
-fixture = fixture.replace('// CONNECTION_DIALOG', method(settings, 'private fun showConnectionModeDialog()').replace('private fun', 'fun', 1))
 fixture = fixture.replace('// STOP_WIRELESS', method(service, 'internal fun stopWirelessForCommand('))
 (OUT / 'Fixture.kt').write_text(fixture)
 cp = os.pathsep.join(x['path'] for x in json.loads((OUT.parent / 'toolchain.json').read_text())['jars'])

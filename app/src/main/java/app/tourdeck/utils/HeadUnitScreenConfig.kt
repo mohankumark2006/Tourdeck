@@ -131,6 +131,7 @@ object HeadUnitScreenConfig {
         val dpiFloorOverride: Boolean,
         val dpiPortraitOverride: Boolean,
         val dpiAutoLayout: String,
+        val textSizePercent: Int,
     )
 
     private var geometrySettings: GeometrySettings? = null
@@ -356,6 +357,7 @@ object HeadUnitScreenConfig {
         val capturedSettings = GeometrySettings(
             settings.resolutionId, settings.pixelAspectRatioE4, settings.dpiPixelDensity,
             settings.displaySizePreset, settings.dpiFloorOverride, settings.dpiPortraitOverride, settings.dpiAutoLayout,
+            settings.textSizePercent,
         )
         if (isInitialized && realScreenWidthPx == anchor.width && realScreenHeightPx == anchor.height &&
             lastSettingsHash == currentHash && systemInsetLeft == left && systemInsetTop == top &&
@@ -828,12 +830,15 @@ object HeadUnitScreenConfig {
         val preset = OnboardingDisplayPolicy.initialPreset(
             captured.displaySizePreset, SystemOptimizer.DisplaySizePreset.SMALL_7_8
         )
-        return AnnouncedDensityPolicy.decide(
-            captured.dpiPixelDensity, preset,
+        fun decide(stored: Int) = AnnouncedDensityPolicy.decide(
+            stored, preset,
             getNegotiatedWidth() - getWidthMargin(), getNegotiatedHeight() - getHeightMargin(),
             getPixelAspectRatioE4(), captured.dpiFloorOverride, screenWidthPx, screenHeightPx,
             DisplayLayoutPolicy.Pane.fromStored(captured.dpiAutoLayout), portraitOverride = captured.dpiPortraitOverride
         )
+        val normal = decide(captured.dpiPixelDensity)
+        return if (captured.textSizePercent == 100) normal
+        else decide(normal.announced * captured.textSizePercent / 100)
     }
 
     @Synchronized

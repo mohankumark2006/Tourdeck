@@ -4,6 +4,7 @@ import android.content.Context
 import android.content.Intent
 import android.os.Bundle
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -51,6 +52,10 @@ class HomeActivity : TourScreen() {
         findViewById<View>(R.id.td_mode_wireless).setOnClickListener { choose(ConnectMode.WIRELESS) }
 
         autoStartPending = savedInstanceState == null
+        // Android Auto starts underneath it, so this costs no waiting.
+        if (savedInstanceState == null && !comm.isConnected) {
+            addContentView(StartupView(this), ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT))
+        }
         lifecycleScope.launch {
             repeatOnLifecycle(Lifecycle.State.STARTED) {
                 combine(comm.connectionState, PhoneLink.problem) { state, problem -> screenFor(state, problem) }
@@ -130,7 +135,7 @@ class HomeActivity : TourScreen() {
             }
             Screen.CONNECTING, Screen.RETRYING -> cancel()
             Screen.RUNNING -> startActivity(AapProjectionActivity.intent(this))
-            Screen.SERVER_OFF -> openAndroidAutoSettings()
+            Screen.SERVER_OFF -> if (!openAndroidAutoSettings()) show(Screen.FAILED)
             Screen.READY, Screen.FAILED -> start()
         }
     }
@@ -197,17 +202,6 @@ class HomeActivity : TourScreen() {
         startActivity(Intent(this, MainActivity::class.java)
             .putExtra(MainActivity.EXTRA_TOURDECK_CONNECT, what)
             .putExtra(MainActivity.EXTRA_FROM_TOURDECK, true))
-    }
-
-    private fun openAndroidAutoSettings() {
-        try {
-            startActivity(Intent().setClassName(
-                "com.google.android.projection.gearhead",
-                "com.google.android.projection.gearhead.companion.settings.DefaultSettingsActivity"
-            ))
-        } catch (_: Exception) {
-            show(Screen.FAILED)
-        }
     }
 
     private fun service(action: String) {

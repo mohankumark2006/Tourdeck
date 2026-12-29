@@ -87,10 +87,10 @@ class AnnexBAccessUnitsTest {
             "preflight_h265_1080p.h265" to h265,
         )
         for ((name, codec) in clips) {
-            val data = File("src/main/res/raw/$name").readBytes()
+            val data = File("src/test/resources/video/$name").readBytes()
             val units = AnnexBAccessUnits.split(data, codec)
 
-            assertEquals(name, VideoPreflightClip.FRAME_COUNT, units.size)
+            assertEquals(name, 150, units.size)
             assertTrue("$name has empty units", units.all { it.length > 4 })
             assertTrue(
                 "$name does not start with a start code",
@@ -147,7 +147,7 @@ class AnnexBAccessUnitsTest {
             "preflight_h264_1080p.h264" to h264,
             "preflight_h265_1080p.h265" to h265,
         )) {
-            val data = File("src/main/res/raw/$name").readBytes()
+            val data = File("src/test/resources/video/$name").readBytes()
             val first = AnnexBAccessUnits.split(data, codec).first()
             val prefix = AnnexBAccessUnits.parameterSetPrefix(data, first, codec)
 
