@@ -2,6 +2,8 @@ package app.tourdeck.aap
 
 import app.tourdeck.os.R as OsR
 import app.tourdeck.os.TourDeckOs
+import app.tourdeck.HomeActivity
+import app.tourdeck.PhoneLink
 import app.tourdeck.TourPanel
 import android.content.BroadcastReceiver
 import android.app.KeyguardManager
@@ -649,6 +651,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private val exitRunnable = object : Runnable {
         override fun run() {
             if (commManager.connectionState.value !is CommManager.ConnectionState.Disconnected) return
+            if (PhoneLink.problem.value == PhoneLink.Problem.GAVE_UP) return stopWaiting()
             noteReconnectProgressIfSwitching()
             val now = SystemClock.elapsedRealtime()
             val sinceProgress =
@@ -667,6 +670,15 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             hideReconnectingOverlay("reconnect timed out")
             finish()
         }
+    }
+
+    /** Nothing dials any more, so "Retrying" would be untrue. The page that connects says what to do. */
+    private fun stopWaiting() {
+        AppLog.i("AapProjectionActivity: no more retries (${PhoneLink.problem.value}). Finishing activity.")
+        hideReconnectingOverlay("the retries ended")
+        val seen = lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && !App.isPiPActive
+        if (seen) startActivity(HomeActivity.intent(this))
+        finish()
     }
 
     /**
@@ -1360,6 +1372,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                         is CommManager.ConnectionState.Connected -> noteReconnectProgress("connected")
                         is CommManager.ConnectionState.StartingTransport ->
                             noteReconnectProgress("starting the transport")
+                        is CommManager.ConnectionState.Error ->
+                            if (PhoneLink.problem.value == PhoneLink.Problem.SERVER_OFF) stopWaiting()
                         else -> {}
                     }
                 }

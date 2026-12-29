@@ -32,7 +32,7 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 | Location switched off | shown at once, with a button to the switch |
 | No network | map, search and route say so. The map loads by itself when the network is back; a lost route is tried again every 10 seconds |
 | Speech service ends | connected again once, and the sentence is said |
-| Android Auto drops | the receiver's own reconnect, unchanged. The dashboard is not affected |
+| Android Auto drops | dialled again, see "Self Auto comes back". The dashboard is not affected |
 
 ## What is saved
 
@@ -54,6 +54,21 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 - When Android shows no question any more, "Allow" opens the app's page in Android's settings.
 - A question that was interrupted counts as not answered.
 - Android ends the process when a permission is taken away; see "Process ended". Code that can still run into it (contacts, calls, the GPS service, media access) shows the "not allowed" state instead of crashing.
+
+## Self Auto comes back
+
+Self Auto talks to Android Auto's own head unit server on this phone (port 5277). `AapService` owns the only retry timer.
+
+1. A session is lost: "Connection lost, retrying", and a new dial after 3 seconds.
+2. The server refuses, because it went down with Android Auto: again every 3 seconds, 12 more times, about 40 seconds in all.
+3. The server accepts but the session fails: at most 4 lost sessions in a row, as before.
+4. Nothing worked: the screen closes and the Self Auto page says what to do.
+
+- It dials only while TOUR DECK is on the screen or in picture in picture. Otherwise the picture could not come up, the
+  session would be ended for that, and Android Auto's server would then accept everybody and answer nobody until the user
+  stops and starts it. The turns without a dial count as well, so the waiting ends.
+- "Disconnect" also calls off a dial that is still waiting.
+- Android starts a crashed Android Auto again by itself, server included. After a forced stop only the user can start the server.
 
 ## Sound
 

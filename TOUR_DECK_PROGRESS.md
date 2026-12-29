@@ -25,7 +25,7 @@ No change of the look, no new dependency, no new permission. `minSdk` is still 2
 | Check | Result |
 |---|---|
 | Debug and release build | both succeed |
-| Receiver tests | 7,425 run, the same 14 fail as in the untouched original, 1 skipped; 7 more than in batch 4 |
+| Receiver tests | 7,428 run, the same 14 fail as in the untouched original, 1 skipped; 10 more than in batch 4 |
 | Dashboard tests | 99 run, all pass (71 before) |
 | Calls newer than Android 8 without a check (lint of `os`) | none |
 
@@ -38,7 +38,7 @@ On the Android 13 emulator (Pixel 7), release build:
 |---|---|
 | Dashboard and Self Auto, back and forth | the same two screens every time, one of each |
 | Self Auto: home button and return, screen off and on, stop, connect again | works, one GPS subscription |
-| Android Auto ended from outside | "Connection lost, retrying"; the dashboard still opens. It had not reconnected by itself after 30 s, "Disconnect" was not tried |
+| Android Auto ended from outside | first it did not come back; fixed, see "Self Auto did not reconnect" |
 | Picture in picture and back | works, but see known problems |
 | Process ended by Android during search, and during guidance | page, text, route and guidance come back |
 | Screen recreated three times by Android | the page stays |
@@ -46,6 +46,28 @@ On the Android 13 emulator (Pixel 7), release build:
 | Location switched off, no network, incoming call | shown, and recovers by itself |
 | Location refused for good | said on the map and gauge, no question; "Allow" opens the app's page in Android's settings |
 | Crashes | none |
+
+### Self Auto did not reconnect
+
+Found in the check above, looked into and fixed after the first commit of this batch.
+
+- **Cause, in the receiver:** after a lost session it dialled once, 3 seconds later. Android Auto's server was still down, the
+  dial was refused, and nothing was tried again, while the screen went on saying "Retrying". The server was back about
+  8 seconds after the crash. Transport, service ownership and the emulator were not the cause.
+- **Also found:** "Disconnect" between two dials did not call off the next one (seen in the code, not reproduced before the fix).
+- **Fix:** see "Self Auto comes back" in the lifecycle document. No change of the layout.
+
+| Case (Android 13 emulator, Android Auto 18.2, release build) | Before | After |
+|---|---|---|
+| Android Auto's session process crashes | never came back (watched 20 s) | 3 of 3 came back; picture 5, 11 and 14 s after the loss |
+| Forced stop, server turned on by hand during the retries | no dial | connects on return to the app, picture 2 s later |
+| Forced stop, server stays off | "Retrying" without end | 13 dials in 40 s, then the page that says what to do |
+| "Disconnect" between two dials | not tried | no further dial in 12 s |
+
+One of each screen, one `AapService` and one GPS subscription throughout. The version before the last change dialled while
+Android Auto's settings were in front and made its server go silent; that is why it waits for the screen now.
+In one run the emulator's Android restarted itself, blocked in its own GPS service; the run was repeated.
+A real phone was not tried.
 
 ### Measurements (emulator, same ride, one after the other)
 
@@ -64,7 +86,9 @@ starting on the same emulator. This was not measured for batch 4.
 - The picture-in-picture window of Self Auto is mostly black: the picture is not made smaller with the window. Batch 4 does the same.
 - After swiping the app away, or a forced stop, it starts on Home without the route. That is intended.
 - A route comes back only with GPS and network, because it is planned again.
-- After an unexpected end of Android Auto the receiver retries. How long until it is back was not measured.
+- After a forced stop of Android Auto, or when its server has stopped answering, the user has to start the server by hand.
+  No app can do that. Other projects report the same of Android Auto 18.2.
+- After "Disconnect" during the retries the Self Auto page says "Couldn't start Android Auto", not that it was stopped.
 - A real call with sound, and sound taken away by another app, are covered by tests only.
 - Not tested: any real phone, Android 8 itself. The lint check finds no call newer than Android 8 in `os`.
 

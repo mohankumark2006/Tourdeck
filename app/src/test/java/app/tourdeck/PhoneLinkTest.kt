@@ -25,4 +25,29 @@ class PhoneLinkTest {
         assertEquals(Problem.NONE, PhoneLink.problem.value)
         assertNotNull(PhoneLink.nextRetryDelayMs())
     }
+
+    @Test fun aServerThatWentDownWithTheSessionIsDialledUntilItIsBack() {
+        PhoneLink.nextRetryDelayMs()
+        repeat(12) {
+            PhoneLink.onServerOff()
+            assertEquals(Problem.RETRYING, PhoneLink.problem.value)
+            assertNotNull(PhoneLink.delayAfterRefusalMs())
+        }
+        PhoneLink.onServerOff()
+        assertEquals(Problem.SERVER_OFF, PhoneLink.problem.value)
+        assertNull(PhoneLink.delayAfterRefusalMs())
+    }
+
+    @Test fun aServerThatWasNeverOnIsReportedAtOnce() {
+        PhoneLink.onServerOff()
+        assertEquals(Problem.SERVER_OFF, PhoneLink.problem.value)
+        assertNull(PhoneLink.delayAfterRefusalMs())
+    }
+
+    @Test fun nothingIsDialledAfterTheUserStopped() {
+        PhoneLink.nextRetryDelayMs()
+        PhoneLink.onServerOff()
+        PhoneLink.onStartedByUser()
+        assertNull(PhoneLink.delayAfterRefusalMs())
+    }
 }

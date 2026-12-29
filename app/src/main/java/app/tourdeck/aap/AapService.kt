@@ -1774,6 +1774,7 @@ class AapService : Service() {
                     is CommManager.ConnectionState.Error -> {
                         // The flow is conflated and a synchronous disconnect() follows the emit, so
                         // count failures where they happen (CommManager.onUsbHandshakeEnded).
+                        PhoneLink.delayAfterRefusalMs()?.let { redialPhoneLink(state, it) }
                     }
                     is CommManager.ConnectionState.Disconnected -> {
                         CarLink.onSessionEnded()
@@ -2685,6 +2686,26 @@ class AapService : Service() {
             )
         }
 
+    /** One timer for both ends of a Self Auto attempt: a lost session, and a dial that nobody answered. */
+    private fun redialPhoneLink(ended: CommManager.ConnectionState, delayMs: Long) =
+        automaticReconnect.schedule(
+            ended, delayMs, { commManager.connectionState.value === ended && PhoneLink.isRetrying }
+        ) {
+            if (isOnScreen()) selfLauncherManager.start()
+            else {
+                // Android would not let the picture come up now, the session would be ended for that, and
+                // Android Auto's server answers nobody after such an end until the user restarts it.
+                PhoneLink.onServerOff()
+                serviceScope.launch { commManager.reportError("Not dialling while the app is not on the screen") }
+            }
+        }
+
+    private fun isOnScreen(): Boolean {
+        val me = android.app.ActivityManager.RunningAppProcessInfo()
+        android.app.ActivityManager.getMyMemoryState(me)
+        return App.isPiPActive || me.importance == android.app.ActivityManager.RunningAppProcessInfo.IMPORTANCE_FOREGROUND
+    }
+
     /**
      * Schedules a reconnect attempt 2 seconds after an unexpected disconnect:
      * - **Server mode** ([wirelessServer] != null): always restarts the discovery loop.
@@ -2719,7 +2740,7 @@ class AapService : Service() {
             if (state.hadPhysicalConnection && !state.isUserExit && !state.isClean && !state.holdsRecovery) {
                 PhoneLink.nextRetryDelayMs()?.let { delayMs ->
                     AppLog.i("AapService: Self Mode link lost, dialling again in ${delayMs}ms")
-                    automaticReconnect.schedule(state, delayMs) { selfLauncherManager.start() }
+                    redialPhoneLink(state, delayMs)
                 }
             }
             return
@@ -4681,6 +4702,11 @@ class AapService : Service() {
             ACTION_DISCONNECT            -> {
                 parkRetainedHct()
                 AppLog.i("Disconnect action received.")
+                // disconnect() does nothing between two dials, so the waiting one has to be called off here.
+                if (PhoneLink.isRetrying) {
+                    automaticReconnect.cancel()
+                    PhoneLink.onStartedByUser()
+                }
                 userExitedAA = true
                 (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.noteSessionEnded(false)
                 // disconnect() has its own early-return when already Disconnected,
