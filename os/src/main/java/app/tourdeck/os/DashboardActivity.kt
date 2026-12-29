@@ -16,25 +16,22 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.DpOffset
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
+import app.tourdeck.os.design.*
 
 enum class Screen(val label: String, val icon: Int, val inRail: Boolean = true) {
     Home("Home", R.drawable.os_ic_home),
@@ -66,7 +63,7 @@ class DashboardActivity : ComponentActivity() {
             }
         }
         setContent {
-            MaterialTheme(colorScheme = darkColorScheme(primary = Deck.Cyan)) {
+            DeckTheme {
                 val ask = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions()
                 ) {
@@ -150,12 +147,14 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
     BoxWithConstraints(Modifier.fillMaxSize().background(Deck.Night)) {
-        val free = maxWidth - with(density) { (sides.getLeft(this, direction) + sides.getRight(this, direction)).toDp() }
+        val left = with(density) { sides.getLeft(this, direction).toDp() }
+        val free = maxWidth - left - with(density) { sides.getRight(this, direction).toDp() }
         val height = maxHeight
+        val window = DpSize(maxWidth, maxHeight)
         val layout = remember(free, height) { DeckLayout.of(free.value, height.value) }
-        CompositionLocalProvider(LocalUnit provides layout.unit) {
+        DeckTheme(layout.unit) {
             Spacer(Modifier.fillMaxSize().deckBackground())
-            Box(Modifier.fillMaxSize().windowInsetsPadding(sides)) {
+            Box(Modifier.fillMaxSize().deckBehind(searching).windowInsetsPadding(sides)) {
                 Header(Modifier.at(layout.header))
                 Rail(screen, Modifier.at(layout.rail)) {
                     searching = false
@@ -163,37 +162,44 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
                 }
                 // One map for both sizes. It stays loaded behind the other screens, so returning to it is instant.
                 val full = screen != Screen.Home
-                val place = if (full) layout.page else layout.map
-                Box(Modifier.at(place)) {
-                    MapPane(Modifier.fillMaxSize(), full, height - place.bottom.dp, onAllow, onMapReady)
-                    if (screen == Screen.Home || screen == Screen.Map) {
+                val area = if (full) layout.page else layout.map
+                val place = DeckPlace(DpOffset(left + area.x.dp, area.y.dp), window)
+                val showing = screen == Screen.Home || screen == Screen.Map
+                Box(Modifier.at(area).deckBehind(!showing)) {
+                    MapPane(Modifier.fillMaxSize(), full, place, onAllow, onMapReady)
+                    if (showing) {
                         NavOverlay(full, { searching = true }) { screen = Screen.Map }
                     }
                 }
                 if (screen == Screen.Home) {
                     Speed(Modifier.at(layout.gauge))
-                    MusicCard(Modifier.at(layout.music))
+                    MusicCard(Modifier.at(layout.music), layout.music.width >= ROOM_FOR_ART)
                     WeatherCard(
                         TourDeckOs.weather?.now ?: Weather.Unavailable("Weather unavailable"), Modifier.at(layout.weather)
                     )
                     RideBar(Modifier.at(layout.ride)) { host.openTrips(activity) }
                 }
                 // The empty pointerInput stops touches from reaching the map underneath.
-                val cover = Modifier.at(layout.page).background(Deck.Night).pointerInput(Unit) {}
-                when (screen) {
-                    Screen.Music -> MusicScreen(cover)
-                    Screen.Apps -> AppsScreen(
-                        cover, { host.openSelfAuto(activity) }, { screen = Screen.Phone },
-                        { host.openTrips(activity) }, { host.openFuel(activity) }
-                    )
-                    Screen.Phone -> PhoneScreen(cover)
-                    else -> Unit
+                if (!showing) DeckTextScale(DeckType.MOST_ON_PAGES) {
+                    val cover = Modifier.at(area).deckCover(place).pointerInput(Unit) {}
+                    when (screen) {
+                        Screen.Music -> MusicScreen(cover)
+                        Screen.Apps -> AppsScreen(
+                            cover, { host.openSelfAuto(activity) }, { screen = Screen.Phone },
+                            { host.openTrips(activity) }, { host.openFuel(activity) }
+                        )
+                        Screen.Phone -> PhoneScreen(cover)
+                        else -> Unit
+                    }
                 }
             }
             // Over everything: the keyboard needs the room.
-            if (searching) SearchScreen(
-                Modifier.fillMaxSize().background(Deck.Night).pointerInput(Unit) {}.windowInsetsPadding(sides)
-            ) { searching = false }
+            if (searching) DeckTextScale(DeckType.MOST_ON_PAGES) {
+                SearchScreen(
+                    Modifier.fillMaxSize().deckCover(DeckPlace(DpOffset.Zero, window)).pointerInput(Unit) {}
+                        .windowInsetsPadding(sides)
+                ) { searching = false }
+            }
         }
     }
 }
@@ -211,13 +217,4 @@ private fun Speed(modifier: Modifier) {
             else -> "Searching for GPS"
         }, modifier
     )
-}
-
-@Composable
-fun BigButton(label: String, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Box(
-        modifier.clip(RoundedCornerShape(16.dp)).background(Deck.Raised).clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 4.dp),
-        contentAlignment = Alignment.Center
-    ) { Text(label, color = Color.White, fontSize = 20.sp, maxLines = 1) }
 }

@@ -86,7 +86,7 @@ class FuelActivity : TourScreen() {
     }
 
     private fun confirmDelete(fill: Fill) {
-        MaterialAlertDialogBuilder(this, R.style.DarkAlertDialog)
+        MaterialAlertDialogBuilder(this, R.style.DeckDialog)
             .setTitle(getString(R.string.td_delete_fill_title, day(fill.at)))
             .setMessage(R.string.td_delete_message)
             .setNegativeButton(R.string.cancel, null)

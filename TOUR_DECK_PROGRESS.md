@@ -1,5 +1,72 @@
 # TOUR DECK progress
 
+## Batch 4: the design system — done on the emulator, waiting for approval
+
+29 December 2026, branch `b4/design-system`, made from `b3/dashboard` at `bd3cee5`. Batch 5 has not been started. Not pushed.
+
+What it is: [TOUR_DECK_DESIGN_SYSTEM.md](TOUR_DECK_DESIGN_SYSTEM.md). What to build with: [TOUR_DECK_COMPONENT_CATALOG.md](TOUR_DECK_COMPONENT_CATALOG.md).
+
+### What changed
+
+- All colours, text sizes, gaps, corners, glow and motion are in one file, with the same values for the screens made of Android views.
+- The dashboard, navigation, search, music, applications and phone pages are built from the shared components.
+- Self Auto, its ride panel, Settings, Trips, Fuel, About and their dialogs were still green. They now wear the dashboard's look.
+- The receiver's own connection screens only got the new accent colours, not new layouts.
+- No new feature, dependency or permission. `minSdk` is still 26. GPS, trips and media were not touched.
+
+### Problems of batch 3 that are fixed
+
+- The square corners on the Applications page: the page now stands on the same picture as the background.
+- Names cut off on small screens: they take a second line or more room. On narrow music cards the picture gives way to the song's name.
+
+### Visible differences from batch 3
+
+- Text and icons of some cards moved by a pixel or two, because gaps were rounded to one scale. The gauge is pixel for pixel the same.
+- "--°C" is a little smaller. The search field has a cross to empty it, and searching shows a turning ring.
+- On the Self Auto page the four buttons moved into one bar beside the logo; in a small window their names broke in the middle.
+
+### Tests
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed |
+| Receiver tests | 7,418 run, the same 14 fail as in the untouched original, 1 skipped; 5 are new |
+| Dashboard tests | 71 run, all pass (46 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+New tests: both kinds of screen have the same tokens; contrast; no style written in a screen; every component drawn, really tapped and
+in its states; long names; page corners; pages and dialogs of the Android views. No old test was removed. `CardsTest` shares its
+drawing code with the new ones now.
+
+On the Android 13 emulator (Pixel 7), release build: all pages above, search, route, guidance, a real Self Auto session with
+its dialogs and back, 640×360 dp with normal and 1.3 times larger text, 1280×800 dp. This found a crash of the new dialogs, which was fixed and
+has a test. No crash after that.
+
+### Measurements (emulator, same ride, one after the other)
+
+| | Batch 3 | Batch 4 | Batch 3 again |
+|---|---|---|---|
+| Frames in 12 s | 516 | 517 | 511 |
+| Late | 4.65 % | 4.45 % | 5.28 % |
+| Half / 99 % within | 17 / 21 ms | 17 / 30 ms | 17 / 32 ms |
+
+A measurement right after the emulator had started was much worse (20 % late); it was not repeated for batch 3 in the same state.
+Size of the app: 30.6 MB, as before.
+
+### Known problems
+
+- `DeckToggle`, `DeckDialog` and `DeckSheet` exist and are tested, but no dashboard page needs them yet.
+- The dashboard's words are only in English. The components have room for longer words, but there are no translations to show.
+- The error bubble on the Fuel page is Android's own, white one.
+- The receiver's connection screens (USB, wireless) were not looked at on the emulator in this batch.
+- TalkBack and a real keyboard or handlebar remote were not tried, only the information they use.
+- Not tested: any real phone, Android 8 itself.
+- Still open from batch 3: no weather, no miles, a road label under the route line is hard to read.
+
+### Next
+
+1. Batch 5, only when told.
+
 ## Batch 3: the dashboard — done on the emulator, approved
 
 29 December 2026, branch `b3/dashboard`, made from `b2/brand-and-boot` at `94491ea`. Batch 4 has not been started.
@@ -71,7 +138,7 @@ text in two lines) came after the music, screen size and performance checks and 
 ### Known problems
 
 - YouTube Music's preview player gave no title, so the card says "Unknown song". Spotify and others were not tested here.
-- The Applications page has small square black corners at its lower edge.
+- The Applications page has small square black corners at its lower edge. (Fixed in batch 4.)
 - In tall or small layouts long song names and road names are cut off. A road label under the route line is hard to read.
 - km/h only; the app has no setting for miles.
 - The weather loading state was only seen in the drawn test, because nothing loads weather yet.

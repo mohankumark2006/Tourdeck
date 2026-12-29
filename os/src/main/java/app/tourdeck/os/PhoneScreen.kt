@@ -8,24 +8,18 @@ import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.telecom.TelecomManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import app.tourdeck.os.design.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
@@ -57,7 +51,8 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
     var number by remember { mutableStateOf("") }
     var contactsAllowed by remember { mutableStateOf(context.allowed(needed[0])) }
     var callsAllowed by remember { mutableStateOf(context.allowed(needed[1])) }
-    var people by remember { mutableStateOf(emptyList<Person>()) }
+    /** Null while they are being read. */
+    var people by remember { mutableStateOf<List<Person>?>(null) }
     val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
         contactsAllowed = context.allowed(needed[0])
         callsAllowed = context.allowed(needed[1])
@@ -71,44 +66,45 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
         context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", to, null), null)
     }
 
-    Row(modifier.padding(12.dp), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Box(Modifier.weight(1f).fillMaxHeight().background(Deck.Surface, RoundedCornerShape(24.dp))) {
-            if (!contactsAllowed) {
-                BigButton("Allow contacts and calls", Modifier.align(Alignment.Center)) { ask.launch(needed) }
-            } else if (people.isEmpty()) {
-                Text("No contacts with numbers", Modifier.align(Alignment.Center), Deck.TextSoft, fontSize = 18.sp)
-            } else LazyColumn(contentPadding = PaddingValues(8.dp)) {
-                items(people) { person ->
-                    Column(
-                        Modifier.fillMaxWidth().clip(RoundedCornerShape(16.dp))
-                            .clickable { call(person.number) }.padding(16.dp)
-                    ) {
-                        Text(person.name, color = Color.White, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                        Text(person.number, color = Deck.TextSoft, fontSize = 16.sp)
+    Row(modifier, Arrangement.spacedBy(DeckSpace.M.u)) {
+        DeckCard(Modifier.weight(1f).fillMaxHeight()) {
+            val list = people
+            val middle = Modifier.align(Alignment.Center)
+            when {
+                !contactsAllowed -> DeckMessage(
+                    "Contacts are not allowed", middle, "Needed to show and call them from here.", R.drawable.os_ic_phone,
+                    action = "Allow contacts and calls"
+                ) { ask.launch(needed) }
+                list == null -> DeckMessage("Loading contacts", middle, loading = true)
+                list.isEmpty() -> DeckMessage("No contacts with numbers", middle, icon = R.drawable.os_ic_phone)
+                else -> Column(Modifier.padding(DeckSpace.M.u)) {
+                    DeckSectionHeader("Contacts")
+                    LazyColumn(verticalArrangement = Arrangement.spacedBy(DeckSpace.S.u)) {
+                        items(list) { person -> DeckListRow(person.name, person.number, tapLabel = "Call") { call(person.number) } }
                     }
                 }
             }
         }
-        Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Column(Modifier.weight(1f), Arrangement.spacedBy(DeckSpace.S.u)) {
             Text(
-                number.ifEmpty { "Enter a number" }, Modifier.padding(8.dp),
-                if (number.isEmpty()) Color.Gray else Color.White, fontSize = 26.sp, maxLines = 1,
-                overflow = TextOverflow.StartEllipsis
+                number.ifEmpty { "Enter a number" },
+                Modifier.padding(horizontal = DeckSpace.M.u, vertical = DeckSpace.S.u).semantics {
+                    contentDescription = if (number.isEmpty()) "No number entered" else number.toList().joinToString(" ")
+                },
+                // The last digits are the ones being typed.
+                maxLines = 1, overflow = TextOverflow.StartEllipsis,
+                style = DeckType.Display.toTextStyle(if (number.isEmpty()) Deck.TextSoft else Deck.Text)
             )
             listOf("123", "456", "789", "*0#").forEach { row ->
-                Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                    row.forEach { digit ->
-                        BigButton("$digit", Modifier.weight(1f).fillMaxHeight()) { number += digit }
-                    }
+                Row(Modifier.weight(1f), Arrangement.spacedBy(DeckSpace.S.u)) {
+                    row.forEach { digit -> DeckButton("$digit", Modifier.weight(1f).fillMaxHeight()) { number += digit } }
                 }
             }
-            Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                BigButton("Delete", Modifier.weight(1f).fillMaxHeight()) { number = number.dropLast(1) }
-                Box(
-                    Modifier.weight(2f).fillMaxHeight().clip(RoundedCornerShape(16.dp))
-                        .background(Deck.Go).clickable { call(number) },
-                    contentAlignment = Alignment.Center
-                ) { Icon(painterResource(R.drawable.os_ic_phone), "Call", tint = Color.White) }
+            Row(Modifier.weight(1f), Arrangement.spacedBy(DeckSpace.S.u)) {
+                DeckButton("Delete", Modifier.weight(1f).fillMaxHeight(), enabled = number.isNotEmpty()) { number = number.dropLast(1) }
+                DeckButton(
+                    "Call", Modifier.weight(2f).fillMaxHeight(), DeckKind.Call, R.drawable.os_ic_phone, number.isNotEmpty()
+                ) { call(number) }
             }
         }
     }

@@ -73,7 +73,7 @@ class TripsActivity : TourScreen() {
 
     private fun confirmDelete() {
         val id = chosen
-        MaterialAlertDialogBuilder(this, R.style.DarkAlertDialog)
+        MaterialAlertDialogBuilder(this, R.style.DeckDialog)
             .setTitle(R.string.td_delete_trip_title)
             .setMessage(R.string.td_delete_message)
             .setNegativeButton(R.string.cancel, null)

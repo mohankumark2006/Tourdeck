@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="#33FFFFFF">
-    <item><selector><item android:state_selected="true"><shape><corners android:radius="10dp" /><solid android:color="@color/td_green" /></shape></item><item><shape><corners android:radius="10dp" /><solid android:color="@color/td_surface" /></shape></item></selector></item>
+<!-- One of a few choices, or a row. The chosen one has a thicker frame, so it shows without colour too. -->
+<ripple xmlns:android="http://schemas.android.com/apk/res/android" android:color="@color/os_pressed">
+    <item><selector>
+        <item android:state_focused="true"><shape><corners android:radius="@dimen/os_radius_control" /><solid android:color="@color/os_raised" /><stroke android:width="3dp" android:color="@color/os_text" /></shape></item>
+        <item android:state_selected="true"><shape><corners android:radius="@dimen/os_radius_control" /><solid android:color="@color/os_selected" /><stroke android:width="2dp" android:color="@color/os_cyan" /></shape></item>
+        <item><shape><corners android:radius="@dimen/os_radius_control" /><solid android:color="@color/os_raised" /><stroke android:width="1dp" android:color="@color/os_edge" /></shape></item>
+    </selector></item>
 </ripple>

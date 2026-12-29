@@ -1,5 +1,6 @@
 package app.tourdeck.aap
 
+import app.tourdeck.os.R as OsR
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.TourPanel
 import android.content.BroadcastReceiver
@@ -2260,12 +2261,12 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     private data class ExitOption(val titleResId: Int, val iconResId: Int, val iconColor: Int)
 
     private fun exitOption(option: ProjectionExitMenuPolicy.Option): ExitOption = when (option) {
-        ProjectionExitMenuPolicy.Option.STOP -> ExitOption(R.string.exit_dialog_stop, R.drawable.ic_stop, Color.RED)
+        ProjectionExitMenuPolicy.Option.STOP -> ExitOption(R.string.exit_dialog_stop, R.drawable.ic_stop, getColor(OsR.color.os_error))
         ProjectionExitMenuPolicy.Option.END_STAY_ARMED ->
-            ExitOption(R.string.exit_dialog_end_stay_armed, R.drawable.ic_stop, Color.LTGRAY)
-        ProjectionExitMenuPolicy.Option.PIP -> ExitOption(R.string.exit_dialog_pip, R.drawable.ic_pip, Color.LTGRAY)
-        ProjectionExitMenuPolicy.Option.BACKGROUND -> ExitOption(R.string.td_go_to_dashboard, R.drawable.ic_home, Color.LTGRAY)
-        ProjectionExitMenuPolicy.Option.SWITCH_PHONE -> ExitOption(R.string.switch_driver, R.drawable.ic_phone, Color.LTGRAY)
+            ExitOption(R.string.exit_dialog_end_stay_armed, R.drawable.ic_stop, getColor(OsR.color.os_text_soft))
+        ProjectionExitMenuPolicy.Option.PIP -> ExitOption(R.string.exit_dialog_pip, R.drawable.ic_pip, getColor(OsR.color.os_text_soft))
+        ProjectionExitMenuPolicy.Option.BACKGROUND -> ExitOption(R.string.td_go_to_dashboard, R.drawable.ic_home, getColor(OsR.color.os_text_soft))
+        ProjectionExitMenuPolicy.Option.SWITCH_PHONE -> ExitOption(R.string.switch_driver, R.drawable.ic_phone, getColor(OsR.color.os_text_soft))
     }
 
     private fun showExitDialog() {
@@ -2282,7 +2283,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         } else {
             this
         }
-        val builder = MaterialAlertDialogBuilder(dialogContext, R.style.DarkAlertDialog)
+        val builder = MaterialAlertDialogBuilder(dialogContext, R.style.DeckDialog)
         val dialogInflater = android.view.LayoutInflater.from(builder.context)
         val options = ProjectionExitMenuPolicy.options(
             ProjectionExitMenuPolicy.Input(

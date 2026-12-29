@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The night of the dashboard, with its light at the lower edge. -->
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <gradient android:angle="270" android:startColor="@color/os_night" android:centerColor="@color/os_night" android:centerY="0.85" android:endColor="@color/os_foot" />
+</shape>

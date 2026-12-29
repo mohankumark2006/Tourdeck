@@ -21,16 +21,16 @@
             android:layout_height="wrap_content"
             android:ellipsize="end"
             android:fontFamily="sans-serif-medium"
-            android:maxLines="1"
-            android:textColor="@color/td_text"
-            android:textSize="16sp" />
+            android:maxLines="2"
+            android:textColor="@color/os_text"
+            android:textSize="@dimen/os_text_title" />
         <TextView
             android:id="@+id/td_row_detail"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:ellipsize="end"
-            android:maxLines="1"
+            android:maxLines="2"
             android:textColor="@color/td_mode_text"
-            android:textSize="14sp" />
+            android:textSize="@dimen/os_text_label" />
     </LinearLayout>
 </FrameLayout>

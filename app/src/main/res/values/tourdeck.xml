@@ -1,13 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
-    <color name="td_background">#0B100F</color>
-    <color name="td_surface">#16201D</color>
-    <color name="td_line">#26332F</color>
-    <color name="td_text">#F1F6F4</color>
-    <color name="td_muted">#9DB0AA</color>
-    <color name="td_green">#16855F</color>
-    <color name="td_green_light">#4CC79A</color>
-    <color name="td_warn">#FFB74A</color>
 
     <string name="td_name" translatable="false">TOUR DECK</string>
     <string name="td_no_value" translatable="false">–</string>
@@ -130,11 +122,47 @@
     <string name="td_set_alert">km/h · set alert</string>
     <string name="td_limit">km/h · limit %1$d</string>
 
+    <!-- Styles for the screens made of Android views. Colours and sizes come from the dashboard's os_tokens.xml. -->
     <style name="TourdeckTheme" parent="AppTheme">
-        <item name="android:windowBackground">@color/td_background</item>
+        <item name="android:windowBackground">@drawable/td_background</item>
         <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
         <!-- Android's own launch screen: the launcher icon on the startup artwork's black. -->
         <item name="android:windowSplashScreenBackground" tools:targetApi="s">@android:color/black</item>
+        <item name="colorPrimary">@color/os_cyan</item>
+        <item name="colorAccent">@color/os_cyan</item>
+        <item name="android:colorAccent">@color/os_cyan</item>
+        <item name="colorControlActivated">@color/os_cyan</item>
+        <item name="colorControlNormal">@color/os_text_soft</item>
+        <item name="materialAlertDialogTheme">@style/DeckDialog</item>
+    </style>
+    <style name="TdPage">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:background">@drawable/td_background</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:paddingStart">48dp</item>
+        <item name="android:paddingEnd">48dp</item>
+        <item name="android:paddingTop">@dimen/os_space_xl</item>
+    </style>
+    <!-- Back, the title, and sometimes one more button. -->
+    <style name="TdBar">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:minHeight">@dimen/os_touch</item>
+    </style>
+    <style name="TdTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:layout_marginStart">16dp</item>
+        <item name="android:layout_marginEnd">16dp</item>
+        <item name="android:textColor">@color/os_text</item>
+        <item name="android:textSize">@dimen/os_text_display</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:accessibilityHeading" tools:targetApi="p">true</item>
     </style>
     <style name="TdRow">
         <item name="android:layout_width">match_parent</item>
@@ -147,76 +175,145 @@
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:textColor">@color/td_muted</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:maxLines">1</item>
+        <item name="android:layout_marginEnd">@dimen/os_space_xs</item>
+        <item name="android:textColor">@color/os_text_soft</item>
+        <item name="android:textSize">@dimen/os_text_label</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
     </style>
+    <!-- A number is never cut; its label gives way. -->
     <style name="TdValue">
         <item name="android:layout_width">wrap_content</item>
         <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/td_text</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:textColor">@color/os_text</item>
+        <item name="android:textSize">@dimen/os_text_title</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
         <item name="android:maxLines">1</item>
     </style>
-    <style name="TdPanelButton">
+    <style name="TdDetail">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/os_text_soft</item>
+        <item name="android:textSize">@dimen/os_text_label</item>
+    </style>
+    <style name="TdButton">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center</item>
+        <item name="android:minHeight">@dimen/os_touch</item>
+        <item name="android:paddingStart">@dimen/os_space_xl</item>
+        <item name="android:paddingEnd">@dimen/os_space_xl</item>
+        <item name="android:paddingTop">@dimen/os_space_xs</item>
+        <item name="android:paddingBottom">@dimen/os_space_xs</item>
+        <item name="android:textColor">@color/os_text</item>
+        <item name="android:textSize">@dimen/os_text_body</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">2</item>
+        <item name="android:ellipsize">end</item>
+        <item name="android:background">@drawable/td_button</item>
+    </style>
+    <!-- The one main action of a page. -->
+    <style name="TdButton.Primary">
+        <item name="android:textColor">@color/os_on_cyan</item>
+        <item name="android:textSize">@dimen/os_text_title</item>
+        <item name="android:minHeight">@dimen/os_touch_page</item>
+        <item name="android:background">@drawable/td_primary</item>
+    </style>
+    <!-- One of several beside each other: it shares the room when names are long. -->
+    <style name="TdBarButton" parent="TdButton">
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:paddingStart">16dp</item>
+        <item name="android:paddingEnd">16dp</item>
+    </style>
+    <style name="TdPanelButton" parent="TdButton">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:gravity">center</item>
-        <item name="android:textColor">@color/td_text</item>
-        <item name="android:textSize">14sp</item>
-        <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:background">@drawable/td_button</item>
-    </style>
-    <style name="TdTopButton">
-        <item name="android:layout_width">wrap_content</item>
-        <item name="android:layout_height">48dp</item>
-        <item name="android:gravity">center</item>
-        <item name="android:paddingStart">20dp</item>
-        <item name="android:paddingEnd">20dp</item>
-        <item name="android:textColor">@color/td_text</item>
-        <item name="android:textSize">15sp</item>
-        <item name="android:maxLines">1</item>
-        <item name="android:background">@drawable/td_button</item>
+        <item name="android:paddingStart">@dimen/os_space_xs</item>
+        <item name="android:paddingEnd">@dimen/os_space_xs</item>
+        <item name="android:textSize">@dimen/os_text_label</item>
     </style>
     <style name="TdField">
         <item name="android:layout_width">0dp</item>
         <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
-        <item name="android:layout_marginEnd">12dp</item>
+        <item name="android:layout_marginEnd">@dimen/os_space_card</item>
         <item name="android:paddingStart">16dp</item>
         <item name="android:paddingEnd">16dp</item>
-        <item name="android:background">@drawable/td_button</item>
-        <item name="android:textColor">@color/td_text</item>
-        <item name="android:textColorHint">@color/td_muted</item>
-        <item name="android:textSize">17sp</item>
+        <item name="android:minHeight">@dimen/os_touch_page</item>
+        <item name="android:background">@drawable/td_field</item>
+        <item name="android:textColor">@color/os_text</item>
+        <item name="android:textSize">@dimen/os_text_title</item>
+        <item name="android:textColorHint">@color/os_text_soft</item>
         <item name="android:maxLines">1</item>
-    </style>
-    <style name="TdStatLabel">
-        <item name="android:layout_width">match_parent</item>
-        <item name="android:layout_height">wrap_content</item>
-        <item name="android:textColor">@color/td_muted</item>
-        <item name="android:textSize">14sp</item>
     </style>
     <style name="TdStat">
         <item name="android:layout_width">match_parent</item>
         <item name="android:layout_height">wrap_content</item>
         <item name="android:layout_marginBottom">10dp</item>
-        <item name="android:textColor">@color/td_text</item>
-        <item name="android:textSize">24sp</item>
+        <item name="android:textColor">@color/os_text</item>
+        <item name="android:textSize">@dimen/os_text_display</item>
         <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:fontFeatureSettings">tnum</item>
     </style>
     <style name="TdMode">
         <item name="android:layout_width">0dp</item>
-        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_height">match_parent</item>
         <item name="android:layout_weight">1</item>
+        <item name="android:minHeight">@dimen/os_touch_page</item>
         <item name="android:gravity">center</item>
+        <item name="android:padding">@dimen/os_space_xs</item>
         <item name="android:textColor">@color/td_mode_text</item>
-        <item name="android:textSize">15sp</item>
+        <item name="android:textSize">@dimen/os_text_body</item>
         <item name="android:fontFamily">sans-serif-medium</item>
-        <item name="android:maxLines">1</item>
+        <item name="android:maxLines">3</item>
+        <item name="android:ellipsize">end</item>
         <item name="android:background">@drawable/td_mode</item>
+    </style>
+
+    <!-- Every dialog of TOUR DECK. -->
+    <style name="DeckDialog" parent="ThemeOverlay.Material3.MaterialAlertDialog">
+        <item name="colorSurface">@color/os_surface</item>
+        <item name="elevationOverlayEnabled">false</item>
+        <!-- Undoes the receiver's DarkAlertDialog, which lies below this one and would paint every view. -->
+        <item name="android:background">@android:color/transparent</item>
+        <item name="colorPrimary">@color/os_cyan</item>
+        <item name="colorOnPrimary">@color/os_on_cyan</item>
+        <item name="colorSecondary">@color/os_cyan</item>
+        <item name="android:colorAccent">@color/os_cyan</item>
+        <item name="colorControlActivated">@color/os_cyan</item>
+        <item name="colorControlNormal">@color/os_text_soft</item>
+        <item name="colorOnSurface">@color/os_text</item>
+        <item name="colorOnSurfaceVariant">@color/os_text_soft</item>
+        <item name="colorControlHighlight">@color/os_pressed</item>
+        <item name="android:textColorPrimary">@color/os_text</item>
+        <item name="alertDialogStyle">@style/DeckDialog.Window</item>
+        <item name="buttonBarPositiveButtonStyle">@style/DeckDialog.Yes</item>
+        <item name="buttonBarNegativeButtonStyle">@style/DeckDialog.No</item>
+    </style>
+    <style name="DeckDialog.Window" parent="MaterialAlertDialog.Material3">
+        <item name="backgroundTint">@color/os_surface</item>
+        <item name="shapeAppearance">@style/DeckDialog.Shape</item>
+        <item name="shapeAppearanceOverlay">@style/DeckDialog.Shape</item>
+    </style>
+    <style name="DeckDialog.Shape" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">@dimen/os_radius_panel</item>
+    </style>
+    <style name="DeckDialog.Yes" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:minHeight">@dimen/os_touch</item>
+        <item name="android:textColor">@color/os_on_cyan</item>
+        <item name="backgroundTint">@color/os_cyan</item>
+        <item name="cornerRadius">@dimen/os_radius_control</item>
+    </style>
+    <style name="DeckDialog.No" parent="Widget.Material3.Button.TextButton.Dialog">
+        <item name="android:minHeight">@dimen/os_touch</item>
+        <item name="android:layout_marginEnd">@dimen/os_space_m</item>
+        <item name="android:textColor">@color/os_text</item>
+        <item name="strokeColor">@color/os_edge</item>
+        <item name="strokeWidth">1dp</item>
+        <item name="cornerRadius">@dimen/os_radius_control</item>
     </style>
 </resources>

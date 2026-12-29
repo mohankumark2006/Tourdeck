@@ -21,9 +21,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.Matrix
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.PathEffect
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
@@ -31,8 +29,8 @@ import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import app.tourdeck.os.design.*
 
 private const val START = 141f
 private const val SWEEP = 258f
@@ -45,7 +43,7 @@ private const val MINOR = 4
 @Composable
 fun Speedometer(speed: Int?, hint: String, modifier: Modifier = Modifier) {
     val share = animateFloatAsState(
-        ((speed ?: 0) / DIAL_KMH).coerceIn(0f, 1f), tween(700, easing = FastOutSlowInEasing), label = "speed"
+        ((speed ?: 0) / DIAL_KMH).coerceIn(0f, 1f), tween(DeckMotion.GAUGE, easing = FastOutSlowInEasing), label = "speed"
     )
     Box(
         modifier.clearAndSetSemantics {
@@ -64,10 +62,10 @@ fun Speedometer(speed: Int?, hint: String, modifier: Modifier = Modifier) {
             else Modifier.offset(y = (side * 0.335f).toInt().u).size(300.u, 106.u)
         )
         if (speed != null) DeckText(
-            "km/h", 38, Modifier.offset(y = (side * 0.645f).toInt().u), italic = true
+            "km/h", DeckType.Unit, Modifier.offset(y = (side * 0.645f).toInt().u)
         ) else DeckText(
-            hint, 27, Modifier.offset(y = (side * 0.655f).toInt().u).fillMaxWidth(0.6f), Deck.Warning,
-            FontWeight.SemiBold, 2, TextAlign.Center
+            hint, DeckType.Body, Modifier.offset(y = (side * 0.655f).toInt().u).fillMaxWidth(0.6f), Deck.Warning, 2,
+            TextAlign.Center
         )
     }
 }
@@ -79,17 +77,17 @@ private fun Dial(modifier: Modifier) {
         val r = size.minDimension / 2
         val c = Offset(size.width / 2, size.height / 2)
         val dark = Brush.radialGradient(
-            0f to Color(0xFF02080C), 0.72f to Color(0xFF02070B), 0.95f to Color(0xFF04141C), 1f to Color.Transparent,
+            0f to DeckArt.DialMiddle, 0.72f to DeckArt.DialBody, 0.95f to DeckArt.DialRim, 1f to Color.Transparent,
             center = c, radius = r
         )
         val foot = Brush.radialGradient(
-            listOf(Color(0x6600B8D9), Color.Transparent), Offset(c.x, c.y + r), r * 0.62f
+            listOf(DeckArt.Sheen.copy(alpha = 0.4f), Color.Transparent), Offset(c.x, c.y + r), r * 0.62f
         )
         val ring = Brush.verticalGradient(
-            0f to Deck.Cyan, 0.3f to Deck.Edge, 0.7f to Deck.Edge.copy(alpha = 0.5f), 0.9f to Deck.Cyan, 1f to Color.White
+            0f to Deck.Cyan, 0.3f to Deck.Edge, 0.7f to Deck.Edge.copy(alpha = 0.5f), 0.9f to Deck.Cyan, 1f to Deck.Text
         )
         val rock = Brush.verticalGradient(
-            listOf(Color(0xFF17485A), Color(0xFF061C26), Color.Transparent), c.y + r * 0.58f, c.y + r * 0.86f
+            listOf(DeckArt.RockTop, DeckArt.RockLow, Color.Transparent), c.y + r * 0.58f, c.y + r * 0.86f
         )
         val ridge = Path().apply {
             RIDGE.forEachIndexed { i, (x, y) ->
@@ -120,7 +118,7 @@ private fun Dial(modifier: Modifier) {
                 drawCircle(ring, r * 0.968f, c, alpha, Stroke(r * width))
             }
             dialArc(c, r, SWEEP, Brush.linearGradient(
-                listOf(Color(0xFF0A3240), Color(0xFF0B5A7C), Color(0xFF0C7FB0)), Offset(c.x, c.y - r), Offset(c.x + r, c.y + r)
+                DeckArt.DialRest, Offset(c.x, c.y - r), Offset(c.x + r, c.y + r)
             ))
             clipPath(inside) {
                 drawPath(mountain, rock)
@@ -143,7 +141,7 @@ private fun DrawScope.drawSpeed(share: Float) {
     val c = center
     if (share > 0.002f) {
         val cyan = Brush.radialGradient(
-            0.78f to Color(0xFF00C2E8), 0.9f to Deck.Cyan, 1f to Color(0xFF7CF6FF), center = c, radius = r * 0.93f
+            0.78f to DeckArt.DialInner, 0.9f to Deck.Cyan, 1f to DeckArt.DialOuter, center = c, radius = r * 0.93f
         )
         dialArc(c, r, SWEEP * share, cyan, 0.2f, 0.12f)
         dialArc(c, r, SWEEP * share, cyan)
@@ -153,10 +151,10 @@ private fun DrawScope.drawSpeed(share: Float) {
         val reached = i <= share * MAJOR * MINOR
         rotate(START + SWEEP * i / (MAJOR * MINOR), c) {
             if (major) {
-                drawLine(if (reached) Color.White else Color(0xFF9CC7D6), Offset(c.x + r * 0.8f, c.y), Offset(c.x + r * 0.925f, c.y), r * 0.013f)
+                drawLine(if (reached) Deck.Text else DeckArt.TickRest, Offset(c.x + r * 0.8f, c.y), Offset(c.x + r * 0.925f, c.y), r * 0.013f)
                 drawLine(Deck.Cyan, Offset(c.x + r * 0.705f, c.y), Offset(c.x + r * 0.775f, c.y), r * 0.011f, alpha = 0.75f)
             } else {
-                drawLine(if (reached) Color(0x55003A4A) else Color(0x66021018), Offset(c.x + r * 0.8f, c.y), Offset(c.x + r * 0.925f, c.y), r * 0.008f)
+                drawLine(if (reached) DeckArt.NotchReached else DeckArt.NotchRest, Offset(c.x + r * 0.8f, c.y), Offset(c.x + r * 0.925f, c.y), r * 0.008f)
             }
         }
     }
@@ -172,73 +170,4 @@ private val FACETS = listOf(
     (0f to 0.57f) to (0.03f to 0.70f), (0.03f to 0.70f) to (-0.05f to 0.80f), (0.03f to 0.70f) to (0.10f to 0.80f),
     (-0.17f to 0.63f) to (-0.14f to 0.74f), (-0.14f to 0.74f) to (-0.22f to 0.82f), (0.17f to 0.64f) to (0.19f to 0.75f),
     (0.19f to 0.75f) to (0.28f to 0.82f), (-0.32f to 0.66f) to (-0.33f to 0.78f), (0.33f to 0.675f) to (0.35f to 0.79f)
-)
-
-/**
- * The wide slanted digits of the design. Drawn, because no font on every phone has them; each digit is as wide as
- * the next, so the number does not jump about.
- */
-@Composable
-fun SpeedDigits(text: String, color: Color, modifier: Modifier) {
-    Spacer(modifier.drawWithCache {
-        val h = size.height
-        val cell = CELL * h
-        val gap = 0.1f * h
-        val width = text.length * cell + (text.length - 1) * gap
-        val lean = LEAN * h
-        val lines = Path()
-        val sharp = Path()
-        text.forEachIndexed { i, char ->
-            val x = (size.width - width) / 2 + i * (cell + gap)
-            DIGITS[char].orEmpty().forEachIndexed { number, stroke ->
-                // The upper left of a 5 is square, or it would be an S.
-                val into = if (char == '5' && number == 0) sharp else lines
-                val closed = stroke.size > 2 && stroke.first() == stroke.last()
-                stroke.dropLast(if (closed) 1 else 0).forEachIndexed { n, (px, py) ->
-                    val at = Offset(x + px * h, py * h)
-                    if (n == 0) into.moveTo(at.x, at.y) else into.lineTo(at.x, at.y)
-                }
-                if (closed) into.close()
-            }
-        }
-        // Leans around the middle, so the number stays centred.
-        val slant = Matrix().apply {
-            values[Matrix.SkewX] = -LEAN
-            values[Matrix.TranslateX] = lean / 2
-        }
-        val style = Stroke(THICK * h, pathEffect = PathEffect.cornerPathEffect(0.17f * h))
-        onDrawBehind {
-            drawContext.canvas.save()
-            drawContext.canvas.concat(slant)
-            drawPath(lines, color, style = style)
-            drawPath(sharp, color, style = Stroke(THICK * h))
-            drawContext.canvas.restore()
-        }
-    })
-}
-
-private const val CELL = 0.8f
-private const val THICK = 0.2f
-private const val LEAN = 0.2f
-private const val L = 0.1f
-private const val R = 0.7f
-private const val T = 0.1f
-private const val M = 0.49f
-private const val B = 0.9f
-
-private val DIGITS: Map<Char, List<List<Pair<Float, Float>>>> = mapOf(
-    '0' to listOf(listOf(0.4f to T, R to T, R to B, L to B, L to T, 0.4f to T)),
-    '1' to listOf(listOf(0.18f to T, 0.48f to T, 0.48f to 1f)),
-    '2' to listOf(listOf(0.02f to T, R to T, R to M, L to M, L to B, 0.8f to B)),
-    '3' to listOf(listOf(0.02f to T, R to T, R to B, 0f to B), listOf(0.18f to M, R to M)),
-    '4' to listOf(listOf(L to 0f, L to 0.62f, 0.8f to 0.62f), listOf(0.6f to 0.3f, 0.6f to 1f)),
-    '5' to listOf(listOf(0.78f to T, L to T, L to 0.5f), listOf(0f to M, R to M, R to B, 0f to B)),
-    '6' to listOf(listOf(0.74f to T, L to T, L to B, R to B, R to M, L to M)),
-    '7' to listOf(listOf(0f to T, 0.74f to T, 0.3f to 1f)),
-    '8' to listOf(
-        listOf(0.4f to T, 0.67f to T, 0.67f to M, 0.13f to M, 0.13f to T, 0.4f to T),
-        listOf(0.4f to M, R to M, R to B, L to B, L to M, 0.4f to M)
-    ),
-    '9' to listOf(listOf(0.06f to B, R to B, R to T, L to T, L to M, R to M)),
-    '-' to listOf(listOf(0.12f to M, 0.68f to M))
 )

@@ -1,31 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/td_background"
-    android:orientation="vertical"
-    android:paddingStart="48dp"
-    android:paddingTop="20dp"
-    android:paddingEnd="48dp">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:gravity="center_vertical">
-        <TextView android:id="@+id/td_back" style="@style/TdTopButton" android:text="@string/td_back" />
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/td_fuel_title"
-            android:textColor="@color/td_text"
-            android:textSize="22sp" />
+    style="@style/TdPage">
+    <LinearLayout style="@style/TdBar">
+        <TextView android:id="@+id/td_back" style="@style/TdButton" android:text="@string/td_back" />
+        <TextView style="@style/TdTitle" android:text="@string/td_fuel_title" />
     </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="56dp"
+        android:layout_height="wrap_content"
         android:layout_marginTop="16dp"
+        android:minHeight="@dimen/os_touch_page"
         android:gravity="center_vertical">
         <EditText
             android:id="@+id/td_odometer"
@@ -57,37 +41,34 @@
             android:paddingEnd="0dp"
             android:checked="true"
             android:text="@string/td_full"
-            android:textColor="@color/td_text"
-            android:textSize="15sp" />
+            android:textColor="@color/os_text"
+            android:textSize="@dimen/os_text_body" />
         <TextView
             android:id="@+id/td_save"
-            android:layout_width="wrap_content"
+            style="@style/TdButton.Primary"
             android:layout_height="match_parent"
             android:layout_marginStart="12dp"
-            android:background="@drawable/td_primary"
-            android:fontFamily="sans-serif-medium"
-            android:gravity="center"
-            android:paddingStart="28dp"
-            android:paddingEnd="28dp"
-            android:text="@string/td_save"
-            android:textColor="@color/td_text"
-            android:textSize="17sp" />
+            android:text="@string/td_save" />
     </LinearLayout>
     <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:layout_marginTop="16dp"
         android:baselineAligned="false">
-        <LinearLayout
+        <ScrollView
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="2"
+            android:scrollbars="none">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
             android:orientation="vertical">
-            <TextView style="@style/TdStatLabel" android:text="@string/td_mileage" />
+            <TextView style="@style/TdDetail" android:text="@string/td_mileage" />
             <TextView android:id="@+id/td_mileage" style="@style/TdStat" />
-            <TextView style="@style/TdStatLabel" android:text="@string/td_cost_km" />
+            <TextView style="@style/TdDetail" android:text="@string/td_cost_km" />
             <TextView android:id="@+id/td_cost_km" style="@style/TdStat" />
-            <TextView style="@style/TdStatLabel" android:text="@string/td_spent" />
+            <TextView style="@style/TdDetail" android:text="@string/td_spent" />
             <TextView android:id="@+id/td_spent" style="@style/TdStat" />
             <TextView
                 android:id="@+id/td_fuel_hint"
@@ -95,9 +76,10 @@
                 android:layout_height="wrap_content"
                 android:layout_marginEnd="20dp"
                 android:text="@string/td_fuel_hint"
-                android:textColor="@color/td_muted"
-                android:textSize="14sp" />
+                android:textColor="@color/os_text_soft"
+                android:textSize="@dimen/os_text_label" />
         </LinearLayout>
+        </ScrollView>
         <ListView
             android:id="@+id/td_fills"
             android:layout_width="0dp"

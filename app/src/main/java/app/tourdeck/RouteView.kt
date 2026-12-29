@@ -1,5 +1,6 @@
 package app.tourdeck
 
+import app.tourdeck.os.R as OsR
 import android.content.Context
 import android.graphics.Canvas
 import android.graphics.Paint
@@ -14,14 +15,14 @@ import kotlin.math.min
 /** The shape of a trip, north up, with numbered stops. */
 class RouteView(context: Context, attrs: AttributeSet?) : View(context, attrs) {
     private val dp = resources.displayMetrics.density
-    private val line = paint(R.color.td_green_light).apply {
+    private val line = paint(OsR.color.os_cyan).apply {
         style = Paint.Style.STROKE; strokeWidth = 4 * dp
         strokeJoin = Paint.Join.ROUND; strokeCap = Paint.Cap.ROUND
     }
-    private val end = paint(R.color.td_text)
-    private val hole = paint(R.color.td_background)
-    private val stop = paint(R.color.td_warn)
-    private val number = paint(R.color.td_background).apply {
+    private val end = paint(OsR.color.os_text)
+    private val hole = paint(OsR.color.os_night)
+    private val stop = paint(OsR.color.os_warning)
+    private val number = paint(OsR.color.os_night).apply {
         textSize = 12 * dp; textAlign = Paint.Align.CENTER; isFakeBoldText = true
     }
     private val path = Path()

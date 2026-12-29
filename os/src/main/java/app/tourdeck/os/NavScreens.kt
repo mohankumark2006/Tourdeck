@@ -2,37 +2,31 @@ package app.tourdeck.os
 
 import android.text.format.DateFormat
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
+import app.tourdeck.os.design.*
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 import java.util.Date
+
+private sealed interface Found {
+    data object Nothing : Found
+    data object Searching : Found
+    data object NoInternet : Found
+    class Places(val list: List<Place>) : Found
+}
 
 @Composable
 fun SearchScreen(modifier: Modifier, onClose: () -> Unit) {
@@ -40,52 +34,45 @@ fun SearchScreen(modifier: Modifier, onClose: () -> Unit) {
     val keyboard = LocalSoftwareKeyboardController.current
     val focus = remember { FocusRequester() }
     var text by remember { mutableStateOf("") }
-    var status by remember { mutableStateOf("") }
-    var places by remember { mutableStateOf(emptyList<Place>()) }
+    var found by remember { mutableStateOf<Found>(Found.Nothing) }
     LaunchedEffect(Unit) { focus.requestFocus() }
 
     fun search() {
-        if (text.isBlank()) return
+        if (text.isBlank() || found == Found.Searching) return
         keyboard?.hide()
-        places = emptyList()
-        status = "Searching"
+        found = Found.Searching
         scope.launch {
-            try {
-                places = MapServices.search(text.trim(), Drive.location?.let { Point(it.latitude, it.longitude) })
-                status = if (places.isEmpty()) "Nothing found" else ""
+            found = try {
+                Found.Places(MapServices.search(text.trim(), Drive.location?.let { Point(it.latitude, it.longitude) }))
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
-                status = "Search needs an internet connection"
+                Found.NoInternet
             }
         }
     }
 
-    Column(modifier.padding(12.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            OutlinedTextField(
-                text, { text = it }, Modifier.weight(1f).focusRequester(focus),
-                textStyle = TextStyle(color = Color.White, fontSize = 22.sp),
-                placeholder = { Text("Where to?", fontSize = 22.sp) },
-                singleLine = true, shape = RoundedCornerShape(20.dp),
-                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
-                keyboardActions = KeyboardActions(onSearch = { search() })
-            )
-            BigButton("Search", Modifier.height(56.dp)) { search() }
-            BigButton("Close", Modifier.height(56.dp), onClose)
+    Column(modifier.padding(DeckSpace.CARD.u), Arrangement.spacedBy(DeckSpace.M.u)) {
+        Row(horizontalArrangement = Arrangement.spacedBy(DeckSpace.M.u), verticalAlignment = Alignment.CenterVertically) {
+            DeckSearchField(text, { text = it }, "Where to?", Modifier.weight(1f).focusRequester(focus)) { search() }
+            val button = Modifier.heightIn(min = DeckSize.TOUCH_PAGE.dp)
+            DeckButton("Search", button, DeckKind.Primary, enabled = text.isNotBlank(), loading = found == Found.Searching) { search() }
+            DeckButton("Close", button, onTap = onClose)
         }
-        if (status.isNotEmpty()) Text(status, Modifier.padding(16.dp), Deck.TextSoft, fontSize = 20.sp)
-        LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            items(places) { place ->
-                Column(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(20.dp)).background(Deck.Surface)
-                        .clickable {
-                            Nav.plan(place)
-                            onClose()
-                        }.padding(16.dp)
-                ) {
-                    Text(place.name, color = Color.White, fontSize = 20.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                    Text(place.detail, color = Deck.TextSoft, fontSize = 16.sp, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        when (val now = found) {
+            Found.Nothing -> Unit
+            Found.Searching -> DeckMessage("Searching", Modifier.fillMaxWidth(), loading = true)
+            Found.NoInternet -> DeckMessage(
+                "Search needs an internet connection", Modifier.fillMaxWidth(), tone = DeckTone.Warning, action = "Try again"
+            ) { search() }
+            is Found.Places -> if (now.list.isEmpty()) DeckMessage(
+                "Nothing found", Modifier.fillMaxWidth(), "Try another name, or add the town.", R.drawable.os_ic_search
+            ) else LazyColumn(verticalArrangement = Arrangement.spacedBy(DeckSpace.S.u)) {
+                items(now.list) { place ->
+                    DeckListRow(place.name, place.detail, tapLabel = "Show the route") {
+                        Nav.plan(place)
+                        onClose()
+                    }
                 }
             }
         }
@@ -141,80 +128,76 @@ private fun angle(modifier: String) = when (modifier) {
 fun BoxScope.NavOverlay(full: Boolean, onSearch: () -> Unit, onOpen: () -> Unit) {
     val context = LocalContext.current
     val width = if (full) Modifier.widthIn(max = 760.u).fillMaxWidth() else Modifier.fillMaxWidth()
-    val top = Modifier.align(Alignment.TopStart).padding(20.u).then(width)
-    val bottom = Modifier.align(Alignment.BottomStart).padding(16.u).then(width)
+    val top = Modifier.align(Alignment.TopStart).padding(DeckSpace.L.u).then(width)
+    val bottom = Modifier.align(Alignment.BottomStart).padding(DeckSpace.M.u).then(width)
+    val open = if (full) null else onOpen
     val advice = advice(Drive.gps)
     if (advice == null) {
-        MapCard(top.clickable(onClickLabel = "Search", onClick = onSearch)) {
-            Icon(painterResource(R.drawable.os_ic_search), null, Modifier.size(52.u), Deck.Cyan)
+        MapCard(top, "Search", onSearch) {
+            Icon(painterResource(R.drawable.os_ic_search), null, Modifier.size(DeckSize.ICON.u), Deck.Cyan)
             Column {
-                DeckText("Where to?", 36, weight = FontWeight.SemiBold)
-                DeckText("No active route", 25, color = Deck.TextSoft)
+                DeckText("Where to?", DeckType.Title)
+                DeckText("No active route", DeckType.Label, lines = 2)
             }
         }
         return
     }
     val color = if (advice.warning) Deck.Warning else Deck.Text
-    MapCard(if (full) top else top.clickable(onClickLabel = "Open navigation", onClick = onOpen)) {
-        Icon(painterResource(advice.icon), null, Modifier.size(76.u).rotate(advice.angle), color)
+    MapCard(top, "Open navigation", open) {
+        Icon(painterResource(advice.icon), null, Modifier.size(DeckSize.ICON_LARGE.u).rotate(advice.angle), color)
         Column {
-            DeckText(advice.big, 40, color = color, weight = FontWeight.SemiBold)
-            DeckText(advice.small, 27, lines = 2)
+            DeckText(advice.big, DeckType.Number, color = color, lines = 2)
+            // The card grows with a long street name.
+            DeckText(advice.small, DeckType.Body, lines = 3)
         }
     }
     when (Nav.phase) {
         Nav.Phase.Idle -> Unit
-        Nav.Phase.Loading -> Choices(bottom) { Choice("Cancel", false) { Nav.stop() } }
+        Nav.Phase.Loading -> Choices(bottom) { Choice("Cancel") { Nav.stop() } }
         Nav.Phase.Preview -> Choices(bottom) {
-            Choice("Cancel", false) { Nav.stop() }
-            if (Nav.route != null) Choice("Start", true) { Nav.start(context) }
-            else Choice("Retry", true) { Nav.place?.let(Nav::plan) }
+            Choice("Cancel") { Nav.stop() }
+            if (Nav.route != null) Choice("Start", DeckKind.Primary) { Nav.start(context) }
+            else Choice("Retry", DeckKind.Primary) { Nav.place?.let(Nav::plan) }
         }
-        Nav.Phase.Arrived -> Choices(bottom) { Choice("Done", true) { Nav.stop() } }
-        Nav.Phase.Driving -> MapCard(if (full) bottom else bottom.clickable(onClickLabel = "Open navigation", onClick = onOpen)) {
+        Nav.Phase.Arrived -> Choices(bottom) { Choice("Done", DeckKind.Primary) { Nav.stop() } }
+        Nav.Phase.Driving -> MapCard(bottom, "Open navigation", open) {
             Column(Modifier.weight(1f)) {
                 // Without a position nobody knows when.
                 val known = Drive.gps == Drive.Gps.Live
                 val arrival = Date(System.currentTimeMillis() + (Nav.secondsLeft * 1000).toLong())
                 Row {
-                    DeckText("ETA", 28, Modifier.alignByBaseline().padding(end = 14.u))
+                    DeckText("ETA", DeckType.Body, Modifier.alignByBaseline().padding(end = DeckSpace.S.u))
                     DeckText(
-                        if (known) DateFormat.getTimeFormat(context).format(arrival) else "--:--", 36, Modifier.alignByBaseline(),
-                        weight = FontWeight.SemiBold
+                        if (known) DateFormat.getTimeFormat(context).format(arrival) else "--:--", DeckType.Title,
+                        Modifier.alignByBaseline()
                     )
                 }
                 DeckText(
-                    if (known) "${durationText(Nav.secondsLeft)}  •  ${distanceText(Nav.metresLeft)}" else "Waiting for GPS", 28
+                    if (known) "${durationText(Nav.secondsLeft)}  •  ${distanceText(Nav.metresLeft)}" else "Waiting for GPS",
+                    DeckType.Body, lines = 2
                 )
             }
-            Spacer(Modifier.size(1.dp, 76.u).background(Deck.Edge))
-            if (full) Choice("End", false) { Nav.stop() }
-            else Icon(painterResource(R.drawable.os_ic_pin), null, Modifier.size(50.u), Deck.Text)
+            Spacer(Modifier.size(DeckSize.Line, DeckSize.ICON_LARGE.u).background(Deck.Edge))
+            if (full) DeckButton("End", Modifier.widthIn(min = 160.u)) { Nav.stop() }
+            else Icon(painterResource(R.drawable.os_ic_pin), null, Modifier.size(DeckSize.ICON.u), Deck.Text)
         }
     }
 }
 
 @Composable
-private fun MapCard(modifier: Modifier, content: @Composable RowScope.() -> Unit) {
-    val shape = RoundedCornerShape(26.u)
-    Row(
-        // Solid enough to read over any map.
-        modifier.heightIn(min = 118.u).background(Deck.SurfaceLow, shape).deckPanel(26.u)
-            .padding(horizontal = 26.u, vertical = 12.u),
-        Arrangement.spacedBy(24.u), Alignment.CenterVertically, content
-    )
-}
+private fun MapCard(modifier: Modifier, tapLabel: String, onTap: (() -> Unit)?, content: @Composable RowScope.() -> Unit) =
+    // Solid enough to read over any map.
+    DeckCard(modifier.background(Deck.SurfaceLow, deckShape(DeckRadius.CONTROL)), DeckRadius.CONTROL, tapLabel, onTap) {
+        Row(
+            Modifier.fillMaxWidth().heightIn(min = 118.u).padding(horizontal = DeckSpace.CARD.u, vertical = DeckSpace.S.u),
+            Arrangement.spacedBy(DeckSpace.CARD.u), Alignment.CenterVertically, content
+        )
+    }
 
 @Composable
 private fun Choices(modifier: Modifier, content: @Composable RowScope.() -> Unit) =
-    Row(modifier, Arrangement.spacedBy(16.u), content = content)
+    Row(modifier, Arrangement.spacedBy(DeckSpace.M.u), content = content)
 
 @Composable
-private fun RowScope.Choice(label: String, main: Boolean, onClick: () -> Unit) {
-    val shape = RoundedCornerShape(26.u)
-    Box(
-        Modifier.weight(1f).heightIn(min = maxOf(52.dp, 104.u)).clip(shape).background(if (main) Deck.Cyan else Deck.Raised)
-            .border(1.dp, if (main) Deck.Cyan else Deck.Edge, shape).clickable(onClick = onClick),
-        Alignment.Center
-    ) { DeckText(label, 36, color = if (main) Color.Black else Deck.Text, weight = FontWeight.Bold) }
-}
+private fun RowScope.Choice(label: String, kind: DeckKind = DeckKind.Secondary, onTap: () -> Unit) =
+    DeckButton(label, Modifier.weight(1f).heightIn(min = maxOf(DeckSize.TOUCH_PAGE.dp, 104.u)), kind, onTap = onTap)

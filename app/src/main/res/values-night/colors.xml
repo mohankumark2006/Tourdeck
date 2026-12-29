@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="setting_background_color">#0B100F</color>
+    <color name="setting_background_color">@color/os_night</color>
     <color name="primary_dark">#000000</color>
     <color name="divider_color">#1FFFFFFF</color>
     <color name="adaptive_text_color">#FFFFFF</color>
@@ -12,34 +12,34 @@
     <color name="onb_audio_chip_bg">#1D3A2F</color>
     <color name="onb_audio_chip_text">#A5D6A7</color>
 
-    <color name="md_surface">#0B100F</color>
-    <color name="md_surface_container">#16201D</color>
-    <color name="md_surface_container_high">#1D2A26</color>
-    <color name="md_surface_container_highest">#26332F</color>
-    <color name="md_on_surface">#F1F6F4</color>
-    <color name="md_on_surface_variant">#B4C4BF</color>
-    <color name="md_outline">#7F938D</color>
-    <color name="md_outline_variant">#34443F</color>
-    <color name="md_primary">#4CC79A</color>
-    <color name="md_on_primary">#06281C</color>
-    <color name="md_secondary_container">#1F4637</color>
-    <color name="md_on_secondary_container">#C9F2E0</color>
+    <color name="md_surface">@color/os_night</color>
+    <color name="md_surface_container">@color/os_surface</color>
+    <color name="md_surface_container_high">@color/os_raised</color>
+    <color name="md_surface_container_highest">@color/os_track</color>
+    <color name="md_on_surface">@color/os_text</color>
+    <color name="md_on_surface_variant">@color/os_text_soft</color>
+    <color name="md_outline">@color/os_edge</color>
+    <color name="md_outline_variant">@color/os_track</color>
+    <color name="md_primary">@color/os_cyan</color>
+    <color name="md_on_primary">@color/os_on_cyan</color>
+    <color name="md_secondary_container">#0F3440</color>
+    <color name="md_on_secondary_container">#C9F6FF</color>
 
     <!-- Home screen at night: neutral surfaces, the connection color only as an accent. -->
-    <color name="home_panel">#121A18</color>
-    <color name="home_panel_stroke">#26332F</color>
-    <color name="home_tile">#16201D</color>
-    <color name="home_tile_pressed">#1D2A26</color>
-    <color name="home_tile_stroke">#26332F</color>
-    <color name="home_slot_stroke">#34443F</color>
-    <color name="home_text">#F1F6F4</color>
-    <color name="home_text_muted">#9DB0AA</color>
-    <color name="home_apps_tile">#16201D</color>
-    <color name="home_apps_tile_pressed">#1D2A26</color>
-    <color name="home_apps_icon">#4CC79A</color>
-    <color name="home_usb">#4CC79A</color>
-    <color name="home_wifi">#4CC79A</color>
-    <color name="home_self">#4CC79A</color>
-    <color name="home_monochrome">#9DB0AA</color>
+    <color name="home_panel">@color/os_surface_low</color>
+    <color name="home_panel_stroke">@color/os_track</color>
+    <color name="home_tile">@color/os_surface</color>
+    <color name="home_tile_pressed">@color/os_raised</color>
+    <color name="home_tile_stroke">@color/os_track</color>
+    <color name="home_slot_stroke">@color/os_track</color>
+    <color name="home_text">@color/os_text</color>
+    <color name="home_text_muted">@color/os_text_soft</color>
+    <color name="home_apps_tile">@color/os_surface</color>
+    <color name="home_apps_tile_pressed">@color/os_raised</color>
+    <color name="home_apps_icon">@color/os_cyan</color>
+    <color name="home_usb">@color/os_cyan</color>
+    <color name="home_wifi">@color/os_cyan</color>
+    <color name="home_self">@color/os_cyan</color>
+    <color name="home_monochrome">@color/os_text_soft</color>
     <color name="home_countdown_ring">#66E6E8EB</color>
 </resources>

@@ -1,26 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/td_background"
-    android:orientation="vertical"
-    android:paddingStart="48dp"
-    android:paddingTop="20dp"
-    android:paddingEnd="48dp">
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:gravity="center_vertical">
-        <TextView android:id="@+id/td_back" style="@style/TdTopButton" android:text="@string/td_back" />
-        <TextView
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="16dp"
-            android:layout_weight="1"
-            android:fontFamily="sans-serif-medium"
-            android:text="@string/td_settings"
-            android:textColor="@color/td_text"
-            android:textSize="22sp" />
+    style="@style/TdPage">
+    <LinearLayout style="@style/TdBar">
+        <TextView android:id="@+id/td_back" style="@style/TdButton" android:text="@string/td_back" />
+        <TextView style="@style/TdTitle" android:text="@string/td_settings" />
     </LinearLayout>
     <ScrollView
         android:layout_width="match_parent"
@@ -43,13 +26,13 @@
                 android:layout_height="wrap_content"
                 android:layout_marginBottom="16dp"
                 android:text="@string/td_set_note"
-                android:textColor="@color/td_muted"
-                android:textSize="14sp" />
+                android:textColor="@color/os_text_soft"
+                android:textSize="@dimen/os_text_label" />
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content">
-                <TextView android:id="@+id/td_open_aa" style="@style/TdTopButton" android:text="@string/td_server_action" />
-                <TextView android:id="@+id/td_about" style="@style/TdTopButton" android:layout_marginStart="8dp" android:text="@string/td_about" />
+                <TextView android:id="@+id/td_open_aa" style="@style/TdButton" android:text="@string/td_server_action" />
+                <TextView android:id="@+id/td_about" style="@style/TdButton" android:layout_marginStart="8dp" android:text="@string/td_about" />
             </LinearLayout>
         </LinearLayout>
     </ScrollView>

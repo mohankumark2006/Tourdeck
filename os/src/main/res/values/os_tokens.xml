@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The design tokens for screens made of Android views. Same values as DeckTokens.kt; DeckTokensTest compares the two. -->
+<resources>
+    <!-- Behind everything. -->
+    <color name="os_night">#FF010508</color>
+    <!-- The lower edge of the background. -->
+    <color name="os_foot">#FF04202B</color>
+    <!-- Panels. -->
+    <color name="os_surface">#FF07131A</color>
+    <color name="os_surface_low">#FF03090D</color>
+    <!-- Buttons and fields. -->
+    <color name="os_raised">#FF10222B</color>
+    <!-- Selection, progress, the one main action. -->
+    <color name="os_cyan">#FF00E5FF</color>
+    <!-- Outlines; carries white text. -->
+    <color name="os_edge">#FF2B7C93</color>
+    <color name="os_text">#FFFFFFFF</color>
+    <color name="os_text_soft">#FFA9BCC6</color>
+    <!-- Disabled or unknown. -->
+    <color name="os_off">#FF4A5B64</color>
+    <color name="os_on_cyan">#FF000000</color>
+    <!-- Dividers. -->
+    <color name="os_track">#FF33464F</color>
+    <color name="os_good">#FF1E8E4E</color>
+    <color name="os_warning">#FFFFB300</color>
+    <color name="os_error">#FFFF5252</color>
+    <color name="os_selected">#2400E5FF</color>
+    <color name="os_pressed">#3800E5FF</color>
+
+    <!-- Design pixels at the size of a usual phone, about half a dp each. -->
+    <dimen name="os_radius_control">12dp</dimen>
+    <dimen name="os_radius_panel">18dp</dimen>
+    <dimen name="os_space_xs">4dp</dimen>
+    <dimen name="os_space_s">6dp</dimen>
+    <dimen name="os_space_m">8dp</dimen>
+    <dimen name="os_space_card">12dp</dimen>
+    <dimen name="os_space_xl">20dp</dimen>
+    <dimen name="os_touch">48dp</dimen>
+    <dimen name="os_touch_page">56dp</dimen>
+    <dimen name="os_text_display">26sp</dimen>
+    <dimen name="os_text_heading">20sp</dimen>
+    <dimen name="os_text_title">17sp</dimen>
+    <dimen name="os_text_body">15sp</dimen>
+    <dimen name="os_text_label">14sp</dimen>
+</resources>

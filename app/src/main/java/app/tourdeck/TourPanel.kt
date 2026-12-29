@@ -1,5 +1,6 @@
 package app.tourdeck
 
+import app.tourdeck.os.R as OsR
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -98,7 +99,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
     }
 
     private fun confirmNewTrip() {
-        MaterialAlertDialogBuilder(activity, R.style.DarkAlertDialog)
+        MaterialAlertDialogBuilder(activity, R.style.DeckDialog)
             .setTitle(R.string.td_new_trip_title)
             .setMessage(R.string.td_new_trip_message)
             .setNegativeButton(R.string.cancel, null)
@@ -114,7 +115,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
             if (it == 0) activity.getString(R.string.td_off) else activity.getString(R.string.td_kmh_value, it)
         }
         val now = SpeedAlert.LIMITS.indexOf(SpeedAlert.limit(activity))
-        MaterialAlertDialogBuilder(activity, R.style.DarkAlertDialog)
+        MaterialAlertDialogBuilder(activity, R.style.DeckDialog)
             .setTitle(R.string.td_speed_alert_title)
             .setSingleChoiceItems(names.toTypedArray(), now) { dialog, which ->
                 SpeedAlert.setLimit(activity, SpeedAlert.LIMITS[which])
@@ -133,15 +134,15 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         val limit = SpeedAlert.limit(activity)
         val tooFast = limit != 0 && kmh != null && kmh > limit
         set(speed, kmh?.toString() ?: activity.getString(R.string.td_no_value))
-        speed.setTextColor(color(if (tooFast) R.color.td_warn else R.color.td_text))
+        speed.setTextColor(color(if (tooFast) OsR.color.os_warning else OsR.color.os_text))
         set(unit, if (limit == 0) activity.getString(R.string.td_set_alert) else activity.getString(R.string.td_limit, limit))
-        unit.setTextColor(color(if (tooFast) R.color.td_warn else R.color.td_green_light))
+        unit.setTextColor(color(if (tooFast) OsR.color.os_warning else OsR.color.os_cyan))
         set(trip, km(activity, Trip.metres))
         set(driving, duration(activity, Trip.movingMs))
         set(average, activity.getString(R.string.td_kmh_value, Trip.averageKmh))
         val left = Trip.untilBreakMs
         set(breakIn, if (left <= 0) activity.getString(R.string.td_break_now) else duration(activity, left))
-        breakIn.setTextColor(color(if (left <= 0) R.color.td_warn else R.color.td_text))
+        breakIn.setTextColor(color(if (left <= 0) OsR.color.os_warning else OsR.color.os_text))
         if (ticks++ % 30 == 0) refreshBattery()
     }
 
@@ -153,7 +154,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         val charging = state.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
         set(battery, activity.getString(R.string.td_battery_value, level, celsius))
         battery.setTextColor(color(
-            if (celsius >= HOT_CELSIUS || (level <= 20 && !charging)) R.color.td_warn else R.color.td_text))
+            if (celsius >= HOT_CELSIUS || (level <= 20 && !charging)) OsR.color.os_warning else OsR.color.os_text))
     }
 
     // Setting the same text again still costs a layout pass.

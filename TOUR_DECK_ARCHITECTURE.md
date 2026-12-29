@@ -63,7 +63,7 @@ before; there are no view models and no second copy of any number.
 | File in `:os` | Holds |
 |---|---|
 | `DeckLayout` | where every panel goes, for any window size; plain arithmetic with tests |
-| `DeckTheme` | colours, text, the panel outline, the background |
+| `design/` | the design system: tokens and reusable components, see `TOUR_DECK_DESIGN_SYSTEM.md` |
 | `HomeScreen` | header and navigation rail |
 | `Speedometer` | gauge and its drawn digits |
 | `Cards` | music, weather and ride bar |

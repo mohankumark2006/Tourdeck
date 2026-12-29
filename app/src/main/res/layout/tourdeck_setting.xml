@@ -10,8 +10,8 @@
         android:layout_width="0dp"
         android:layout_height="wrap_content"
         android:layout_weight="2"
-        android:textColor="@color/td_text"
-        android:textSize="17sp" />
+        android:textColor="@color/os_text"
+        android:textSize="@dimen/os_text_title" />
     <LinearLayout
         android:id="@+id/td_setting_choices"
         android:layout_width="0dp"

@@ -1,5 +1,11 @@
 package app.tourdeck.os
 
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+import app.tourdeck.os.design.DeckSize
+import app.tourdeck.os.design.DeckSpace
 import kotlin.math.min
 
 /** A place on the screen, in dp. */
@@ -7,6 +13,8 @@ data class Area(val x: Float, val y: Float, val width: Float, val height: Float)
     val right get() = x + width
     val bottom get() = y + height
 }
+
+fun Modifier.at(area: Area) = offset(area.x.dp, area.y.dp).size(area.width.dp, area.height.dp)
 
 /**
  * Where everything goes. The design is 1672 × 941; [unit] is the size of one of its pixels in dp. Panels keep their
@@ -30,26 +38,22 @@ class DeckLayout private constructor(
         private const val DESIGN_HEIGHT = 850f
         private const val TALL_WIDTH = 1000f
         private const val HEADER = 118f
-        private const val MARGIN = 18f
-        private const val GAP = 16f
         private const val RIDE = 115f
         private const val MAX_BODY = 900f
         private const val MAP_SHARE = 0.47f
         private const val MUSIC_SHARE = 0.677f
-        /** Below this a gloved finger misses. */
-        const val TOUCH = 48f
 
         fun of(width: Float, height: Float): DeckLayout {
             val wide = width >= height * 1.2f
             val unit = if (wide) min(height / DESIGN_HEIGHT, width / DESIGN_WIDTH)
                 else min(height / DESIGN_WIDTH, width / TALL_WIDTH)
-            val margin = MARGIN * unit
-            val gap = GAP * unit
+            val margin = DeckSpace.MARGIN * unit
+            val gap = DeckSpace.M * unit
             val header = Area(0f, 0f, width, HEADER * unit)
             val top = header.bottom + gap
             val room = height - top - margin
             val body = if (wide) min(room, MAX_BODY * unit) else room
-            val rail = Area(margin, top, maxOf(HEADER * unit, TOUCH + 8), body)
+            val rail = Area(margin, top, maxOf(HEADER * unit, DeckSize.TOUCH + 8), body)
             val left = rail.right + gap
             val page = Area(left, top, width - margin - left, body)
             val rideHeight = maxOf(RIDE * unit, 44f)
