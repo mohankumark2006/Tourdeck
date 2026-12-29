@@ -65,6 +65,8 @@ before; there are no view models and no second copy of any number.
 | `DeckLayout` | where every panel goes, for any window size; plain arithmetic with tests |
 | `design/` | the design system: tokens and reusable components, see `TOUR_DECK_DESIGN_SYSTEM.md` |
 | `HomeScreen` | header and navigation rail |
+| `Destination`, `DeckNavigator` | every place in the app, the open page, Back; see `TOUR_DECK_NAVIGATION_ARCHITECTURE.md` |
+| `Access` | whether a permission question was answered, and the way to Android's settings |
 | `Speedometer` | gauge and its drawn digits |
 | `Cards` | music, weather and ride bar |
 | `MapPane`, `NavScreens` | map, rider arrow, turn and arrival cards, search |
@@ -106,9 +108,12 @@ counted with the screen off. Swiping the app away ends that, as it did in the fi
    Self Auto was ever opened.
 3. "Self Auto" opens `HomeActivity`, which connects. In USB and wireless mode it opens the connection screen.
 4. In Android Auto, Exit offers "Go to dashboard", which keeps the session and its music running, and "Stop
-   Connection", which ends it and shows `HomeActivity`. Back or "Dashboard" there leads to the dashboard. "Self Auto"
+   Connection", which ends it and shows the page under it: the dashboard, or `HomeActivity` if the dashboard was not
+   visited since. Back or "Dashboard" on `HomeActivity` leads to the dashboard. "Self Auto"
    on the dashboard goes straight back into a running session.
 5. Back on the dashboard sends the app to the background.
+
+What survives which event: `TOUR_DECK_LIFECYCLE_ARCHITECTURE.md`.
 
 If the user chose USB mode, plugging in a phone can still open Self Auto. That is the receiver's behaviour for that
 choice and was kept.

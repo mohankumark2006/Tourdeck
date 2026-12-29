@@ -16,6 +16,8 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.tourdeck.R
+import app.tourdeck.Routes
+import app.tourdeck.os.Destination
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.AppLog
 
@@ -32,7 +34,7 @@ class GpsLocationService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         running = this
         // Android kills the app if a foreground start is not answered, even when nobody needs it any more.
-        if (intent?.getBooleanExtra(EXTRA_FOREGROUND, false) == true) goForeground()
+        if (intent?.getBooleanExtra(EXTRA_FOREGROUND, false) == true && !goForeground()) users -= User.DASHBOARD
         if (User.DASHBOARD !in users) leaveForeground()
         if (users.isEmpty()) {
             stopSelf()
@@ -51,16 +53,25 @@ class GpsLocationService : Service() {
 
     override fun onDestroy() {
         super.onDestroy()
-        running = null
+        // Ended by Android and not by us: whoever still holds it asks again, the dashboard as soon as fixes stay away.
+        if (users.isNotEmpty()) AppLog.w("GpsLocationService: ended while held by $users")
+        if (running === this) running = null
         gpsLocation?.stop()
         app.tourdeck.Trip.save(this)
     }
 
     override fun onBind(intent: Intent): IBinder? = null
 
-    private fun goForeground() {
+    /** False when the permission was taken back between the start and now; Android 14 throws then. */
+    private fun goForeground(): Boolean {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
-        ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
+        return try {
+            ServiceCompat.startForeground(this, NOTIFICATION_ID, notification(), type)
+            true
+        } catch (e: SecurityException) {
+            AppLog.e("GpsLocationService: not allowed to run", e)
+            false
+        }
     }
 
     private fun leaveForeground() = ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
@@ -73,7 +84,7 @@ class GpsLocationService : Service() {
             .setContentTitle(getString(R.string.td_recording))
             .setContentText(getString(R.string.td_recording_detail))
             .setContentIntent(PendingIntent.getActivity(this, 0,
-                TourDeckOs.intent(this).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT),
+                Routes.intent(this, Destination.Home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE))
             .setOngoing(true)
             .build()

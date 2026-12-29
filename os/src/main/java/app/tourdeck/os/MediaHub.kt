@@ -51,6 +51,8 @@ object MediaHub {
     private var state by mutableStateOf<PlaybackState?>(null)
     private var likeAction: PlaybackState.CustomAction? = null
     private var ownPackage = ""
+    /** The screen this runs for. A new dashboard can start before the old one stops. */
+    private var owner: Any? = null
 
     /** Every player there is, so a second one that starts takes over by itself. */
     private var players = emptyList<MediaController>()
@@ -67,6 +69,7 @@ object MediaHub {
     private fun component(context: Context) = ComponentName(context, MediaAccessService::class.java)
 
     fun start(context: Context) {
+        owner = context
         val manager = context.getSystemService(MediaSessionManager::class.java)
         hasAccess = try {
             manager.removeOnActiveSessionsChangedListener(sessions)
@@ -75,11 +78,15 @@ object MediaHub {
             follow(manager.getActiveSessions(component(context)))
             true
         } catch (_: SecurityException) {
+            // Also when the access was taken back: no song may stay on screen that nobody can control.
+            follow(emptyList())
             false
         }
     }
 
     fun stop(context: Context) {
+        if (owner !== context) return
+        owner = null
         context.getSystemService(MediaSessionManager::class.java)
             .removeOnActiveSessionsChangedListener(sessions)
         players.forEach { it.unregisterCallback(callback) }

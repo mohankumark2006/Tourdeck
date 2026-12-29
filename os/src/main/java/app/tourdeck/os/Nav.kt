@@ -5,6 +5,7 @@ import android.location.Location
 import android.media.AudioAttributes
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.os.Bundle
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -48,9 +49,44 @@ object Nav {
     private var lastReroute = 0L
     private var saidEarly: Turn? = null
     private var saidNow: Turn? = null
+    /** After the end of the process: the route to work out again as soon as GPS knows where we are. */
+    private var toRestore: Restore? = null
 
-    fun plan(to: Place) {
+    private class Restore(val context: Context, val driving: Boolean)
+
+    /** The destination, for Android to keep until the app is closed. It is never written to a file of ours. */
+    fun save(): Bundle? {
+        val to = place ?: return null
+        if (phase == Phase.Idle || phase == Phase.Arrived) return null
+        return Bundle().apply {
+            putString("name", to.name)
+            putString("detail", to.detail)
+            putDouble("lat", to.point.lat)
+            putDouble("lng", to.point.lng)
+            putBoolean("driving", phase == Phase.Driving || toRestore?.driving == true)
+        }
+    }
+
+    fun restore(context: Context, saved: Bundle?) {
+        if (saved == null || phase != Phase.Idle) return
+        place = Place(
+            saved.getString("name").orEmpty(), saved.getString("detail").orEmpty(),
+            Point(saved.getDouble("lat"), saved.getDouble("lng"))
+        )
+        message = ""
+        phase = Phase.Loading
+        toRestore = Restore(context.applicationContext, saved.getBoolean("driving"))
+        Drive.location?.let(::onLocation)
+    }
+
+    fun plan(to: Place) = plan(to, null)
+
+    /** [guide] starts the guidance as soon as there is a route. */
+    private fun plan(to: Place, guide: Context?) {
         val from = Drive.location
+        // An older request must not answer for the new place.
+        job?.cancel()
+        toRestore = null
         place = to
         route = null
         if (from == null) {
@@ -60,7 +96,6 @@ object Nav {
         }
         phase = Phase.Loading
         message = ""
-        job?.cancel()
         job = scope.launch {
             try {
                 route = MapServices.route(Point(from.latitude, from.longitude), to.point)
@@ -70,6 +105,7 @@ object Nav {
                 message = "No route found. Check your internet connection."
             }
             phase = Phase.Preview
+            if (guide != null && route != null) start(guide)
         }
     }
 
@@ -91,6 +127,7 @@ object Nav {
 
     fun stop() {
         job?.cancel()
+        toRestore = null
         Voice.stop()
         phase = Phase.Idle
         route = null
@@ -100,6 +137,10 @@ object Nav {
     }
 
     fun onLocation(here: Location) {
+        toRestore?.let { last ->
+            place?.let { plan(it, if (last.driving) last.context else null) }
+            return
+        }
         val line = route ?: return
         if (phase != Phase.Driving) return
         val point = Point(here.latitude, here.longitude)
@@ -172,10 +213,17 @@ private object Voice {
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
     private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-        .setAudioAttributes(attributes).build()
+        .setAudioAttributes(attributes)
+        // A call or an alarm takes the sound away: stop in the middle of the sentence.
+        .setOnAudioFocusChangeListener { if (it == AudioManager.AUDIOFOCUS_LOSS || it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) quiet() }
+        .build()
+    private var app: Context? = null
+    /** One new connection per failure, or a broken speech service would be started for ever. */
+    private var retried = false
 
     fun prepare(context: Context) {
         if (speech != null) return
+        app = context.applicationContext
         audio = context.getSystemService(AudioManager::class.java)
         speech = TextToSpeech(context.applicationContext) { status ->
             ready = status == TextToSpeech.SUCCESS
@@ -188,6 +236,10 @@ private object Voice {
                     override fun onError(id: String?) = release()
                 })
                 waiting?.let(::say)
+            } else {
+                // Lets the next route try again.
+                speech?.shutdown()
+                speech = null
             }
             waiting = null
         }
@@ -203,13 +255,32 @@ private object Voice {
             return
         }
         Log.d("TourdeckVoice", text)
-        audio?.requestAudioFocus(focus)
-        speech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "turn")
+        // During a call Android says no. The next turn is on the screen all the same.
+        if (audio?.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        if (speech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "turn") == TextToSpeech.SUCCESS) {
+            retried = false
+            return
+        }
+        // The speech service has ended. A new connection says it.
+        val context = app
+        stop()
+        if (retried || context == null) return
+        retried = true
+        prepare(context)
+        waiting = text
     }
 
-    fun stop() {
-        waiting = null
+    private fun quiet() {
         speech?.stop()
         release()
+    }
+
+    /** Lets go of the speech service too; the next route connects to it again. */
+    fun stop() {
+        quiet()
+        waiting = null
+        ready = false
+        speech?.shutdown()
+        speech = null
     }
 }

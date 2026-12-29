@@ -98,8 +98,4 @@ class FuelActivity : TourScreen() {
     private fun litres(value: Double) = String.format(Locale.getDefault(), "%.2f", value).trimEnd('0').trimEnd('.', ',')
     private fun money(value: Double, places: Int) =
         getString(R.string.td_money, String.format(Locale.getDefault(), "%,.${places}f", value))
-
-    companion object {
-        fun intent(context: Context) = Intent(context, FuelActivity::class.java)
-    }
 }

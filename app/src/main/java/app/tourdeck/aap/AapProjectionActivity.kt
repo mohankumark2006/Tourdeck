@@ -1200,6 +1200,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        // One projection only, also for a start that did not come through intent().
+        live?.get()?.let { if (it !== this && !it.isFinishing) it.finish() }
         live = java.lang.ref.WeakReference(this)
         ReverseCameraHold.process.noteStart(SystemClock.elapsedRealtime())
         applyShowOverLockScreen()
@@ -3277,7 +3279,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
         fun intent(context: Context): Intent {
             val aapIntent = Intent(context, AapProjectionActivity::class.java)
-            aapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            // Brings the running one forward. The dashboard above it stays alive, with its map and its page.
+            aapIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or
+                Intent.FLAG_ACTIVITY_SINGLE_TOP)
             return aapIntent
         }
 

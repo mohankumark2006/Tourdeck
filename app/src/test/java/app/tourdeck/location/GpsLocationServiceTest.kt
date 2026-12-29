@@ -90,4 +90,24 @@ class GpsLocationServiceTest {
         GpsLocationService.hold(context, User.DASHBOARD)
         assertNull(shadowOf(context).nextStartedService)
     }
+
+    @Test fun aServiceThatAndroidEndedComesBackWithOneSubscription() {
+        GpsLocationService.hold(context, User.DASHBOARD)
+        deliver()
+        service.get().onDestroy()
+        assertEquals(0, listeners())
+        GpsLocationService.hold(context, User.DASHBOARD)
+        val again = Robolectric.buildService(GpsLocationService::class.java).get()
+        again.onStartCommand(shadowOf(context).nextStartedService, 0, 1)
+        assertEquals(1, listeners())
+        again.onDestroy()
+    }
+
+    @Test fun askingAgainAndAgainAddsNothing() {
+        repeat(5) {
+            GpsLocationService.hold(context, User.DASHBOARD)
+            deliver()
+        }
+        assertEquals(1, listeners())
+    }
 }

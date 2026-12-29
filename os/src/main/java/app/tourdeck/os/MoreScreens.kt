@@ -63,9 +63,7 @@ fun MusicScreen(modifier: Modifier) {
 
 /** The way to everything that is not on the dashboard itself. */
 @Composable
-fun AppsScreen(
-    modifier: Modifier, onSelfAuto: () -> Unit, onPhone: () -> Unit, onTrips: () -> Unit, onFuel: () -> Unit
-) {
+fun AppsScreen(modifier: Modifier, onOpen: (Destination) -> Unit) {
     // A new trip clears the numbers, so it takes a second tap.
     var asked by remember { mutableStateOf(false) }
     LaunchedEffect(asked) {
@@ -78,13 +76,13 @@ fun AppsScreen(
     Column(modifier, gap) {
         Row(Modifier.weight(1f), gap) {
             val tile = Modifier.weight(1f).fillMaxHeight()
-            DeckTile(R.drawable.os_ic_car, "Self Auto", "Android Auto on this phone", tile, onSelfAuto)
-            DeckTile(R.drawable.os_ic_phone, "Phone", "Contacts and dial pad", tile, onPhone)
+            Tile(Destination.SelfAuto, "Android Auto on this phone", tile, onOpen)
+            Tile(Destination.Phone, "Contacts and dial pad", tile, onOpen)
         }
         Row(Modifier.weight(1f), gap) {
             val tile = Modifier.weight(1f).fillMaxHeight()
-            DeckTile(R.drawable.os_ic_route, "Trips", "Past rides and stops", tile, onTrips)
-            DeckTile(R.drawable.os_ic_fuel, "Fuel", "Fill-ups and mileage", tile, onFuel)
+            Tile(Destination.Trips, "Past rides and stops", tile, onOpen)
+            Tile(Destination.Fuel, "Fill-ups and mileage", tile, onOpen)
             DeckTile(
                 R.drawable.os_ic_new, if (asked) "Tap again" else "New trip",
                 if (asked) "Starts from 0 km" else "Saves this trip", tile
@@ -98,3 +96,7 @@ fun AppsScreen(
         }
     }
 }
+
+@Composable
+private fun Tile(to: Destination, detail: String, modifier: Modifier, onOpen: (Destination) -> Unit) =
+    DeckTile(to.icon, to.label, detail, modifier) { onOpen(to) }

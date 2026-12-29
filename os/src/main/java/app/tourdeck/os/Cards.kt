@@ -55,7 +55,7 @@ fun SongText(title: DeckStyle, modifier: Modifier) {
     val named = MediaHub.title.isNotEmpty()
     Column(
         if (access) modifier else modifier.heightIn(min = DeckSize.TOUCH.dp).deckTap(deckShape(DeckRadius.CONTROL)) {
-            context.startActivity(MediaHub.accessSettings(context))
+            context.tryOpen(MediaHub.accessSettings(context))
         }, Arrangement.Center
     ) {
         DeckText(

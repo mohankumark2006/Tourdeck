@@ -1,5 +1,6 @@
 package app.tourdeck
 
+import app.tourdeck.os.Destination
 import app.tourdeck.os.R as OsR
 import android.app.Activity
 import android.content.Context
@@ -59,7 +60,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         panel.findViewById<View>(R.id.td_exit).setOnClickListener { onExit() }
         panel.findViewById<View>(R.id.td_new_trip).setOnClickListener { confirmNewTrip() }
         panel.findViewById<View>(R.id.td_speed_area).setOnClickListener { pickSpeedLimit() }
-        panel.findViewById<View>(R.id.td_fuel).setOnClickListener { activity.startActivity(FuelActivity.intent(activity)) }
+        panel.findViewById<View>(R.id.td_fuel).setOnClickListener { Routes.open(activity, Destination.Fuel) }
         panel.findViewById<View>(R.id.td_hide).setOnClickListener { setShown(false) }
         showTab.setOnClickListener { setShown(true) }
         Trip.load(activity)

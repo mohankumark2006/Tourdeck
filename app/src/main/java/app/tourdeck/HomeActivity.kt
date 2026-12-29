@@ -17,8 +17,7 @@ import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.aap.AapService
 import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.main.MainActivity
-import app.tourdeck.main.SettingsActivity
-import app.tourdeck.os.TourDeckOs
+import app.tourdeck.os.Destination
 import app.tourdeck.utils.AppPermissions
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -43,17 +42,17 @@ class HomeActivity : TourScreen() {
         ConnectMode.prepare(this)
         setContentView(R.layout.tourdeck_home)
         findViewById<View>(R.id.td_main_action).setOnClickListener { onMainAction() }
-        findViewById<View>(R.id.td_settings).setOnClickListener {
-            startActivity(Intent(this, SettingsActivity::class.java))
-        }
-        findViewById<View>(R.id.td_trips).setOnClickListener { startActivity(TripsActivity.intent(this)) }
-        findViewById<View>(R.id.td_fuel).setOnClickListener { startActivity(FuelActivity.intent(this)) }
+        findViewById<View>(R.id.td_settings).setOnClickListener { Routes.open(this, Destination.Settings) }
+        findViewById<View>(R.id.td_trips).setOnClickListener { Routes.open(this, Destination.Trips) }
+        findViewById<View>(R.id.td_fuel).setOnClickListener { Routes.open(this, Destination.Fuel) }
         findViewById<View>(R.id.td_mode_phone).setOnClickListener { choose(ConnectMode.PHONE) }
         findViewById<View>(R.id.td_mode_usb).setOnClickListener { choose(ConnectMode.USB) }
         findViewById<View>(R.id.td_mode_wireless).setOnClickListener { choose(ConnectMode.WIRELESS) }
 
         // Only a tap on the dashboard connects by itself. Coming back here from Android Auto does not.
-        autoStartPending = savedInstanceState == null && intent.getBooleanExtra(EXTRA_CONNECT, false)
+        // A recreation, for example during a permission question, goes on where it was.
+        autoStartPending = savedInstanceState?.getBoolean(STATE_PENDING) ?: intent.getBooleanExtra(EXTRA_CONNECT, false)
+        askedToStart = savedInstanceState?.getBoolean(STATE_ASKED) ?: false
         findViewById<View>(R.id.td_dashboard).setOnClickListener { leave() }
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() = leave()
@@ -64,6 +63,18 @@ class HomeActivity : TourScreen() {
                     .collect { show(it) }
             }
         }
+    }
+
+    /** Picked again on the dashboard while this page was still underneath. */
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        if (intent.getBooleanExtra(EXTRA_CONNECT, false)) autoStartPending = true
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putBoolean(STATE_PENDING, autoStartPending)
+        out.putBoolean(STATE_ASKED, askedToStart)
     }
 
     override fun onResume() {
@@ -83,7 +94,8 @@ class HomeActivity : TourScreen() {
 
     /** Brings the dashboard to the front itself: the Android Auto screen can be the one underneath. */
     private fun leave() {
-        startActivity(TourDeckOs.intent(this).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT))
+        if (isFinishing) return
+        Routes.open(this, Destination.Home)
         finish()
     }
 
@@ -157,7 +169,9 @@ class HomeActivity : TourScreen() {
     private fun autoStart() {
         if (!autoStartPending) return
         autoStartPending = false
-        if (ConnectMode.current(this) == ConnectMode.PHONE && !comm.isConnected) start()
+        val now = screenFor(comm.connectionState.value, PhoneLink.problem.value)
+        val onItsWay = now == Screen.CONNECTING || now == Screen.RETRYING
+        if (ConnectMode.current(this) == ConnectMode.PHONE && !comm.isConnected && !onItsWay) start()
     }
 
     private fun start() {
@@ -218,8 +232,12 @@ class HomeActivity : TourScreen() {
 
     companion object {
         private const val EXTRA_CONNECT = "connect"
+        private const val STATE_PENDING = "pending"
+        private const val STATE_ASKED = "asked"
 
+        /** One page only: a second one would stop the first one's connection when it closes. */
         fun intent(context: Context) = Intent(context, HomeActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
 
         /** For when the user picks Self Auto. */
         fun connectIntent(context: Context) = intent(context).putExtra(EXTRA_CONNECT, true)

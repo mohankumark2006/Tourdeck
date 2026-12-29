@@ -1728,7 +1728,7 @@ class HomeFragment : Fragment() {
     }
 
     private fun openProjection() {
-        val aapIntent = Intent(requireContext(), AapProjectionActivity::class.java)
+        val aapIntent = AapProjectionActivity.intent(requireContext())
         aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
         startActivity(aapIntent)
     }

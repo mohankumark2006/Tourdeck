@@ -2,10 +2,10 @@ package app.tourdeck.os
 
 import android.Manifest
 import android.content.Context
-import android.content.pm.PackageManager
 import android.net.Uri
 import android.provider.ContactsContract.CommonDataKinds.Phone
 import android.telecom.TelecomManager
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
@@ -13,12 +13,14 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import app.tourdeck.os.design.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -27,10 +29,14 @@ private data class Person(val name: String, val number: String)
 
 private val needed = arrayOf(Manifest.permission.READ_CONTACTS, Manifest.permission.CALL_PHONE)
 
-private fun Context.allowed(permission: String) =
-    checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+/** Null when the permission was taken back in the meantime. */
+private fun loadPeople(context: Context): List<Person>? = try {
+    readPeople(context)
+} catch (_: SecurityException) {
+    null
+}
 
-private fun loadPeople(context: Context): List<Person> {
+private fun readPeople(context: Context): List<Person> {
     val people = LinkedHashMap<String, Person>()
     context.contentResolver.query(
         Phone.CONTENT_URI, arrayOf(Phone.DISPLAY_NAME, Phone.NUMBER), null, null,
@@ -48,22 +54,40 @@ private fun loadPeople(context: Context): List<Person> {
 @Composable
 fun PhoneScreen(modifier: Modifier = Modifier) {
     val context = LocalContext.current
-    var number by remember { mutableStateOf("") }
-    var contactsAllowed by remember { mutableStateOf(context.allowed(needed[0])) }
-    var callsAllowed by remember { mutableStateOf(context.allowed(needed[1])) }
+    var number by rememberSaveable { mutableStateOf("") }
+    var contactsAllowed by remember { mutableStateOf(Access.has(context, needed[0])) }
+    var callsAllowed by remember { mutableStateOf(Access.has(context, needed[1])) }
     /** Null while they are being read. */
     var people by remember { mutableStateOf<List<Person>?>(null) }
-    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
-        contactsAllowed = context.allowed(needed[0])
-        callsAllowed = context.allowed(needed[1])
+    fun check() {
+        contactsAllowed = Access.has(context, needed[0])
+        callsAllowed = Access.has(context, needed[1])
+    }
+    val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        Access.onAnswer(context, it)
+        check()
+    }
+    // The user may come back from Android's settings.
+    LifecycleResumeEffect(Unit) {
+        check()
+        onPauseOrDispose {}
+    }
+    val activity = LocalActivity.current
+    fun ask(permission: String) {
+        if (activity != null && Access.onlyInSettings(activity, permission)) Access.openSettings(context)
+        else launcher.launch(needed)
     }
     LaunchedEffect(contactsAllowed) {
-        if (contactsAllowed) people = withContext(Dispatchers.IO) { loadPeople(context) }
+        if (contactsAllowed) people = withContext(Dispatchers.IO) { loadPeople(context) }.also { if (it == null) check() }
     }
     fun call(to: String) {
         if (to.isBlank()) return
-        if (!callsAllowed) return ask.launch(needed)
-        context.getSystemService(TelecomManager::class.java).placeCall(Uri.fromParts("tel", to, null), null)
+        if (!callsAllowed) return ask(needed[1])
+        try {
+            context.getSystemService(TelecomManager::class.java)?.placeCall(Uri.fromParts("tel", to, null), null)
+        } catch (_: SecurityException) {
+            check()
+        }
     }
 
     Row(modifier, Arrangement.spacedBy(DeckSpace.M.u)) {
@@ -74,7 +98,7 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
                 !contactsAllowed -> DeckMessage(
                     "Contacts are not allowed", middle, "Needed to show and call them from here.", R.drawable.os_ic_phone,
                     action = "Allow contacts and calls"
-                ) { ask.launch(needed) }
+                ) { ask(needed[0]) }
                 list == null -> DeckMessage("Loading contacts", middle, loading = true)
                 list.isEmpty() -> DeckMessage("No contacts with numbers", middle, icon = R.drawable.os_ic_phone)
                 else -> Column(Modifier.padding(DeckSpace.M.u)) {

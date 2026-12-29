@@ -3,11 +3,15 @@ package app.tourdeck
 import android.app.Application
 import android.content.Context
 import android.content.Intent
+import android.content.pm.ActivityInfo
+import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.os.DashboardActivity
+import app.tourdeck.os.Destination
 import app.tourdeck.os.TourDeckOs
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -39,5 +43,37 @@ class LaunchTest {
     @Test fun onlyThePickedWayInConnects() {
         assertTrue(HomeActivity.connectIntent(context).getBooleanExtra("connect", false))
         assertFalse(HomeActivity.intent(context).getBooleanExtra("connect", false))
+    }
+
+    /** Self Auto needs the whole receiver, so its two ways in are checked on their own below. */
+    @Test fun everyDestinationHasAScreen() {
+        Destination.entries.filter { it != Destination.SelfAuto }.forEach { to ->
+            val intent = Routes.intent(context, to)
+            assertNotNull("$to", context.packageManager.resolveActivity(intent, 0))
+            assertEquals("$to", to.page, intent.component!!.className == DashboardActivity::class.java.name)
+            assertTrue("$to twice", intent.flags and Intent.FLAG_ACTIVITY_SINGLE_TOP != 0)
+        }
+    }
+
+    /** Otherwise the dashboard is destroyed, or a second Self Auto lies on the first. */
+    @Test fun selfAutoAndTheDashboardChangePlacesAndStayAlive() {
+        val front = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP
+        listOf(
+            AapProjectionActivity.intent(context), HomeActivity.connectIntent(context),
+            Routes.intent(context, Destination.Home)
+        ).forEach { intent ->
+            assertEquals("$intent", front, intent.flags and front)
+            assertEquals("$intent", 0, intent.flags and Intent.FLAG_ACTIVITY_CLEAR_TOP)
+            val mode = context.packageManager.getActivityInfo(intent.component!!, 0).launchMode
+            assertEquals("$intent", ActivityInfo.LAUNCH_SINGLE_TOP, mode)
+        }
+    }
+
+    @Test fun theTripIsStoredWhenTheDashboardLeavesTheScreen() {
+        val stored = context.getSharedPreferences("trip", Context.MODE_PRIVATE)
+        stored.edit().clear().apply()
+        TourHost(context).onDashboardStopped()
+        assertEquals(Trip.metres, stored.getFloat("metres", -1f), 0f)
+        assertTrue(stored.contains("total"))
     }
 }

@@ -16,6 +16,7 @@ class TripsActivity : TourScreen() {
     private val store by lazy { TourStore.get(this) }
     private var chosen = 0L
     private var opening: Job? = null
+    private companion object { const val STATE_CHOSEN = "chosen" }
 
     private val trips = RowAdapter<TripRecord>(this) { _, trip ->
         val title = if (trip.id == Trip.id) getString(R.string.td_current_trip) else day(trip.id)
@@ -29,6 +30,7 @@ class TripsActivity : TourScreen() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContentView(R.layout.tourdeck_trips)
+        chosen = savedInstanceState?.getLong(STATE_CHOSEN) ?: 0L
         findViewById<View>(R.id.td_back).setOnClickListener { finish() }
         findViewById<View>(R.id.td_delete).setOnClickListener { confirmDelete() }
         findViewById<ListView>(R.id.td_trips).apply {
@@ -37,6 +39,11 @@ class TripsActivity : TourScreen() {
         }
         findViewById<ListView>(R.id.td_stops).adapter = stops
         load()
+    }
+
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putLong(STATE_CHOSEN, chosen)
     }
 
     private fun load() {
@@ -79,9 +86,5 @@ class TripsActivity : TourScreen() {
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.td_delete) { _, _ -> store.deleteTrip(id); load() }
             .show()
-    }
-
-    companion object {
-        fun intent(context: Context) = Intent(context, TripsActivity::class.java)
     }
 }

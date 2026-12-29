@@ -259,7 +259,7 @@ private fun BoxScope.MapMessage(gps: Drive.Gps, onAllow: () -> Unit) {
         loading = action == null, action = action
     ) {
         if (gps == Drive.Gps.NotAllowed) onAllow()
-        else context.startActivity(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
+        else context.tryOpen(Intent(Settings.ACTION_LOCATION_SOURCE_SETTINGS))
     }
 }
 

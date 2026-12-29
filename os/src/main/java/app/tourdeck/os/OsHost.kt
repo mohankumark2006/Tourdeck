@@ -24,10 +24,11 @@ interface OsHost {
 
     fun onDashboardCreated(activity: Activity)
     fun onDashboardResumed()
-    fun openSelfAuto(activity: Activity)
-    fun openSettings(activity: Activity)
-    fun openTrips(activity: Activity)
-    fun openFuel(activity: Activity)
+    /** The dashboard is no longer on screen. What was counted has to survive the end of the process. */
+    fun onDashboardStopped()
+
+    /** Opens a screen the dashboard does not draw itself. False when that was not possible. */
+    fun open(activity: Activity, to: Destination): Boolean
 }
 
 /** The door between the app and the dashboard. */

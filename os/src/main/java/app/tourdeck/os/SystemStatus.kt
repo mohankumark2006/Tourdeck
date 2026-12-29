@@ -41,6 +41,9 @@ internal object SystemStatus {
         private set
 
     private var context: Context? = null
+    /** The screen this runs for. A new dashboard can start before the old one stops. */
+    private var owner: Any? = null
+    val running get() = context != null
 
     private val clock = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -63,7 +66,8 @@ internal object SystemStatus {
     }
 
     fun start(from: Context) {
-        if (context != null) return
+        owner = from
+        if (context != null) return Drive.check(from)
         val app = from.applicationContext
         context = app
         val filter = IntentFilter().apply {
@@ -83,7 +87,9 @@ internal object SystemStatus {
         Drive.check(app)
     }
 
-    fun stop() {
+    fun stop(from: Context) {
+        if (owner !== from) return
+        owner = null
         val app = context ?: return
         context = null
         app.unregisterReceiver(clock)

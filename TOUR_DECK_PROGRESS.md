@@ -1,5 +1,77 @@
 # TOUR DECK progress
 
+## Batch 5: navigation and lifecycle — done on the emulator, not approved yet
+
+29 December 2026, branch `b5/navigation-lifecycle`, made from `b4/design-system` at `a876511`. Batch 6 has not been started.
+
+How it works: [TOUR_DECK_NAVIGATION_ARCHITECTURE.md](TOUR_DECK_NAVIGATION_ARCHITECTURE.md) and
+[TOUR_DECK_LIFECYCLE_ARCHITECTURE.md](TOUR_DECK_LIFECYCLE_ARCHITECTURE.md).
+
+### What was wrong and is fixed
+
+- Opening Self Auto a second time destroyed the dashboard behind it, with its map and open page. Both stay now.
+- When Android ended the process, the route and the typed search were gone. Both come back, and guidance goes on.
+- Quick taps could open a screen twice, and a quick double Back could leave the app.
+- An old dashboard that closed late could switch off the music and status listeners of the new one.
+- Location was asked for again on every start after a refusal, and "Allow" did nothing once Android showed no question any more.
+- Taking away a permission could make the phone page or the GPS service crash.
+- Spoken directions went on although the sound had been refused or taken by another app.
+- Which button opens which screen was written in several files. It is one table now.
+
+No change of the look, no new dependency, no new permission. `minSdk` is still 26.
+
+### Tests
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed |
+| Receiver tests | 7,425 run, the same 14 fail as in the untouched original, 1 skipped; 7 more than in batch 4 |
+| Dashboard tests | 99 run, all pass (71 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+New tests: every destination, nested pages, Back, quick taps, unknown pages, saved state, recreation, permission answers, lost
+GPS, refused sound, one owner for listeners. No old test was removed or made weaker; two had to follow changed signatures.
+
+On the Android 13 emulator (Pixel 7), release build:
+
+| Check | Result |
+|---|---|
+| Dashboard and Self Auto, back and forth | the same two screens every time, one of each |
+| Self Auto: home button and return, screen off and on, stop, connect again | works, one GPS subscription |
+| Android Auto ended from outside | "Connection lost, retrying"; the dashboard still opens. It had not reconnected by itself after 30 s, "Disconnect" was not tried |
+| Picture in picture and back | works, but see known problems |
+| Process ended by Android during search, and during guidance | page, text, route and guidance come back |
+| Screen recreated three times by Android | the page stays |
+| Three taps at once on Trips; two quick Backs | one Trips page; the app stays open |
+| Location switched off, no network, incoming call | shown, and recovers by itself |
+| Location refused for good | said on the map and gauge, no question; "Allow" opens the app's page in Android's settings |
+| Crashes | none |
+
+### Measurements (emulator, same ride, one after the other)
+
+| | Batch 4 | Batch 5 |
+|---|---|---|
+| Frames in 12 s | 518 | 516 |
+| Late | 5.02 % | 5.04 % |
+| Half / 99 % within | 17 / 25 ms | 17 / 29 ms |
+
+One run each. Memory of batch 5: 110 MB, inside the 98 to 118 MB measured for batch 4. Nothing is faster; nothing measurably slower.
+From "Go to dashboard" until Self Auto was put away: 1.1 to 1.3 s, and 2.7 to 3.1 s while Android Auto and Maps were still
+starting on the same emulator. This was not measured for batch 4.
+
+### Known problems
+
+- The picture-in-picture window of Self Auto is mostly black: the picture is not made smaller with the window. Batch 4 does the same.
+- After swiping the app away, or a forced stop, it starts on Home without the route. That is intended.
+- A route comes back only with GPS and network, because it is planned again.
+- After an unexpected end of Android Auto the receiver retries. How long until it is back was not measured.
+- A real call with sound, and sound taken away by another app, are covered by tests only.
+- Not tested: any real phone, Android 8 itself. The lint check finds no call newer than Android 8 in `os`.
+
+### Next
+
+1. Batch 6, only when told.
+
 ## Batch 4: the design system — done on the emulator, approved
 
 29 December 2026, branch `b4/design-system`, made from `b3/dashboard` at `bd3cee5`. Batch 5 has not been started.

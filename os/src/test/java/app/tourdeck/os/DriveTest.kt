@@ -29,10 +29,8 @@ class DriveTest {
             override val selfAutoRunning = false
             override fun onDashboardCreated(activity: Activity) = Unit
             override fun onDashboardResumed() = Unit
-            override fun openSelfAuto(activity: Activity) = Unit
-            override fun openSettings(activity: Activity) = Unit
-            override fun openTrips(activity: Activity) = Unit
-            override fun openFuel(activity: Activity) = Unit
+            override fun onDashboardStopped() = Unit
+            override fun open(activity: Activity, to: Destination) = true
         }
     }
 

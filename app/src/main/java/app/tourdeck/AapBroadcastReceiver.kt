@@ -5,7 +5,6 @@ import app.tourdeck.app.ProjectionRaiseGate
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
-import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.content.IntentFilter
 import android.view.KeyEvent
 import app.tourdeck.aap.AapProjectionActivity
@@ -81,9 +80,8 @@ class AapBroadcastReceiver : BroadcastReceiver() {
                     screenless, component.commManager.connectionState.value is CommManager.ConnectionState.TransportStarted) &&
                 ProjectionRaiseGate.allows(ProjectionCoverPolicy.Trigger.SINK_SETUP, opensProjection = true)
             ) {
-                val aapIntent = Intent(context, AapProjectionActivity::class.java)
+                val aapIntent = AapProjectionActivity.intent(context)
                 aapIntent.putExtra(AapProjectionActivity.EXTRA_FOCUS, true)
-                aapIntent.flags = FLAG_ACTIVITY_NEW_TASK
                 context.startActivity(aapIntent)
             }
         }

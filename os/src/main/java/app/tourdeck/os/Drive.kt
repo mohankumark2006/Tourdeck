@@ -59,7 +59,11 @@ internal object Drive {
     private var lastFixAt = 0L
     private val filter = SpeedFilter()
     private val main = Handler(Looper.getMainLooper())
-    private val stale = Runnable { fresh = false }
+    private val stale = Runnable {
+        fresh = false
+        // Most often a tunnel. But if the GPS service is gone, nothing else would bring it back while driving.
+        if (SystemStatus.running) TourDeckOs.host.startDrive()
+    }
 
     /** Reads what the user allows. Called when that may have changed, not over and over. */
     fun check(context: Context) {

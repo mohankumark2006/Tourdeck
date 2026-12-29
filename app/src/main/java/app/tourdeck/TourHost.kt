@@ -2,12 +2,9 @@ package app.tourdeck
 
 import android.app.Activity
 import android.content.Context
-import android.content.Intent
-import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.app.ProjectionRaiseGate
-import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.location.GpsLocationService
-import app.tourdeck.main.SettingsActivity
+import app.tourdeck.os.Destination
 import app.tourdeck.os.OsHost
 import app.tourdeck.os.TripNumbers
 
@@ -31,18 +28,10 @@ class TourHost(private val context: Context) : OsHost {
 
     override fun onDashboardResumed() = ProjectionRaiseGate.noteOurScreenInFront()
 
-    override fun openSelfAuto(activity: Activity) {
-        val state = App.provide(activity).commManager.connectionState.value
-        activity.startActivity(
-            if (state is ConnectionState.TransportStarted) AapProjectionActivity.intent(activity)
-            else HomeActivity.connectIntent(activity)
-        )
+    override fun onDashboardStopped() {
+        Trip.load(context)
+        Trip.save(context)
     }
 
-    override fun openSettings(activity: Activity) =
-        activity.startActivity(Intent(activity, SettingsActivity::class.java))
-
-    override fun openTrips(activity: Activity) = activity.startActivity(TripsActivity.intent(activity))
-
-    override fun openFuel(activity: Activity) = activity.startActivity(FuelActivity.intent(activity))
+    override fun open(activity: Activity, to: Destination) = Routes.open(activity, to)
 }

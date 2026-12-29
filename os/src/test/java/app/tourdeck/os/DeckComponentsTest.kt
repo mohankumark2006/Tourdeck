@@ -58,7 +58,7 @@ class DeckComponentsTest : DrawTest() {
         var on by mutableStateOf(false)
         var level by mutableFloatStateOf(0.25f)
         var stuck = 0
-        var screen by mutableStateOf(Screen.Home)
+        var screen by mutableStateOf(Destination.Home)
         val shown = show("catalog-controls", 1000, 760) {
             Row(page, gap) {
                 Rail(screen, Modifier.width(80.dp).fillMaxHeight()) { screen = it }
@@ -84,7 +84,7 @@ class DeckComponentsTest : DrawTest() {
         shown.node("Level").config[SemanticsActions.SetProgress].action!!(0.9f)
         assertEquals(0.9f, level, 0.001f)
 
-        Screen.entries.filter { it.inRail }.forEach { place ->
+        Destination.entries.filter { it.inRail }.forEach { place ->
             shown.tap(place.label)
             assertEquals(place, screen)
             assertEquals(
@@ -197,7 +197,7 @@ class DeckComponentsTest : DrawTest() {
             val shown = show("apps-${w.toInt()}x${h.toInt()}", (layout.page.width * 2).toInt(), (layout.page.height * 2).toInt()) {
                 TextSize(1.3f) {
                     DeckTheme(layout.unit) {
-                        DeckTextScale(DeckType.MOST_ON_PAGES) { AppsScreen(Modifier.fillMaxSize().background(Deck.Night), {}, {}, {}, {}) }
+                        DeckTextScale(DeckType.MOST_ON_PAGES) { AppsScreen(Modifier.fillMaxSize().background(Deck.Night)) {} }
                     }
                 }
             }
@@ -217,7 +217,7 @@ class DeckComponentsTest : DrawTest() {
                 Box(Modifier.fillMaxSize().deckBackground()) {
                     // The map, as bright as can be.
                     Box(Modifier.at(area).background(androidx.compose.ui.graphics.Color.White))
-                    AppsScreen(Modifier.at(area).deckCover(place), {}, {}, {}, {})
+                    AppsScreen(Modifier.at(area).deckCover(place)) {}
                 }
             }
         }

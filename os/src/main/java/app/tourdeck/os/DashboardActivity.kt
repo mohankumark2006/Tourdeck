@@ -2,7 +2,6 @@ package app.tourdeck.os
 
 import android.Manifest
 import android.content.Intent
-import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
 import android.os.Looper
@@ -19,6 +18,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.saveable.rememberSaveableStateHolder
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.input.pointer.pointerInput
@@ -28,19 +28,11 @@ import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.core.view.WindowCompat
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
 import androidx.core.view.doOnPreDraw
 import app.tourdeck.os.design.*
-
-enum class Screen(val label: String, val icon: Int, val inRail: Boolean = true) {
-    Home("Home", R.drawable.os_ic_home),
-    Map("Navigation", R.drawable.os_ic_navigate),
-    Music("Music", R.drawable.os_ic_music),
-    Apps("Apps", R.drawable.os_ic_apps),
-    Settings("Settings", R.drawable.os_ic_settings),
-    Phone("Phone", R.drawable.os_ic_phone, inRail = false)
-}
 
 /** TOUR DECK OS, the first screen of the app. */
 class DashboardActivity : ComponentActivity() {
@@ -67,13 +59,17 @@ class DashboardActivity : ComponentActivity() {
                 val ask = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions()
                 ) {
+                    Access.onAnswer(this, it)
                     host.startDrive()
                     Drive.check(this)
                 }
+                // Asks by itself until there was an answer. After a no, only a tap on the map asks again.
                 LaunchedEffect(booting) {
-                    if (!booting && savedInstanceState == null && !canUseGps()) ask.launch(needed())
+                    if (!booting && savedInstanceState == null && !canUseGps() && !Access.wasAnswered(this@DashboardActivity, GPS)) {
+                        ask.launch(needed())
+                    }
                 }
-                Dashboard({ ask.launch(needed()) }, ::onMapReady)
+                Dashboard({ if (Access.onlyInSettings(this, GPS)) Access.openSettings(this) else ask.launch(needed()) }, ::onMapReady)
             }
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -83,6 +79,8 @@ class DashboardActivity : ComponentActivity() {
         // The theme's flag has done its work. Left on, it would keep old Android from making room for the keyboard.
         window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
         host.onDashboardCreated(this)
+        // Only fills in what the end of the process has taken; a running route stays as it is.
+        Nav.restore(this, savedInstanceState?.getBundle(ROUTE))
         boot?.let {
             addContentView(it, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             it.doOnPreDraw { boot?.done(BootStep.DashboardDrawn) }
@@ -98,11 +96,15 @@ class DashboardActivity : ComponentActivity() {
         }
     }
 
-    private fun canUseGps() =
-        checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) == PackageManager.PERMISSION_GRANTED
+    override fun onSaveInstanceState(out: Bundle) {
+        super.onSaveInstanceState(out)
+        out.putBundle(ROUTE, Nav.save())
+    }
+
+    private fun canUseGps() = Access.has(this, GPS)
 
     private fun needed() = buildList {
-        add(Manifest.permission.ACCESS_FINE_LOCATION)
+        add(GPS)
         add(Manifest.permission.ACCESS_COARSE_LOCATION)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) add(Manifest.permission.POST_NOTIFICATIONS)
     }.toTypedArray()
@@ -123,26 +125,35 @@ class DashboardActivity : ComponentActivity() {
     override fun onStop() {
         boot?.remove()
         MediaHub.stop(this)
-        SystemStatus.stop()
+        SystemStatus.stop(this)
+        host.onDashboardStopped()
         super.onStop()
+    }
+
+    private companion object {
+        const val GPS = Manifest.permission.ACCESS_FINE_LOCATION
+        const val ROUTE = "route"
     }
 }
 
 @Composable
 private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
-    var screen by rememberSaveable { mutableStateOf(Screen.Home) }
-    var searching by rememberSaveable { mutableStateOf(false) }
     val activity = LocalActivity.current ?: return
     val host = TourDeckOs.host
-    BackHandler {
-        when {
-            searching -> searching = false
-            screen == Screen.Phone -> screen = Screen.Apps
-            screen != Screen.Home -> screen = Screen.Home
-            // Self Auto may be underneath; Back must leave the app, not uncover it.
-            else -> activity.moveTaskToBack(true)
-        }
+    val outside: (Destination) -> Boolean = remember(activity) { { host.open(activity, it) } }
+    val nav = rememberSaveable(saver = remember(outside) { DeckNavigator.saver(outside) }) {
+        DeckNavigator(openOutside = outside)
     }
+    LifecycleResumeEffect(nav) {
+        nav.onShown()
+        onPauseOrDispose {}
+    }
+    // Self Auto may be underneath; Back must leave the app, not uncover it.
+    BackHandler { if (!nav.back()) activity.moveTaskToBack(true) }
+    val screen = nav.current
+    val searching = nav.searching
+    // What was typed or scrolled on a page is still there on the way back to it.
+    val pages = rememberSaveableStateHolder()
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
     val density = LocalDensity.current
     val direction = LocalLayoutDirection.current
@@ -156,49 +167,44 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
             Spacer(Modifier.fillMaxSize().deckBackground())
             Box(Modifier.fillMaxSize().deckBehind(searching).windowInsetsPadding(sides)) {
                 Header(Modifier.at(layout.header))
-                Rail(screen, Modifier.at(layout.rail)) {
-                    searching = false
-                    if (it == Screen.Settings) host.openSettings(activity) else screen = it
-                }
+                Rail(screen, Modifier.at(layout.rail)) { nav.open(it) }
                 // One map for both sizes. It stays loaded behind the other screens, so returning to it is instant.
-                val full = screen != Screen.Home
+                val full = screen != Destination.Home
                 val area = if (full) layout.page else layout.map
                 val place = DeckPlace(DpOffset(left + area.x.dp, area.y.dp), window)
-                val showing = screen == Screen.Home || screen == Screen.Map
+                val showing = screen == Destination.Home || screen == Destination.Navigation
                 Box(Modifier.at(area).deckBehind(!showing)) {
                     MapPane(Modifier.fillMaxSize(), full, place, onAllow, onMapReady)
                     if (showing) {
-                        NavOverlay(full, { searching = true }) { screen = Screen.Map }
+                        NavOverlay(full, nav::search) { nav.open(Destination.Navigation) }
                     }
                 }
-                if (screen == Screen.Home) {
+                if (screen == Destination.Home) {
                     Speed(Modifier.at(layout.gauge))
                     MusicCard(Modifier.at(layout.music), layout.music.width >= ROOM_FOR_ART)
                     WeatherCard(
                         TourDeckOs.weather?.now ?: Weather.Unavailable("Weather unavailable"), Modifier.at(layout.weather)
                     )
-                    RideBar(Modifier.at(layout.ride)) { host.openTrips(activity) }
+                    RideBar(Modifier.at(layout.ride)) { nav.open(Destination.Trips) }
                 }
                 // The empty pointerInput stops touches from reaching the map underneath.
                 if (!showing) DeckTextScale(DeckType.MOST_ON_PAGES) {
                     val cover = Modifier.at(area).deckCover(place).pointerInput(Unit) {}
-                    when (screen) {
-                        Screen.Music -> MusicScreen(cover)
-                        Screen.Apps -> AppsScreen(
-                            cover, { host.openSelfAuto(activity) }, { screen = Screen.Phone },
-                            { host.openTrips(activity) }, { host.openFuel(activity) }
-                        )
-                        Screen.Phone -> PhoneScreen(cover)
+                    pages.SaveableStateProvider(screen.name) { when (screen) {
+                        Destination.Music -> MusicScreen(cover)
+                        Destination.Apps -> AppsScreen(cover) { nav.open(it) }
+                        Destination.Phone -> PhoneScreen(cover)
                         else -> Unit
-                    }
+                    } }
                 }
             }
             // Over everything: the keyboard needs the room.
             if (searching) DeckTextScale(DeckType.MOST_ON_PAGES) {
                 SearchScreen(
                     Modifier.fillMaxSize().deckCover(DeckPlace(DpOffset.Zero, window)).pointerInput(Unit) {}
-                        .windowInsetsPadding(sides)
-                ) { searching = false }
+                        .windowInsetsPadding(sides),
+                    nav::closeSearch
+                )
             }
         }
     }

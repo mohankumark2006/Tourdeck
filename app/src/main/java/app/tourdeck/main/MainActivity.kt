@@ -1598,7 +1598,7 @@ class MainActivity : BaseActivity() {
      * The one place the projection relaunch intent is built. The guards stay at the call sites
      * on purpose - they differ (post-connect must launch unconditionally, onResume checks
      * foreground) - but the flag recipe must not drift between copies: this launch is what
-     * rebuilds the projection after singleTask semantics tore it down, and the torn-down
+     * rebuilds the projection after it was torn down, and the torn-down
      * instance's late surface callback is exactly the stale-owner case the decoder's ownership
      * gate exists for.
      */

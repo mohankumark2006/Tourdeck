@@ -7,7 +7,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
-import app.tourdeck.AboutActivity
+import app.tourdeck.Routes
+import app.tourdeck.os.Destination
 import app.tourdeck.R
 import app.tourdeck.TourScreen
 import app.tourdeck.aap.AapService
@@ -25,7 +26,7 @@ class SettingsActivity : TourScreen() {
         setContentView(R.layout.tourdeck_settings)
         findViewById<View>(R.id.td_back).setOnClickListener { finish() }
         findViewById<View>(R.id.td_open_aa).setOnClickListener { openAndroidAutoSettings() }
-        findViewById<View>(R.id.td_about).setOnClickListener { startActivity(Intent(this, AboutActivity::class.java)) }
+        findViewById<View>(R.id.td_about).setOnClickListener { Routes.open(this, Destination.About) }
 
         row(R.string.td_set_size,
             size(R.string.td_set_small, 80),

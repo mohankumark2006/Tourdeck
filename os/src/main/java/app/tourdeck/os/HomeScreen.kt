@@ -90,14 +90,14 @@ private fun Clock() {
 }
 
 @Composable
-fun Rail(current: Screen, modifier: Modifier, onPick: (Screen) -> Unit) {
+fun Rail(current: Destination, modifier: Modifier, onPick: (Destination) -> Unit) {
     Column(
         modifier.deckPanel(DeckRadius.RAIL.u).padding(vertical = DeckSpace.S.u), Arrangement.SpaceEvenly,
         Alignment.CenterHorizontally
     ) {
-        Screen.entries.forEach { item ->
+        Destination.entries.forEach { item ->
             if (item.inRail) DeckRailItem(
-                item.icon, item.label, item == current || (item == Screen.Apps && current == Screen.Phone), Modifier.weight(1f)
+                item.icon, item.label, item == current.railItem, Modifier.weight(1f)
             ) { onPick(item) }
         }
     }
