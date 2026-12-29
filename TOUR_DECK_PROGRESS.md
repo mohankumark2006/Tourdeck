@@ -1,8 +1,8 @@
 # TOUR DECK progress
 
-## Batch 4: the design system — done on the emulator, waiting for approval
+## Batch 4: the design system — done on the emulator, approved
 
-29 December 2026, branch `b4/design-system`, made from `b3/dashboard` at `bd3cee5`. Batch 5 has not been started. Not pushed.
+29 December 2026, branch `b4/design-system`, made from `b3/dashboard` at `bd3cee5`. Batch 5 has not been started.
 
 What it is: [TOUR_DECK_DESIGN_SYSTEM.md](TOUR_DECK_DESIGN_SYSTEM.md). What to build with: [TOUR_DECK_COMPONENT_CATALOG.md](TOUR_DECK_COMPONENT_CATALOG.md).
 
