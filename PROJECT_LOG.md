@@ -1,13 +1,13 @@
 # Project log
 
-Work done on 28 and 29 December 2026.
+Work done on 28 and 29 December 2026. Last updated 29 December.
 
 ## Where things stand
 
 | Part | Branch | State |
 |---|---|---|
 | Tourdeck: our own dashboard with a free map | `main` | Works on the emulator |
-| Tourdeck Auto: real Android Auto on the phone's screen | `android-auto` | Builds, opens and connects, then loses the connection. Not usable yet |
+| Tourdeck Auto: real Android Auto on the phone's screen | `android-auto` | Runs Google Maps and accepts touch on the emulator. One unexplained disconnect in an earlier run |
 
 The goal is a phone-only car dashboard for long tours, with no car monitor or extra hardware.
 We now plan to use Tourdeck Auto as the base and put our own design around Android Auto.
@@ -46,10 +46,13 @@ We now plan to use Tourdeck Auto as the base and put our own design around Andro
 
 ## Still open
 
-1. **Tourdeck Auto loses its connection.** On the emulator the handshake finished and video started,
-   then the app reported an unexpected disconnect about 14 seconds later and kept retrying.
-   Android Auto's log says the car side (our app) ended the session. Cause not known yet.
-   Compare with unmodified Open Headunit on the same emulator first.
+1. **Tourdeck Auto lost its connection once.** In the first run it dropped about 14 seconds after video
+   started. In a later run, after restarting Android Auto and its server, it stayed connected for the whole
+   check (about a minute) with Google Maps and touch working. The cause of the first drop is not known.
+   A longer test is needed.
+   Also seen: after the app was force-stopped during a session, Android Auto did not answer the next
+   connection. Restarting Android Auto and its server fixed it.
+   Video ran at only 3 to 8 frames per second on the emulator. Speed has not been checked on the S20+.
 2. **The Self Mode button asks for "Display over other apps".** Starting it through the app's own
    `headunit://selfmode` link got past this without the permission.
 3. **The head unit server was off after the emulator restarted.** It had to be started again in
@@ -67,7 +70,7 @@ We now plan to use Tourdeck Auto as the base and put our own design around Andro
 
 ## Next
 
-1. Fix the lost connection
+1. Test on the S20+, with a longer run, and make reconnecting reliable
 2. Our name, icon and automatic start
 3. Remove parts we do not need, such as CarPlay
 4. Our own design, plus the trip recorder from `main`
