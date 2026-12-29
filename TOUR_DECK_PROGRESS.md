@@ -8,13 +8,14 @@
 
 | What | Where | Commit |
 |---|---|---|
-| Dashboard app, untouched | `main` | `455a883` |
+| Dashboard app, untouched | `main` | `91d2403` |
 | Receiver, untouched | `android-auto` (called `main` in the TourdeckAuto folder) | `6526a36` |
 | Work that was not committed before Batch 1 | first Batch 1 commit on `b1/unified-app` | `c590a63` |
 | Batch 1 | `b1/unified-app` | see `git log` |
 
 - On GitHub: `main`, `android-auto` and `b1/unified-app`. Batch 1 was pushed on 29 December 2026.
-- The commit messages of all three branches were cleaned up that day, so their commit numbers changed. The code did not.
+- The commit messages of `android-auto` and `b1/unified-app` were cleaned up that day, so their commit numbers changed.
+  The code did not. `main` was left as it is.
 - Backups of both repositories as they were: `~/AndroidStudioProjects/backups/*.bundle`, on the same Mac.
 - `main` and `android-auto` share no history, so GitHub cannot open a pull request from this branch to `main`.
   It can to `android-auto`, which this branch continues.
