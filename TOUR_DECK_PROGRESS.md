@@ -1,6 +1,6 @@
 # TOUR DECK progress
 
-## Batch 7: route guidance and motorcycle routing — done on the emulator, waiting for approval
+## Batch 7: route guidance and motorcycle routing — done on the emulator, approved
 
 29 December 2026, branch `b7/route-guidance`, made from `b6/maps-navigation` at `32fc657`. Batch 8 has not been started.
 
