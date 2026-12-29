@@ -1,6 +1,6 @@
 # TOUR DECK progress
 
-## Batch 3: the dashboard — done on the emulator, waiting for approval
+## Batch 3: the dashboard — done on the emulator, approved
 
 29 December 2026, branch `b3/dashboard`, made from `b2/brand-and-boot` at `94491ea`. Batch 4 has not been started.
 
@@ -87,7 +87,7 @@ Screenshots are kept outside the project until they have been reviewed.
 
 ### Git
 
-`git log b2/brand-and-boot..b3/dashboard` lists the commits. They are only on this Mac, not on GitHub.
+`git log b2/brand-and-boot..b3/dashboard` lists the commits. Pushed on 29 December 2026, after approval.
 
 ## Batch 2: brand, icon and boot screen — done on the emulators
 
@@ -266,6 +266,4 @@ On the Android 13 emulator (Pixel 7), all worked:
 
 ### Next
 
-1. Approval of Batch 3.
-2. Push of `b3/dashboard`, only when told.
-3. Batch 4, only when told.
+1. Batch 4, only when told.
