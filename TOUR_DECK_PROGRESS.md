@@ -1,6 +1,6 @@
 # TOUR DECK progress
 
-## Batch 6: maps and navigation — done on the emulator, waiting for approval
+## Batch 6: maps and navigation — done on the emulator, approved
 
 29 December 2026, branch `b6/maps-navigation`, made from `b5/navigation-lifecycle` at `6daec20`. Batch 7 has not been started.
 
