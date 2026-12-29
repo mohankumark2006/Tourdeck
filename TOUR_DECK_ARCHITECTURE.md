@@ -75,8 +75,9 @@ counted with the screen off. Swiping the app away ends that, as it did in the fi
 2. Android Auto is not started. `ConnectMode.prepare` also sets the receiver to the chosen connection only, before
    Self Auto was ever opened.
 3. "Self Auto" opens `HomeActivity`, which connects. In USB and wireless mode it opens the connection screen.
-4. Leaving Android Auto returns to `HomeActivity`; Back or "Dashboard" there brings the dashboard to the front.
-   A live session keeps running, so its music goes on. Without a session the receiver's service stops.
+4. In Android Auto, Exit offers "Go to dashboard", which keeps the session and its music running, and "Stop
+   Connection", which ends it and shows `HomeActivity`. Back or "Dashboard" there leads to the dashboard. "Self Auto"
+   on the dashboard goes straight back into a running session.
 5. Back on the dashboard sends the app to the background.
 
 If the user chose USB mode, plugging in a phone can still open Self Auto. That is the receiver's behaviour for that
@@ -114,8 +115,8 @@ Limits that code cannot remove:
 - **Wireless Android Auto** depends on the phone's Wi-Fi hardware, more so on older phones.
 - **Current song** needs notification access on every version. Android has no other way.
 
-Plan: (1) minSdk 26 and version checks, done here; (2) an Android 8 emulator run; (3) a real Android 8 phone;
-(4) decide on 32-bit from the phones people actually have.
+Plan: (1) minSdk 26 and version checks, done here; (2) an Android 8 emulator run, left out for now on
+Mohan's decision; (3) a real Android 8 phone; (4) decide on 32-bit from the phones people actually have.
 
 ## Security and permissions
 
@@ -140,4 +141,5 @@ Plan: (1) minSdk 26 and version checks, done here; (2) an Android 8 emulator run
 - The map needs internet. There are no offline maps.
 - The dashboard's texts are in English in the code, not yet in string files.
 - The text size and day/night settings do not affect the dashboard.
+- Starting directions more than 50 m from a road shows "0 m" until the driver reaches the road.
 - GPS keeps running in the background while a trip is recorded, also when parked, until the app is swiped away.
