@@ -3,6 +3,7 @@ package app.tourdeck.main
 import android.view.ViewGroup
 import android.widget.TextView
 import app.tourdeck.R
+import app.tourdeck.os.SpeedUnit
 import app.tourdeck.utils.Settings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -27,11 +28,13 @@ class SettingsActivityTest {
         val controller = Robolectric.buildActivity(SettingsActivity::class.java).setup()
         val screen = controller.get()
         assertTrue(SettingsActivity.isVisible)
-        assertEquals(5, screen.findViewById<ViewGroup>(R.id.td_settings_list).childCount)
-        for (row in 0 until 5) for (i in screen.choices(row).indices) {
+        assertEquals(6, screen.findViewById<ViewGroup>(R.id.td_settings_list).childCount)
+        for (row in 0 until 6) for (i in screen.choices(row).indices) {
             screen.choices(row)[i].performClick()
             assertEquals("row $row", listOf(i), screen.choices(row).indices.filter { screen.choices(row)[it].isSelected })
         }
+        assertEquals(SpeedUnit.Mph, SpeedUnit.current)
+        SpeedUnit.choose(screen, SpeedUnit.Kmh)
         val saved = Settings(screen)
         assertEquals(130, saved.textSizePercent)
         assertEquals(Settings.NightMode.NIGHT, saved.nightMode)

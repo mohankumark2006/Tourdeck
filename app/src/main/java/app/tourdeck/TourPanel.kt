@@ -2,6 +2,8 @@ package app.tourdeck
 
 import app.tourdeck.os.Destination
 import app.tourdeck.os.R as OsR
+import app.tourdeck.os.SpeedUnit
+import app.tourdeck.os.TourDeckOs
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -112,14 +114,17 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
     }
 
     private fun pickSpeedLimit() {
-        val names = SpeedAlert.LIMITS.map {
-            if (it == 0) activity.getString(R.string.td_off) else activity.getString(R.string.td_kmh_value, it)
+        val limits = SpeedAlert.limits(SpeedUnit.current)
+        val names = limits.map {
+            if (it == 0) activity.getString(R.string.td_off)
+            else activity.getString(R.string.td_speed_value, SpeedAlert.shown(it), SpeedUnit.current.label)
         }
-        val now = SpeedAlert.LIMITS.indexOf(SpeedAlert.limit(activity))
+        // A limit from the other unit is on no list. Then none is marked, and the panel still shows it.
+        val now = limits.indexOf(SpeedAlert.limit(activity))
         MaterialAlertDialogBuilder(activity, R.style.DeckDialog)
             .setTitle(R.string.td_speed_alert_title)
             .setSingleChoiceItems(names.toTypedArray(), now) { dialog, which ->
-                SpeedAlert.setLimit(activity, SpeedAlert.LIMITS[which])
+                SpeedAlert.setLimit(activity, limits[which])
                 // Lets the driver hear the sound, and that the volume is up, before setting off.
                 if (which != 0) SpeedAlert.beep()
                 refresh()
@@ -131,16 +136,18 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
 
     private fun refresh() {
         if (panel.visibility != View.VISIBLE) return
-        val kmh = Trip.speedKmh
-        val limit = SpeedAlert.limit(activity)
-        val tooFast = limit != 0 && kmh != null && kmh > limit
-        set(speed, kmh?.toString() ?: activity.getString(R.string.td_no_value))
+        val inUnit = SpeedUnit.current
+        val now = TourDeckOs.speed?.let(inUnit::of)
+        val limit = SpeedAlert.shown(SpeedAlert.limit(activity))
+        val tooFast = limit != 0 && now != null && now > limit
+        set(speed, now?.toString() ?: activity.getString(R.string.td_no_value))
         speed.setTextColor(color(if (tooFast) OsR.color.os_warning else OsR.color.os_text))
-        set(unit, if (limit == 0) activity.getString(R.string.td_set_alert) else activity.getString(R.string.td_limit, limit))
+        set(unit, if (limit == 0) activity.getString(R.string.td_set_alert, inUnit.label)
+            else activity.getString(R.string.td_limit, inUnit.label, limit))
         unit.setTextColor(color(if (tooFast) OsR.color.os_warning else OsR.color.os_cyan))
         set(trip, km(activity, Trip.metres))
         set(driving, duration(activity, Trip.movingMs))
-        set(average, activity.getString(R.string.td_kmh_value, Trip.averageKmh))
+        set(average, speedText(activity, Trip.average))
         val left = Trip.untilBreakMs
         set(breakIn, if (left <= 0) activity.getString(R.string.td_break_now) else duration(activity, left))
         breakIn.setTextColor(color(if (left <= 0) OsR.color.os_warning else OsR.color.os_text))
@@ -181,6 +188,10 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         }
 
         fun km(context: Context, metres: Float): String = context.getString(R.string.td_km_value, metres / 1000f)
+
+        /** [speed] in m/s. */
+        fun speedText(context: Context, speed: Float): String =
+            context.getString(R.string.td_speed_value, SpeedUnit.current.of(speed), SpeedUnit.current.label)
 
         fun duration(context: Context, ms: Long): String {
             val minutes = (ms / 60_000).toInt()

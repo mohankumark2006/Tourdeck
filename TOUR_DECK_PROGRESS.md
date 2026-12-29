@@ -1,8 +1,44 @@
 # TOUR DECK progress
 
-## Batch 8: music and media — built and checked on the emulator, waiting for approval
+## Batch 9: GPS speedometer — built and checked on the emulator, waiting for approval
 
-29 December 2026, branch `b8/music-media-system`, made from `b7/route-guidance` at `103e4ab`. Batch 9 has not been started.
+29 December 2026, branch `b9/gps-speedometer`, made from `b8/music-media-system` at `8f666b0`. Batch 10 has not been started.
+How the speed is calculated, every state, units, limits: [TOUR_DECK_SPEEDOMETER.md](TOUR_DECK_SPEEDOMETER.md)
+
+The B3 dial looks as before. New is what is behind it, a choice of km/h or mph, and that the panel beside Android Auto and the
+speed alert use the same checked speed as the dial. No new GPS request, permission, dependency or cost. `minSdk` 26.
+
+Found and mended: a receiver that sent broken speeds kept the last good one on the dial for ever; two different wild speeds in a
+row were believed; without a speed from GPS a ride of up to about 36 km/h could be shown as 0.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,615,075 bytes (30,614,627 before), debug 52,017,215 |
+| Receiver tests | 7,431 run, the same 14 fail as in the untouched original, 1 skipped |
+| Dashboard tests | 322 run, all pass (291 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+One older test was changed on purpose: without a speed from GPS, standing is now shown after three quiet reports in place of two.
+
+Android 13 emulator, release build, made-up GPS:
+
+| Check | Result |
+|---|---|
+| Ride 0 to 72, hard braking to 0, up to 188, down to 60 km/h, filmed | number and hand agree in every one of 86 pictures |
+| Nothing arrives; rough place; rough place with a sure speed; negative speeds | lost; weak; speed shown; waiting for the speed |
+| Location switched off and on | said at once, back with the next report |
+| mph: dial, panel, average, alert, after a restart | right, all together |
+| Home screen and back; guidance, trip, odometer, music, Self Auto | work |
+| GPS requests of the app; crashes | one; none |
+
+Batch 8 and 9, the same guided ride with a new speed every second, once each: processor 43, 49, 53 and 44, 50, 53 % of a core; memory
+131 and 140 MB; start 2.1 and 2.2 s. No difference beyond the noise. Battery use was not measured.
+
+Not tested: a real phone, a real ride, how exact the speed is on the road, Android 8.
+
+## Batch 8: music and media — done on the emulator, approved
+
+29 December 2026, branch `b8/music-media-system`, made from `b7/route-guidance` at `103e4ab`.
 How it works, what each button needs, access, every check: [TOUR_DECK_MEDIA_ARCHITECTURE.md](TOUR_DECK_MEDIA_ARCHITECTURE.md)
 
 **Spotify and YouTube Music are not tested with a song.** Both want a login on the emulator. Only their signed-out sessions

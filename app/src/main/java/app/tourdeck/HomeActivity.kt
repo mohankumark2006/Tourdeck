@@ -215,7 +215,7 @@ class HomeActivity : TourScreen() {
         Trip.load(this)
         findViewById<TextView>(R.id.td_home_trip).text = TourPanel.km(this, Trip.metres)
         findViewById<TextView>(R.id.td_home_trip_detail).text = getString(
-            R.string.td_home_trip_detail, TourPanel.duration(this, Trip.movingMs), Trip.averageKmh)
+            R.string.td_home_trip_detail, TourPanel.duration(this, Trip.movingMs), TourPanel.speedText(this, Trip.average))
     }
 
     private fun openConnector(what: String) {

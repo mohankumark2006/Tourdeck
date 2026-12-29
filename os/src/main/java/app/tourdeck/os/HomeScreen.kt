@@ -70,12 +70,13 @@ private fun StatusIcons() {
                 Drive.Gps.NotAllowed -> "Location not allowed"
                 Drive.Gps.Off -> "Location off"
                 Drive.Gps.Searching -> "Searching for GPS"
+                Drive.Gps.Weak -> "GPS signal weak"
                 Drive.Gps.Lost -> "GPS signal lost"
                 Drive.Gps.Live -> "GPS working"
             },
             when (gps) {
                 Drive.Gps.NotAllowed, Drive.Gps.Off -> Deck.Off
-                Drive.Gps.Searching, Drive.Gps.Lost -> Deck.Warning
+                Drive.Gps.Searching, Drive.Gps.Weak, Drive.Gps.Lost -> Deck.Warning
                 Drive.Gps.Live -> Deck.Text
             }, gps == Drive.Gps.NotAllowed || gps == Drive.Gps.Off
         )

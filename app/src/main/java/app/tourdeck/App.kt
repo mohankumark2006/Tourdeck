@@ -4,6 +4,7 @@ import android.app.Activity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import app.tourdeck.os.SpeedUnit
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.OemAppManager
 import androidx.appcompat.app.AppCompatDelegate
@@ -48,6 +49,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         super.onCreate()
         instance = this
         TourDeckOs.host = TourHost(this)
+        SpeedUnit.load(this)
         registerActivityLifecycleCallbacks(this)
 
         try {

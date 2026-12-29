@@ -28,7 +28,7 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 | Activity recreated | page, search text, typed number and list positions come back |
 | Process ended by Android | the same, and the route: the destination is looked up again from the first GPS fix, and guidance goes on if it was running |
 | App swiped away | dashboard recording and route end. A Self Auto session keeps its own GPS |
-| GPS signal lost | speed and guidance say so after 5 seconds. While the dashboard is visible, the GPS service is asked for once more in case it is gone |
+| GPS signal lost | the speed goes after 3.5 seconds, guidance says so after 5. While the dashboard is visible, the GPS service is asked for once more in case it is gone |
 | Location switched off | shown at once, with a button to the switch |
 | No network | map, search and route say so. The map loads by itself when the network is back; a lost route is tried again every 10 seconds |
 | Speech service ends | connected again once, and the sentence is said |

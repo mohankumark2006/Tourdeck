@@ -143,7 +143,7 @@ internal fun advice(gps: Drive.Gps, arrival: (Double) -> String = { "" }): Advic
             val turn = Nav.next
             val toRoute = Nav.toRoute
             when {
-                gps != Drive.Gps.Live -> Advice(R.drawable.os_ic_pin, 0f, "No GPS signal", "Guidance is paused", true)
+                gps != Drive.Gps.Live -> Advice(R.drawable.os_ic_pin, 0f, if (gps == Drive.Gps.Weak) "Weak GPS signal" else "No GPS signal", "Guidance is paused", true)
                 Nav.message.isNotEmpty() -> Advice(R.drawable.os_ic_route, 0f, "Off the route", Nav.message, true)
                 toRoute != null -> Advice(R.drawable.os_ic_route, 0f, distanceText(toRoute), "To the start of the route")
                 turn == null -> Advice(R.drawable.os_ic_arrow, 0f, "Follow the route", place)

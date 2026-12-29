@@ -1,17 +1,15 @@
 package app.tourdeck.os
 
-import androidx.compose.animation.core.FastOutSlowInEasing
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
+import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
@@ -30,44 +28,68 @@ import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
+import androidx.lifecycle.compose.LifecycleStartEffect
 import app.tourdeck.os.design.*
+import kotlin.math.roundToInt
 
+private const val SIDE = 490
 private const val START = 141f
 private const val SWEEP = 258f
-/** The end of the dial. Faster is still shown as a number. */
-internal const val DIAL_KMH = 160f
 private const val MAJOR = 8
 private const val MINOR = 4
 
-/** The gauge. [speed] is null while GPS has none to give; [hint] then says why. */
+/**
+ * The gauge. [speed] is in [unit], and null while GPS has none to give; [hint] then says why. Past the end of the dial
+ * the arc stays full and the number goes on.
+ */
 @Composable
-fun Speedometer(speed: Int?, hint: String, modifier: Modifier = Modifier) {
-    val share = animateFloatAsState(
-        ((speed ?: 0) / DIAL_KMH).coerceIn(0f, 1f), tween(DeckMotion.GAUGE, easing = FastOutSlowInEasing), label = "speed"
-    )
+fun Speedometer(speed: Int?, hint: String, modifier: Modifier = Modifier, unit: SpeedUnit = SpeedUnit.Kmh) {
+    val shown = shownSpeed(speed, unit)
     Box(
         modifier.clearAndSetSemantics {
-            contentDescription = if (speed == null) "Speed unknown. $hint" else "$speed kilometres per hour"
+            contentDescription = if (speed == null) "Speed unknown. $hint" else "$speed ${unit.spoken}"
         },
         Alignment.TopCenter
     ) {
         Dial(Modifier.fillMaxSize())
-        // Only this layer is drawn again while the speed changes; the number itself changes once a second at most.
-        Canvas(Modifier.fillMaxSize()) { drawSpeed(share.value) }
-        val side = 490
-        SpeedDigits(
-            speed?.toString() ?: "--", if (speed == null) Deck.Off else Deck.Text,
-            // Three digits are a little smaller, to stay clear of the ticks.
-            if ((speed ?: 0) < 100) Modifier.offset(y = (side * 0.315f).toInt().u).size(300.u, 126.u)
-            else Modifier.offset(y = (side * 0.335f).toInt().u).size(300.u, 106.u)
-        )
+        // Only this layer is drawn again while the speed changes, and the number when it is another one.
+        Canvas(Modifier.fillMaxSize()) { drawSpeed((shown.value / unit.dial).coerceIn(0f, 1f)) }
+        Digits(shown, speed != null)
         if (speed != null) DeckText(
-            "km/h", DeckType.Unit, Modifier.offset(y = (side * 0.645f).toInt().u)
+            unit.label, DeckType.Unit, Modifier.offset(y = (SIDE * 0.645f).toInt().u)
         ) else DeckText(
-            hint, DeckType.Body, Modifier.offset(y = (side * 0.655f).toInt().u).fillMaxWidth(0.6f), Deck.Warning, 2,
+            hint, DeckType.Body, Modifier.offset(y = (SIDE * 0.655f).toInt().u).fillMaxWidth(0.6f), Deck.Warning, 2,
             TextAlign.Center
         )
     }
+}
+
+/**
+ * What the hand and the number both show: the speed, reached in about half a second. It starts afresh, without gliding
+ * through speeds that nobody rode, when the speed was unknown, the unit changes or the screen comes back.
+ */
+@Composable
+private fun shownSpeed(speed: Int?, unit: SpeedUnit): State<Float> {
+    var visit by remember { mutableIntStateOf(0) }
+    LifecycleStartEffect(Unit) {
+        visit++
+        onStopOrDispose {}
+    }
+    val target = (speed ?: 0).toFloat()
+    val shown = remember(unit, speed == null, visit) { Animatable(target) }
+    LaunchedEffect(shown, target) { shown.animateTo(target, DeckMotion.gauge()) }
+    return shown.asState()
+}
+
+@Composable
+private fun BoxScope.Digits(shown: State<Float>, known: Boolean) {
+    val number by remember(shown) { derivedStateOf { shown.value.roundToInt().coerceAtLeast(0) } }
+    SpeedDigits(
+        if (known) number.toString() else "--", if (known) Deck.Text else Deck.Off,
+        // Three digits are a little smaller, to stay clear of the ticks.
+        if (number < 100) Modifier.align(Alignment.TopCenter).offset(y = (SIDE * 0.315f).toInt().u).size(300.u, 126.u)
+        else Modifier.align(Alignment.TopCenter).offset(y = (SIDE * 0.335f).toInt().u).size(300.u, 106.u)
+    )
 }
 
 /** Everything that never moves, kept as one finished layer. */

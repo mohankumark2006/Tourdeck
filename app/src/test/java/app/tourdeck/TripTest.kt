@@ -3,6 +3,8 @@ package app.tourdeck
 import android.content.Context
 import android.location.Location
 import android.os.SystemClock
+import app.tourdeck.location.GpsLocation
+import app.tourdeck.os.TourDeckOs
 import java.time.Duration
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -123,5 +125,22 @@ class TripTest {
         repeat(10) { fix() }
         Trip.reset(context)
         assertEquals(emptyList<TripRecord>(), TourStore.get(context).trips())
+    }
+
+    /** The dial, the panel beside Android Auto and the alert get the checked speed, from the same fix as the trip. */
+    @Test fun oneFixReachesTheTripAndTheOneSpeed() {
+        TourDeckOs.host = TourHost(context)
+        fun hear(speed: Float) {
+            ShadowSystemClock.advanceBy(Duration.ofSeconds(1))
+            GpsLocation.toTourDeck(context, Location("gps").apply {
+                latitude = lat; longitude = 77.59; accuracy = 4f; time = 1_800_000_000_000; this.speed = speed
+                elapsedRealtimeNanos = SystemClock.elapsedRealtimeNanos()
+            })
+        }
+        hear(20f)
+        assertEquals(20f, TourDeckOs.speed!!, 0f)
+        assertEquals(72, Trip.speedKmh)
+        hear(100f)
+        assertEquals("a leap nobody rides is on no screen", 20f, TourDeckOs.speed!!, 0f)
     }
 }

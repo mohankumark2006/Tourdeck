@@ -43,5 +43,8 @@ object TourDeckOs {
     /** One GPS fix, from the only GPS subscription in the app. Main thread. */
     fun onFix(fix: Location) = Drive.onFix(fix)
 
+    /** The speed now in m/s, or null when it is not known. The same one that is on the dial. */
+    val speed: Float? get() = Drive.speed
+
     fun onAppSwipedAway() = Nav.stop()
 }

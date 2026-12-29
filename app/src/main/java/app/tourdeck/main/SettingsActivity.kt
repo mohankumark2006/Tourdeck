@@ -9,6 +9,7 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import app.tourdeck.Routes
 import app.tourdeck.os.Destination
+import app.tourdeck.os.SpeedUnit
 import app.tourdeck.R
 import app.tourdeck.TourScreen
 import app.tourdeck.aap.AapService
@@ -28,6 +29,7 @@ class SettingsActivity : TourScreen() {
         findViewById<View>(R.id.td_open_aa).setOnClickListener { openAndroidAutoSettings() }
         findViewById<View>(R.id.td_about).setOnClickListener { Routes.open(this, Destination.About) }
 
+        row(R.string.td_set_speed, *SpeedUnit.entries.map(::speedIn).toTypedArray())
         row(R.string.td_set_size,
             size(R.string.td_set_small, 80),
             size(R.string.td_set_normal, 100),
@@ -43,6 +45,9 @@ class SettingsActivity : TourScreen() {
         row(R.string.td_set_smooth, smoothness(30), smoothness(60))
         row(R.string.td_set_driver, driver(R.string.td_set_left, false), driver(R.string.td_set_right, true))
     }
+
+    private fun speedIn(unit: SpeedUnit) =
+        Choice(unit.label, { SpeedUnit.current == unit }, { SpeedUnit.choose(this, unit) })
 
     private fun size(label: Int, percent: Int) =
         Choice(getString(label), { settings.textSizePercent == percent }, { settings.textSizePercent = percent })

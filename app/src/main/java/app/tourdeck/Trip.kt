@@ -3,6 +3,7 @@ package app.tourdeck
 import android.content.Context
 import android.location.Location
 import android.os.SystemClock
+import app.tourdeck.os.SpeedUnit
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -44,12 +45,16 @@ object Trip {
     private var point: Location? = null
     private var pointAt = 0L
 
-    /** Null while GPS has nothing recent, so the panel never shows an old speed. */
+    /** As the trip counts it. What the rider sees is [app.tourdeck.os.TourDeckOs.speed]. Null while GPS has nothing recent. */
     val speedKmh: Int?
         get() = if (lastFixAt != 0L && SystemClock.elapsedRealtime() - lastFixAt <= FRESH_MS) speed else null
 
-    val averageKmh: Int
-        get() = if (movingMs < 10_000) 0 else (metres / (movingMs / 1000f) * 3.6f).roundToInt()
+    /** In m/s. */
+    val average: Float get() = average(metres, movingMs)
+    val averageKmh: Int get() = SpeedUnit.Kmh.of(average)
+
+    /** In m/s. The first seconds would only give a wild number. */
+    fun average(metres: Float, movingMs: Long) = if (movingMs < 10_000) 0f else metres / (movingMs / 1000f)
 
     /** Driving time left before a break is due. Zero or less means it is due now. */
     val untilBreakMs: Long get() = BREAK_AFTER_MS - sinceBreakMs
@@ -115,7 +120,6 @@ object Trip {
         if (!here.hasAccuracy() || here.accuracy > MAX_ERROR_M) return
         val now = SystemClock.elapsedRealtime()
         speed = if (here.hasSpeed()) (here.speed * 3.6f).roundToInt() else 0
-        SpeedAlert.onSpeed(context, speed)
         val from = anchor
         if (from == null || jumped(from, here)) {
             anchor = here

@@ -83,7 +83,7 @@ A weather module sets `TourDeckOs.weather` to a `WeatherSource`. Nothing else on
 |---|---|---|
 | GPS subscription | `GpsLocationService` | dashboard, navigation, trip, Self Auto |
 | Trip meter and software odometer | `Trip` | dashboard, panel beside Android Auto, trip history |
-| Speed on the dashboard | `Drive` with `SpeedFilter` | gauge, map |
+| Speed, everywhere in the app | `Drive` with `SpeedFilter`, unit from `SpeedUnit`; see `TOUR_DECK_SPEEDOMETER.md` | gauge, map, panel beside Android Auto, speed alert |
 | Clock, Bluetooth and network state | `SystemStatus` in `:os` | header |
 | Trips and fuel database | `TourStore` | Trips and Fuel pages |
 | Music control | `MediaHub` in `:os`; see `TOUR_DECK_MEDIA_ARCHITECTURE.md` | dashboard |

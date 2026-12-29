@@ -48,7 +48,7 @@ Kept as they were: providers, map colours, card design, page navigation, the one
 
 - One owner: `GpsLocation` in the app. `Drive.onFix` gets every fix. Nothing in the map or guidance asks Android for one.
 - Dropped: accuracy worse than 30 m, a fix more than 10 s old, a single leap.
-- States: `NotAllowed`, `Off`, `Searching`, `Lost` (nothing for 5 s), `Live`.
+- States: `NotAllowed`, `Off`, `Searching`, `Weak` (reports too rough), `Lost` (nothing for 5 s), `Live`.
 - Speedometer, trip and odometer were not changed. The trip counter in the app reads the same fixes with its own filter.
 
 ## Search

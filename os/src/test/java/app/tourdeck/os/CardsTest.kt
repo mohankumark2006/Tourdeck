@@ -16,6 +16,7 @@ class CardsTest : DrawTest() {
         draw("speed-0", 520, 520) { Speedometer(0, "", Modifier.fillMaxSize()) }
         draw("speed-136", 520, 520) { Speedometer(136, "", Modifier.fillMaxSize()) }
         draw("speed-245", 520, 520) { Speedometer(245, "", Modifier.fillMaxSize()) }
+        draw("speed-mph", 520, 520) { Speedometer(48, "", Modifier.fillMaxSize(), SpeedUnit.Mph) }
         assertTrue("number", count(fast, white) > 1500)
         assertTrue("arc grows", count(fast, cyan) > count(slow, cyan) * 1.5)
         assertTrue("no number", count(none, white) < count(fast, white) / 3)

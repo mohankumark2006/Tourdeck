@@ -1,5 +1,6 @@
 package app.tourdeck.location
 
+import app.tourdeck.SpeedAlert
 import app.tourdeck.Trip
 import android.Manifest
 import android.annotation.SuppressLint
@@ -140,8 +141,7 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         context.sendBroadcast(LocationUpdateIntent(location).setPackage(context.packageName))
         // Real fixes only: a resend repeats an old speed, and the volume should follow the car.
         speedVolume.onFix(location)
-        Trip.onLocation(context, location)
-        TourDeckOs.onFix(location)
+        toTourDeck(context, location)
     }
 
     override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {
@@ -170,11 +170,18 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         handler.removeCallbacks(periodicResend)
     }
 
-    private companion object {
-        const val UPDATE_INTERVAL_MS = 1000L
-        const val RESEND_INTERVAL_MS = 3000L
+    internal companion object {
+        /** The trip counts first, so the dashboard shows it with this fix. The alert goes by the speed that is shown. */
+        fun toTourDeck(context: Context, location: Location) {
+            Trip.onLocation(context, location)
+            TourDeckOs.onFix(location)
+            TourDeckOs.speed?.let { SpeedAlert.onSpeed(context, it) }
+        }
+
+        private const val UPDATE_INTERVAL_MS = 1000L
+        private const val RESEND_INTERVAL_MS = 3000L
 
         /** How stale the last real fix may be before a resend stops standing in for it. */
-        const val RESEND_MAX_AGE_MS = 60_000L
+        private const val RESEND_MAX_AGE_MS = 60_000L
     }
 }

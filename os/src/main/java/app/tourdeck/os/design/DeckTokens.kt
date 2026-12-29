@@ -1,5 +1,7 @@
 package app.tourdeck.os.design
 
+import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
@@ -193,8 +195,9 @@ internal object DeckGlow {
 /** Short, and only to show what changed. All of it stands still when animations are off in Android's settings. */
 internal object DeckMotion {
     const val QUICK = 180
-    const val GAUGE = 700
     fun <T> quick() = tween<T>(QUICK)
+    /** Half a second, never past its goal, and without a stop when the next goal comes on the way. */
+    fun gauge() = spring(Spring.DampingRatioNoBouncy, 90f, visibilityThreshold = 0.2f)
 }
 
 @Composable

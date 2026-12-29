@@ -147,7 +147,7 @@ internal enum class MapNote { None, Position, SignalLost, NeedsInternet, PartsMi
 internal fun mapNote(gps: Drive.Gps, known: Boolean, driving: Boolean, online: Boolean, loaded: Boolean, failed: Boolean) = when {
     // Guidance says by itself that GPS is gone, but not how to switch it on.
     !known || gps == Drive.Gps.NotAllowed || gps == Drive.Gps.Off -> MapNote.Position
-    gps == Drive.Gps.Lost && !driving -> MapNote.SignalLost
+    (gps == Drive.Gps.Lost || gps == Drive.Gps.Weak) && !driving -> MapNote.SignalLost
     !online -> if (loaded) MapNote.PartsMissing else MapNote.NeedsInternet
     loaded -> MapNote.None
     failed -> MapNote.Failed
@@ -301,7 +301,9 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
         when (mapNote(gps, here != null, Nav.phase == Nav.Phase.Driving, online, style != null, failed)) {
             MapNote.None -> Unit
             MapNote.Position -> MapMessage(gps, if (here == null) BiasAlignment(0f, 0.2f) else BiasAlignment(if (full) 0.6f else 0f, NOTE_AT), onAllow)
-            MapNote.SignalLost -> DeckBadge("GPS signal lost. This is your last position.", DeckTone.Warning, spot)
+            MapNote.SignalLost -> DeckBadge(
+                "GPS signal ${if (gps == Drive.Gps.Weak) "is weak" else "lost"}. This is your last position.", DeckTone.Warning, spot
+            )
             MapNote.NeedsInternet -> DeckBadge("The map needs internet", DeckTone.Warning, spot)
             MapNote.PartsMissing -> DeckBadge("No internet. Parts of the map may be missing.", DeckTone.Warning, spot)
             MapNote.Failed -> DeckMessage(

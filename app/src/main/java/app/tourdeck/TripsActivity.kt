@@ -63,9 +63,9 @@ class TripsActivity : TourScreen() {
         chosen = trip.id
         trips.selected = position
         findViewById<TextView>(R.id.td_trip_when).text = getString(R.string.td_trip_when, day(trip.id), day(trip.endedAt))
-        val average = if (trip.movingMs < 10_000) 0 else (trip.metres / trip.movingMs * 3600).toInt()
         findViewById<TextView>(R.id.td_trip_numbers).text = getString(R.string.td_trip_numbers,
-            TourPanel.km(this, trip.metres), TourPanel.duration(this, trip.movingMs), average)
+            TourPanel.km(this, trip.metres), TourPanel.duration(this, trip.movingMs),
+            TourPanel.speedText(this, Trip.average(trip.metres, trip.movingMs)))
         findViewById<View>(R.id.td_delete).visibility = if (trip.id == Trip.id) View.GONE else View.VISIBLE
         opening?.cancel()
         opening = lifecycleScope.launch {

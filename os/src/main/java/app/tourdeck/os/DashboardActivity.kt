@@ -211,17 +211,19 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
     }
 }
 
+internal fun whyNoSpeed(gps: Drive.Gps) = when (gps) {
+    Drive.Gps.NotAllowed -> "Location not allowed"
+    Drive.Gps.Off -> "Location is off"
+    Drive.Gps.Searching -> "Searching for GPS"
+    Drive.Gps.Weak -> "GPS signal is weak"
+    Drive.Gps.Lost -> "GPS signal lost"
+    // The place is known, but the last speed is too old or was none.
+    Drive.Gps.Live -> "Waiting for the speed"
+}
+
 /** Reads the speed on its own, so a new one redraws the gauge and nothing around it. */
 @Composable
 private fun Speed(modifier: Modifier) {
-    val gps = Drive.gps
-    Speedometer(
-        if (gps == Drive.Gps.Live) Drive.speedKmh else null,
-        when (gps) {
-            Drive.Gps.NotAllowed -> "Location not allowed"
-            Drive.Gps.Off -> "Location is off"
-            Drive.Gps.Lost -> "GPS signal lost"
-            else -> "Searching for GPS"
-        }, modifier
-    )
+    val shown by remember { derivedStateOf { Drive.speed?.let(SpeedUnit.current::of) } }
+    Speedometer(shown, whyNoSpeed(Drive.gps), modifier, SpeedUnit.current)
 }
