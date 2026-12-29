@@ -1,8 +1,49 @@
 # TOUR DECK progress
 
-## Batch 9: GPS speedometer — built and checked on the emulator, waiting for approval
+## Batch 10: software odometer and trip meter — built and checked on the emulator, waiting for approval
 
-29 December 2026, branch `b9/gps-speedometer`, made from `b8/music-media-system` at `8f666b0`. Batch 10 has not been started.
+29 December 2026, branch `b10/odometer-trip-meter`, made from `b9/gps-speedometer` at `45abb20`. Batch 11 has not been started.
+Rules for distance, states of a trip, storage, limits: [TOUR_DECK_ODOMETER.md](TOUR_DECK_ODOMETER.md)
+
+New: pause, resume, start, finish and reset of a trip; total time and highest speed; honest states of the odometer; odometer,
+open trip and history in one database with a second copy. The dashboard looks as in B3; the word "Trip" has a second line with the
+moving time or why nothing is counted. No new GPS request, permission, dependency or cost. `minSdk` 26.
+
+Found and mended: a tunnel or any gap added a straight line nobody measured; after a long stop one wrong place kilometres away
+was counted; phones without a GPS speed counted nothing; finishing a trip was two steps that could come apart; a damaged
+database was deleted by Android without a word; the Self Auto page showed the trip as it was when it opened.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,625,787 bytes (30,615,075 before), debug 52,027,815 |
+| Receiver tests | 7,466 run, the same 14 fail as in the untouched original, 1 skipped |
+| Dashboard tests | 326 run, all pass (322 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+One older test was changed on purpose: a minute in a tunnel counted as a straight line and now adds nothing.
+
+Android 13 emulator, release build, made-up GPS at 72 km/h. What the route says and what the app counted, to 0.1 km:
+
+| Check | Result |
+|---|---|
+| Update from batch 9 | 24.1 km and 18.6 km came along |
+| Ride of 400 m; app killed during 200 m; 200 m a kilometre further on | right each time, the hole is not counted |
+| Location off and on 2 km away; one jump; 200 m in the background | only what was ridden |
+| Phone restarted during a ride | nothing missing, no jump (a first version accepted 820 m here and lost 160 m; both mended) |
+| Permission taken away during a ride | trip and odometer kept |
+| Paused 120 m, also with Self Auto open; resumed | nothing, then right |
+| Finish, reset, delete | odometer unchanged |
+| Dashboard, panel beside Android Auto, Trips, Self Auto page | the same numbers |
+| Guidance, music, dial, one GPS request | work; no crash |
+
+Batch 9 and 10 in turn, the same guided ride: processor 48, 45, 52 and 44, 46, 53 against 44, 44, 51 % of a core; memory 141 and
+145 against 142 MB. No difference beyond the noise. Battery use was not measured.
+
+Not tested: a real phone, a real ride, how exact the distance is on the road, Android 8.
+
+## Batch 9: GPS speedometer — approved and on GitHub
+
+29 December 2026, branch `b9/gps-speedometer`, made from `b8/music-media-system` at `8f666b0`.
 How the speed is calculated, every state, units, limits: [TOUR_DECK_SPEEDOMETER.md](TOUR_DECK_SPEEDOMETER.md)
 
 The B3 dial looks as before. New is what is behind it, a choice of km/h or mph, and that the panel beside Android Auto and the

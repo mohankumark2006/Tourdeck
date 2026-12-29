@@ -4,11 +4,13 @@
     <string name="td_name" translatable="false">TOUR DECK</string>
     <string name="td_no_value" translatable="false">–</string>
     <string name="td_speed_value" translatable="false">%1$d %2$s</string>
-    <string name="td_km_value" translatable="false">%1$.1f km</string>
     <string name="td_minutes" translatable="false">%1$d min</string>
     <string name="td_hours" translatable="false">%1$d h %2$02d</string>
     <string name="td_battery_value" translatable="false">%1$d%% · %2$d°C</string>
     <string name="td_trip">Trip</string>
+    <string name="td_trip_paused">Trip paused</string>
+    <string name="td_trip_no_gps">Trip, no GPS</string>
+    <string name="td_trip_not_saved">The trip couldn\'t be saved, so it stays open. Is the phone full?</string>
     <string name="td_driving">Driving</string>
     <string name="td_average">Average</string>
     <string name="td_break">Break in</string>
@@ -16,7 +18,7 @@
     <string name="td_battery">Battery</string>
     <string name="td_new_trip">New trip</string>
     <string name="td_new_trip_title">Start a new trip?</string>
-    <string name="td_new_trip_message">This trip is saved in Trips. Distance, driving time and the break timer go back to zero.</string>
+    <string name="td_new_trip_message">This trip is saved in Trips. Distance, driving time and the break timer go back to zero. Trips under 0.5 km are not kept. The software odometer keeps every metre.</string>
     <string name="td_hide">Hide</string>
     <string name="td_show_panel">Show the trip panel</string>
     <string name="td_exit">Exit</string>
@@ -86,9 +88,29 @@
     <string name="td_save">Save</string>
     <string name="td_route">Route shape</string>
     <string name="td_no_trips">Your trips show here after your first drive.</string>
+    <string name="td_trips_unreadable">Your trips can\'t be read right now. Nothing was deleted.</string>
     <string name="td_trip_row" translatable="false">%1$s · %2$s</string>
     <string name="td_trip_numbers">%1$s · %2$s driving · %3$s average</string>
     <string name="td_trip_when" translatable="false">%1$s – %2$s</string>
+    <string name="td_trip_more">%1$s with stops · fastest %2$s</string>
+    <string name="td_trip_more_unknown">%1$s with stops · fastest not recorded</string>
+    <string name="td_start">Start trip</string>
+    <string name="td_pause">Pause</string>
+    <string name="td_resume">Resume</string>
+    <string name="td_finish">Finish</string>
+    <string name="td_reset">Reset</string>
+    <string name="td_finish_title">Finish this trip?</string>
+    <string name="td_finish_message">It is saved in Trips. The next trip begins when you ride on.</string>
+    <string name="td_finish_short">It is shorter than 0.5 km, so it is not kept in Trips. The software odometer keeps the distance.</string>
+    <string name="td_reset_title">Reset this trip?</string>
+    <string name="td_reset_message">It goes back to zero and is not saved. You can\'t get it back. The software odometer stays.</string>
+    <string name="td_odometer_line">Software odometer %1$s. Counted by TOUR DECK from GPS, not the vehicle\'s own odometer.</string>
+    <string name="td_odometer_restarted">Software odometer %1$s. The stored value was damaged, so it began again from 0.</string>
+    <string name="td_odometer_unreadable">The software odometer can\'t be read right now. New distance is added when it can.</string>
+    <string name="td_odometer_not_saved">Software odometer %1$s. It can\'t be saved right now. Is the phone full?</string>
+    <string name="td_history_damaged">Older trips were damaged and can\'t be shown. The damaged file is kept on this phone.</string>
+    <string name="td_recording_paused">Trip paused</string>
+    <string name="td_recording_paused_detail">GPS stays on for speed and map. Nothing is counted.</string>
     <string name="td_stop_row" translatable="false">%1$d · %2$s · %3$s</string>
     <string name="td_stop_at">%1$s into the trip</string>
     <string name="td_no_stops">No stops over 5 minutes</string>
@@ -98,6 +120,7 @@
     </plurals>
     <string name="td_delete_trip_title">Delete this trip?</string>
     <string name="td_delete_message">You can\'t get it back.</string>
+    <string name="td_delete_trip_message">You can\'t get it back. The software odometer stays as it is.</string>
 
     <string name="td_fuel">Fuel</string>
     <string name="td_fuel_title">Fuel log</string>

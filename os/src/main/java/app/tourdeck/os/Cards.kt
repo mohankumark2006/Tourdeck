@@ -219,24 +219,46 @@ private fun DrawScope.drawSky(sky: Weather.Sky?) {
 
 // ---- Distances ----
 
-/** Rounded down: a distance that was not ridden yet is not shown. */
-internal fun kilometres(metres: Double): String {
+/** Rounded down: a distance that was not ridden yet is not shown. Used by every screen, so all show the same. */
+fun kilometres(metres: Double): String {
     val km = metres / 1000
     return if (km < 1000) String.format(Locale.US, "%.1f km", floor(km * 10) / 10)
     else String.format(Locale.US, "%,d km", km.toLong())
 }
 
+internal fun odometerLabel(state: OdometerState) = when (state) {
+    OdometerState.Ok -> "Software\nOdometer"
+    OdometerState.Restarted -> "Odometer\nrestarted"
+    OdometerState.Unavailable -> "Odometer\nunreadable"
+    OdometerState.NotSaved -> "Odometer\nnot saved"
+}
+
+/** The second line is the moving time, or why nothing is being counted. */
+internal fun tripLabel(state: TripState, gps: Drive.Gps, movingMs: Long): String {
+    val minutes = movingMs / 60_000
+    return when {
+        state == TripState.Ready -> "Trip"
+        state == TripState.Paused -> "Trip\npaused"
+        gps != Drive.Gps.Live -> "Trip\nno GPS"
+        minutes < 60 -> "Trip\n$minutes min"
+        else -> "Trip\n${minutes / 60} h ${"%02d".format(Locale.US, minutes % 60)}"
+    }
+}
+
 @Composable
 fun RideBar(modifier: Modifier, onTrip: () -> Unit) {
     // The text changes every 100 metres, the numbers behind it every second.
-    val total by remember { derivedStateOf { kilometres(Drive.totalMetres) } }
+    val total by remember {
+        derivedStateOf { if (Drive.odometer == OdometerState.Unavailable) "--" else kilometres(Drive.totalMetres) }
+    }
     val trip by remember { derivedStateOf { kilometres(Drive.metres.toDouble()) } }
+    val tripLabel by remember { derivedStateOf { tripLabel(Drive.trip, Drive.gps, Drive.movingMs) } }
     val inside = Modifier.padding(horizontal = DeckSpace.XL.u)
     Row(modifier.deckPanel(DeckRadius.BAR.u), verticalAlignment = Alignment.CenterVertically) {
-        DeckInfoRow("Software\nOdometer", total, Modifier.weight(1.12f).fillMaxHeight().then(inside), R.drawable.os_ic_road)
+        DeckInfoRow(odometerLabel(Drive.odometer), total, Modifier.weight(1.12f).fillMaxHeight().then(inside), R.drawable.os_ic_road)
         Spacer(Modifier.size(DeckSize.LineStrong, DeckSize.ICON.u).background(Deck.Cyan))
         DeckInfoRow(
-            "Trip", trip,
+            tripLabel, trip,
             Modifier.weight(1f).fillMaxHeight().deckTap(deckShape(DeckRadius.BAR), label = "Open trips", onTap = onTrip).then(inside),
             R.drawable.os_ic_route
         )

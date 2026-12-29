@@ -19,6 +19,7 @@ import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.main.MainActivity
 import app.tourdeck.os.Destination
 import app.tourdeck.utils.AppPermissions
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
@@ -63,6 +64,10 @@ class HomeActivity : TourScreen() {
                     .collect { show(it) }
             }
         }
+        lifecycleScope.launch {
+            // The trip goes on while this page is open.
+            repeatOnLifecycle(Lifecycle.State.STARTED) { while (true) { showTrip(); delay(1000) } }
+        }
     }
 
     /** Picked again on the dashboard while this page was still underneath. */
@@ -79,7 +84,6 @@ class HomeActivity : TourScreen() {
 
     override fun onResume() {
         super.onResume()
-        showTrip()
         showModes()
         if (autoStartPending && settings.hasAcceptedDisclaimer) askPermissionsThenStart()
     }
@@ -213,9 +217,13 @@ class HomeActivity : TourScreen() {
 
     private fun showTrip() {
         Trip.load(this)
-        findViewById<TextView>(R.id.td_home_trip).text = TourPanel.km(this, Trip.metres)
-        findViewById<TextView>(R.id.td_home_trip_detail).text = getString(
-            R.string.td_home_trip_detail, TourPanel.duration(this, Trip.movingMs), TourPanel.speedText(this, Trip.average))
+        fun set(id: Int, text: String) {
+            val view = findViewById<TextView>(id)
+            if (view.text.toString() != text) view.text = text
+        }
+        set(R.id.td_home_trip, TourPanel.km(Trip.metres))
+        set(R.id.td_home_trip_detail, getString(
+            R.string.td_home_trip_detail, TourPanel.duration(this, Trip.movingMs), TourPanel.speedText(this, Trip.average)))
     }
 
     private fun openConnector(what: String) {

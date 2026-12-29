@@ -4,6 +4,8 @@ import app.tourdeck.os.Destination
 import app.tourdeck.os.R as OsR
 import app.tourdeck.os.SpeedUnit
 import app.tourdeck.os.TourDeckOs
+import app.tourdeck.os.TripState
+import app.tourdeck.os.kilometres
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -31,6 +33,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
     private val speed: TextView
     private val unit: TextView
     private val trip: TextView
+    private val tripLabel: TextView
     private val driving: TextView
     private val average: TextView
     private val breakIn: TextView
@@ -52,6 +55,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         speed = panel.findViewById(R.id.td_speed)
         unit = panel.findViewById(R.id.td_unit)
         trip = panel.findViewById(R.id.td_trip)
+        tripLabel = panel.findViewById(R.id.td_trip_label)
         driving = panel.findViewById(R.id.td_driving)
         average = panel.findViewById(R.id.td_average)
         breakIn = panel.findViewById(R.id.td_break)
@@ -107,7 +111,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
             .setMessage(R.string.td_new_trip_message)
             .setNegativeButton(R.string.cancel, null)
             .setPositiveButton(R.string.td_new_trip) { _, _ ->
-                Trip.reset(activity)
+                TourDeckOs.host.resetTrip()
                 refresh()
             }
             .show()
@@ -145,7 +149,12 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         set(unit, if (limit == 0) activity.getString(R.string.td_set_alert, inUnit.label)
             else activity.getString(R.string.td_limit, inUnit.label, limit))
         unit.setTextColor(color(if (tooFast) OsR.color.os_warning else OsR.color.os_cyan))
-        set(trip, km(activity, Trip.metres))
+        set(trip, km(Trip.metres))
+        set(tripLabel, activity.getString(when {
+            Trip.paused -> R.string.td_trip_paused
+            Trip.state == TripState.Riding && !TourDeckOs.gpsLive -> R.string.td_trip_no_gps
+            else -> R.string.td_trip
+        }))
         set(driving, duration(activity, Trip.movingMs))
         set(average, speedText(activity, Trip.average))
         val left = Trip.untilBreakMs
@@ -187,7 +196,8 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
             if (settings.insetRight != width) settings.insetRight = width
         }
 
-        fun km(context: Context, metres: Float): String = context.getString(R.string.td_km_value, metres / 1000f)
+        /** The same words as on the dashboard. */
+        fun km(metres: Float): String = kilometres(metres.toDouble())
 
         /** [speed] in m/s. */
         fun speedText(context: Context, speed: Float): String =

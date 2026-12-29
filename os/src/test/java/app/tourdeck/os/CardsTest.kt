@@ -75,4 +75,27 @@ class CardsTest : DrawTest() {
         assertEquals("126.4 km", kilometres(126_499.0))
         assertEquals("12,450 km", kilometres(12_450_900.0))
     }
+
+    @Test fun theRideBarSaysWhatIsCounted() {
+        assertEquals("Trip", tripLabel(TripState.Ready, Drive.Gps.Live, 0))
+        assertEquals("Trip\n59 min", tripLabel(TripState.Riding, Drive.Gps.Live, 59 * 60_000L + 59_000))
+        assertEquals("Trip\n1 h 07", tripLabel(TripState.Riding, Drive.Gps.Live, 67 * 60_000L))
+        assertEquals("Trip\nno GPS", tripLabel(TripState.Riding, Drive.Gps.Lost, 67 * 60_000L))
+        assertEquals("paused wins", "Trip\npaused", tripLabel(TripState.Paused, Drive.Gps.Lost, 0))
+        assertEquals("Software\nOdometer", odometerLabel(OdometerState.Ok))
+        OdometerState.entries.forEach { state -> assertTrue("$state", odometerLabel(state).contains("dometer")) }
+    }
+
+    @Test fun longDistancesFitTheRideBar() {
+        fun bar(name: String, total: Double, trip: Float, odometer: OdometerState = OdometerState.Ok) {
+            FakeMaps.host(TripNumbers(trip, 100 * 3_600_000L, 60, total, TripState.Riding, odometer))
+            Drive.refreshTrip()
+            draw(name, 1080, 110) { RideBar(Modifier.fillMaxSize()) {} }
+        }
+        bar("ride-new", 0.0, 0f)
+        bar("ride-usual", 24_100.0, 18_600f)
+        bar("ride-long", 999_999_000.0, 12_345_000f)
+        bar("ride-unknown", 0.0, 900f, OdometerState.Unavailable)
+        bar("ride-not-saved", 999_999_000.0, 999_900f, OdometerState.NotSaved)
+    }
 }

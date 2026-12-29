@@ -17,6 +17,7 @@ import androidx.core.app.ServiceCompat
 import androidx.core.content.ContextCompat
 import app.tourdeck.R
 import app.tourdeck.Routes
+import app.tourdeck.Trip
 import app.tourdeck.os.Destination
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.AppLog
@@ -57,7 +58,7 @@ class GpsLocationService : Service() {
         if (users.isNotEmpty()) AppLog.w("GpsLocationService: ended while held by $users")
         if (running === this) running = null
         gpsLocation?.stop()
-        app.tourdeck.Trip.save(this)
+        Trip.save(this)
     }
 
     override fun onBind(intent: Intent): IBinder? = null
@@ -81,8 +82,9 @@ class GpsLocationService : Service() {
             NotificationChannel(CHANNEL, getString(R.string.td_recording_channel), NotificationManager.IMPORTANCE_LOW))
         return NotificationCompat.Builder(this, CHANNEL)
             .setSmallIcon(app.tourdeck.os.R.drawable.os_ic_map)
-            .setContentTitle(getString(R.string.td_recording))
-            .setContentText(getString(R.string.td_recording_detail))
+            .setContentTitle(getString(if (Trip.paused) R.string.td_recording_paused else R.string.td_recording))
+            .setContentText(getString(
+                if (Trip.paused) R.string.td_recording_paused_detail else R.string.td_recording_detail))
             .setContentIntent(PendingIntent.getActivity(this, 0,
                 Routes.intent(this, Destination.Home).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK),
                 PendingIntent.FLAG_IMMUTABLE))
@@ -112,6 +114,11 @@ class GpsLocationService : Service() {
                 context.startService(intent)
             }
             AppLog.i("GpsLocationService: held by $users")
+        }
+
+        /** The trip was paused or goes on, and the notification has to say so. */
+        fun onTripChanged() {
+            if (User.DASHBOARD in users) running?.goForeground()
         }
 
         fun release(context: Context, user: User) {

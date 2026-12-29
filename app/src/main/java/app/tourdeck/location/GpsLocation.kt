@@ -171,10 +171,11 @@ class GpsLocation constructor(private val context: Context): LocationListener {
     }
 
     internal companion object {
-        /** The trip counts first, so the dashboard shows it with this fix. The alert goes by the speed that is shown. */
+        /** The trip counts first, so the dashboard shows it with this fix. The alert and the trip's highest speed go by the dial. */
         fun toTourDeck(context: Context, location: Location) {
-            Trip.onLocation(context, location)
+            val moved = Trip.onLocation(context, location)
             TourDeckOs.onFix(location)
+            if (moved) TourDeckOs.speed?.let(Trip::onSpeed)
             TourDeckOs.speed?.let { SpeedAlert.onSpeed(context, it) }
         }
 

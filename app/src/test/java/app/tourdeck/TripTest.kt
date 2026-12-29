@@ -23,7 +23,7 @@ class TripTest {
     private var lat = 12.97
 
     @Before fun fresh() {
-        ShadowSystemClock.advanceBy(Duration.ofMinutes(20))
+        ShadowSystemClock.advanceBy(TestClock.later())
         Trip.reset(context)
         kotlinx.coroutines.runBlocking { TourStore.get(context).run { trips().forEach { deleteTrip(it.id) } } }
     }
@@ -79,10 +79,16 @@ class TripTest {
         assertEquals(before + 16.6f, Trip.metres, 1f)
     }
 
-    @Test fun tunnelStillCountsAsDistance() {
+    /** Batch 10: what GPS did not see is not made up. Until then a tunnel counted as a straight line. */
+    @Test fun onlyAShortGapCounts() {
         repeat(2) { fix() }
+        fix(move = 0.00075, afterMs = 5_000)
+        assertEquals("five seconds late", 99.5f, Trip.metres, 2f)
         fix(move = 0.009, afterMs = 60_000)
-        assertEquals(1012f, Trip.metres, 15f)
+        assertEquals("a minute in a tunnel", 99.5f, Trip.metres, 2f)
+        fix()
+        assertEquals("and on", 116f, Trip.metres, 2f)
+        assertEquals("the lost minute is no moving time", 7_000L, Trip.movingMs)
     }
 
     @Test fun poorFixIsIgnoredAndOldSpeedIsHidden() {

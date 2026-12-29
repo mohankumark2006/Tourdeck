@@ -42,7 +42,7 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 | Destination and whether guidance was running | saved state of the activity. Android keeps it; it is not written to a file of the app |
 | Chosen trip in Trips | saved state |
 | Pending Self Auto start during a permission question | saved state |
-| Trip, odometer | `SharedPreferences`, every 10 fixes and whenever the dashboard leaves the screen |
+| Trip, odometer | database, with every 50 m, every tenth counted fix, each stop and whenever the dashboard leaves the screen; see [TOUR_DECK_ODOMETER.md](TOUR_DECK_ODOMETER.md) |
 | Past trips, fuel | database |
 | Settings, connection mode | the receiver's settings |
 | Whether a permission question was answered | `SharedPreferences` |

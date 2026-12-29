@@ -52,6 +52,10 @@ internal object Drive {
     /** Everything ever recorded by this app. Not the odometer of the motorcycle. */
     var totalMetres by mutableDoubleStateOf(0.0)
         private set
+    var trip by mutableStateOf(TripState.Ready)
+        private set
+    var odometer by mutableStateOf(OdometerState.Ok)
+        private set
     var location by mutableStateOf<Location?>(null)
         private set
 
@@ -197,10 +201,12 @@ internal object Drive {
 
     /** Trips can also be reset or counted while the dashboard is not on screen. */
     fun refreshTrip() {
-        val trip = TourDeckOs.host.trip()
-        metres = trip.metres
-        movingMs = trip.movingMs
-        averageKmh = trip.averageKmh
-        totalMetres = trip.totalMetres
+        val now = TourDeckOs.host.trip()
+        metres = now.metres
+        movingMs = now.movingMs
+        averageKmh = now.averageKmh
+        totalMetres = now.totalMetres
+        trip = now.state
+        odometer = now.odometer
     }
 }

@@ -97,9 +97,9 @@ internal class FakeMaps {
         /** Two fixes, because one alone may be a leap away from the test before. */
         fun standAt(lat: Double, lng: Double, kmh: Float = 0f) = repeat(2) { TourDeckOs.onFix(fix(lat, lng, kmh)) }
 
-        fun host() {
+        fun host(numbers: TripNumbers = TripNumbers(0f, 0, 0, 0.0)) {
             TourDeckOs.host = object : OsHost {
-                override fun trip() = TripNumbers(0f, 0, 0, 0.0)
+                override fun trip() = numbers
                 override fun resetTrip() = Unit
                 override fun startDrive() = Unit
                 override val selfAutoRunning = false

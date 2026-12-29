@@ -50,6 +50,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         instance = this
         TourDeckOs.host = TourHost(this)
         SpeedUnit.load(this)
+        TourStore.get(this).warmUp()
         registerActivityLifecycleCallbacks(this)
 
         try {

@@ -112,7 +112,11 @@ fun AppsScreen(modifier: Modifier, onOpen: (Destination) -> Unit) {
             Tile(Destination.Fuel, "Fill-ups and mileage", tile, onOpen)
             DeckTile(
                 R.drawable.os_ic_new, if (asked) "Tap again" else "New trip",
-                if (asked) "Starts from 0 km" else "Saves this trip", tile
+                when {
+                    asked -> "Starts from 0 km"
+                    Drive.metres < 500 -> "Saves trips over 0.5 km"
+                    else -> "Saves this trip"
+                }, tile
             ) {
                 if (asked) {
                     TourDeckOs.host.resetTrip()
