@@ -127,6 +127,22 @@
         tools:ignore="GoogleAppIndexingWarning">
 
         <activity
+            android:name="app.tourdeck.HomeActivity"
+            android:configChanges="uiMode|keyboard|keyboardHidden|navigation"
+            android:exported="true"
+            android:launchMode="singleTop"
+            android:screenOrientation="sensorLandscape"
+            android:theme="@style/TourdeckTheme">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity>
+        <activity
             android:name=".connection.carplaybox.CarPlayBoxActivity"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="false"
@@ -144,6 +160,7 @@
 
         <activity
             android:name=".aap.AapProjectionActivity"
+            android:screenOrientation="sensorLandscape"
             android:allowEmbedded="true"
             android:configChanges="uiMode|orientation|screenSize|screenLayout|smallestScreenSize|keyboard|keyboardHidden|navigation"
             android:exported="true"
@@ -187,13 +204,6 @@
             android:launchMode="singleTask"
             android:theme="@style/SplashTheme">
 
-            <!-- Primary Launcher Filter -->
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.DEFAULT" />
-            </intent-filter>
 
             <!-- Navigation Role Registration (allows selecting as default nav app) -->
             <intent-filter>
@@ -208,10 +218,6 @@
                 <action android:name="android.intent.action.NAVIGATE" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
 
             <!-- Navigation Intent Filters & Deep Links -->
             <intent-filter>

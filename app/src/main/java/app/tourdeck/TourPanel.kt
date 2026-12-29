@@ -1,0 +1,161 @@
+package app.tourdeck
+
+import android.app.Activity
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.view.Gravity
+import android.view.LayoutInflater
+import android.view.View
+import android.view.ViewGroup
+import android.widget.FrameLayout
+import android.widget.TextView
+import androidx.core.content.ContextCompat
+import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.utils.Settings
+import com.google.android.material.dialog.MaterialAlertDialogBuilder
+import kotlin.math.roundToInt
+
+/** The driving panel beside Android Auto. Android Auto is told to leave this strip of the screen free. */
+class TourPanel private constructor(private val activity: Activity, onExit: () -> Unit) {
+
+    private val settings = App.provide(activity).settings
+    private val panel: View
+    private val showTab: View
+    private val speed: TextView
+    private val trip: TextView
+    private val driving: TextView
+    private val average: TextView
+    private val breakIn: TextView
+    private val battery: TextView
+    private var ticks = 0
+
+    private val tick = object : Runnable {
+        override fun run() {
+            refresh()
+            panel.postDelayed(this, 1_000)
+        }
+    }
+
+    init {
+        val root = activity.findViewById<ViewGroup>(android.R.id.content)
+        val inflater = LayoutInflater.from(activity)
+        panel = inflater.inflate(R.layout.tourdeck_panel, root, false)
+        showTab = inflater.inflate(R.layout.tourdeck_panel_tab, root, false)
+        speed = panel.findViewById(R.id.td_speed)
+        trip = panel.findViewById(R.id.td_trip)
+        driving = panel.findViewById(R.id.td_driving)
+        average = panel.findViewById(R.id.td_average)
+        breakIn = panel.findViewById(R.id.td_break)
+        battery = panel.findViewById(R.id.td_battery)
+        root.addView(panel, FrameLayout.LayoutParams(
+            widthPx(activity), ViewGroup.LayoutParams.MATCH_PARENT, Gravity.RIGHT))
+        root.addView(showTab)
+        panel.findViewById<View>(R.id.td_exit).setOnClickListener { onExit() }
+        panel.findViewById<View>(R.id.td_new_trip).setOnClickListener { confirmNewTrip() }
+        panel.findViewById<View>(R.id.td_hide).setOnClickListener { setShown(false) }
+        showTab.setOnClickListener { setShown(true) }
+        Trip.load(activity)
+        applyShown(isShown(activity))
+    }
+
+    fun onStart() {
+        ticks = 0
+        panel.removeCallbacks(tick)
+        tick.run()
+    }
+
+    fun onStop() {
+        panel.removeCallbacks(tick)
+        Trip.save(activity)
+    }
+
+    /** Picture in picture is far too small for the panel. */
+    fun onPictureInPicture(active: Boolean) {
+        if (active) {
+            panel.visibility = View.GONE
+            showTab.visibility = View.GONE
+        } else {
+            applyShown(isShown(activity))
+        }
+    }
+
+    private fun setShown(shown: Boolean) {
+        prefs(activity).edit().putBoolean("panel", shown).apply()
+        reserveSpace(activity, settings)
+        applyShown(shown)
+    }
+
+    private fun applyShown(shown: Boolean) {
+        panel.visibility = if (shown) View.VISIBLE else View.GONE
+        showTab.visibility = if (shown) View.GONE else View.VISIBLE
+    }
+
+    private fun confirmNewTrip() {
+        MaterialAlertDialogBuilder(activity, R.style.DarkAlertDialog)
+            .setTitle(R.string.td_new_trip_title)
+            .setMessage(R.string.td_new_trip_message)
+            .setNegativeButton(R.string.cancel, null)
+            .setPositiveButton(R.string.td_new_trip) { _, _ ->
+                Trip.reset(activity)
+                refresh()
+            }
+            .show()
+    }
+
+    private fun refresh() {
+        if (panel.visibility != View.VISIBLE) return
+        set(speed, Trip.speedKmh?.toString() ?: activity.getString(R.string.td_no_value))
+        set(trip, km(activity, Trip.metres))
+        set(driving, duration(activity, Trip.movingMs))
+        set(average, activity.getString(R.string.td_kmh_value, Trip.averageKmh))
+        val left = Trip.untilBreakMs
+        set(breakIn, if (left <= 0) activity.getString(R.string.td_break_now) else duration(activity, left))
+        breakIn.setTextColor(color(if (left <= 0) R.color.td_warn else R.color.td_text))
+        if (ticks++ % 30 == 0) refreshBattery()
+    }
+
+    private fun refreshBattery() {
+        val state = activity.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED)) ?: return
+        val level = state.getIntExtra(BatteryManager.EXTRA_LEVEL, 0) * 100 /
+            state.getIntExtra(BatteryManager.EXTRA_SCALE, 100).coerceAtLeast(1)
+        val celsius = (state.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) / 10f).roundToInt()
+        val charging = state.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) != 0
+        set(battery, activity.getString(R.string.td_battery_value, level, celsius))
+        battery.setTextColor(color(
+            if (celsius >= HOT_CELSIUS || (level <= 20 && !charging)) R.color.td_warn else R.color.td_text))
+    }
+
+    // Setting the same text again still costs a layout pass.
+    private fun set(view: TextView, text: String) {
+        if (view.text.toString() != text) view.text = text
+    }
+
+    private fun color(id: Int) = ContextCompat.getColor(activity, id)
+
+    companion object {
+        private const val WIDTH_DP = 184
+        private const val HOT_CELSIUS = 43
+
+        private fun prefs(context: Context) = context.getSharedPreferences("tourdeck", Context.MODE_PRIVATE)
+        private fun widthPx(context: Context) = (WIDTH_DP * context.resources.displayMetrics.density).roundToInt()
+        fun isShown(context: Context) = prefs(context).getBoolean("panel", true)
+
+        fun attach(activity: Activity, onExit: () -> Unit) = TourPanel(activity, onExit)
+
+        fun reserveSpace(context: Context, settings: Settings) {
+            val width = if (isShown(context)) widthPx(context) else 0
+            if (settings.insetRight != width) settings.insetRight = width
+        }
+
+        fun km(context: Context, metres: Float): String = context.getString(R.string.td_km_value, metres / 1000f)
+
+        fun duration(context: Context, ms: Long): String {
+            val minutes = (ms / 60_000).toInt()
+            return if (minutes < 60) context.getString(R.string.td_minutes, minutes)
+            else context.getString(R.string.td_hours, minutes / 60, minutes % 60)
+        }
+    }
+}

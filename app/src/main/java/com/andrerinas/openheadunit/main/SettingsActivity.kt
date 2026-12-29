@@ -153,7 +153,7 @@ class SettingsActivity : BaseActivity() {
         val root = findViewById<View>(R.id.settings_nav_host)
         // Never the projection: this window has a search box and its own decor, so its content area
         // is not the canvas the video is drawn into.
-        SystemUI.apply(window, root, appSettings.fullscreenMode, notesCanvas = false)
+        SystemUI.apply(window, root, appSettings.fullscreenMode, notesCanvas = false, besidePanel = false)
         SystemUI.keepLegacyBarsHidden(window, appSettings.fullscreenMode)
     }
 
@@ -310,7 +310,7 @@ class SettingsActivity : BaseActivity() {
             // alone must not release the setup hold; resume or the permission result ends it.
             val appSettings = Settings(this)
             val root = findViewById<View>(R.id.settings_nav_host)
-            SystemUI.apply(window, root, appSettings.fullscreenMode, notesCanvas = false)
+            SystemUI.apply(window, root, appSettings.fullscreenMode, notesCanvas = false, besidePanel = false)
             SystemUI.keepLegacyBarsHidden(window, appSettings.fullscreenMode)
         }
     }

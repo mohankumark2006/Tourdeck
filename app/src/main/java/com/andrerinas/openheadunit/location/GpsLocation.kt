@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.location
 
+import app.tourdeck.Trip
 import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
@@ -137,6 +138,7 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         context.sendBroadcast(LocationUpdateIntent(location).setPackage(context.packageName))
         // Real fixes only: a resend repeats an old speed, and the volume should follow the car.
         speedVolume.onFix(location)
+        Trip.onLocation(context, location)
     }
 
     override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {

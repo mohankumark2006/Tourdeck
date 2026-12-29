@@ -51,10 +51,11 @@ object SystemUI {
         root: View,
         mode: Settings.FullscreenMode,
         notesCanvas: Boolean = true,
+        besidePanel: Boolean = true,
         onInsetsChanged: (() -> Unit)? = null,
     ) {
         applySystemBars(window, mode)
-        applyInsets(window, root, mode, notesCanvas, onInsetsChanged)
+        applyInsets(window, root, mode, notesCanvas, besidePanel, onInsetsChanged)
     }
 
     /** Configures dialog windows without changing the projection's canvas or manual insets. */
@@ -222,11 +223,13 @@ object SystemUI {
         root: View,
         mode: Settings.FullscreenMode,
         notesCanvas: Boolean,
+        besidePanel: Boolean,
         onInsetsChanged: (() -> Unit)?,
     ) {
         val observer = observers[root]?.get() ?: InsetsObserver(window, root).also {
             observers[root] = WeakReference(it)
         }
+        observer.besidePanel = besidePanel
         observer.configure(mode, notesCanvas, onInsetsChanged)
     }
 
@@ -274,6 +277,8 @@ object SystemUI {
         private val settings = Settings(root.context)
         private var mode = Settings.FullscreenMode.NONE
         private var notesCanvas = false
+        /** False for menus, which have no trip panel beside them and so no use for the right margin. */
+        var besidePanel = true
         private var callback: (() -> Unit)? = null
         private var applied: AppliedInsets? = null
         private var delivered: Layout? = null
@@ -333,7 +338,8 @@ object SystemUI {
             val orientation = windowOrientation(root, multiWindow)
             return FitPolicy(
                 mode, mode == Settings.FullscreenMode.NONE && !enforcesEdgeToEdge(window),
-                Insets.of(settings.insetLeft, settings.insetTop, settings.insetRight, settings.insetBottom),
+                Insets.of(settings.insetLeft, settings.insetTop,
+                    if (besidePanel) settings.insetRight else 0, settings.insetBottom),
                 orientation,
                 root.resources.configuration.smallestScreenWidthDp,
                 multiWindow,

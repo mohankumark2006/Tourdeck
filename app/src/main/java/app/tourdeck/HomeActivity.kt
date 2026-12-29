@@ -1,0 +1,229 @@
+package app.tourdeck
+
+import android.content.Context
+import android.content.Intent
+import android.os.Bundle
+import android.view.View
+import android.widget.TextView
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.lifecycleScope
+import androidx.lifecycle.repeatOnLifecycle
+import com.andrerinas.openheadunit.App
+import com.andrerinas.openheadunit.R
+import com.andrerinas.openheadunit.aap.AapProjectionActivity
+import com.andrerinas.openheadunit.aap.AapService
+import com.andrerinas.openheadunit.app.ProjectionRaiseGate
+import com.andrerinas.openheadunit.connection.CommManager.ConnectionState
+import com.andrerinas.openheadunit.main.MainActivity
+import com.andrerinas.openheadunit.main.SettingsActivity
+import com.andrerinas.openheadunit.utils.AppPermissions
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.launch
+
+/** The first screen. It goes straight to Android Auto and says plainly what is wrong when it cannot. */
+class HomeActivity : AppCompatActivity() {
+
+    private enum class Screen { SAFETY, READY, CONNECTING, RETRYING, RUNNING, SERVER_OFF, FAILED }
+
+    private val comm by lazy { App.provide(this).commManager }
+    private val settings by lazy { App.provide(this).settings }
+    private var screen = Screen.READY
+    private var autoStartPending = false
+    private var askedToStart = false
+
+    private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        autoStart()
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        ConnectMode.prepare(this)
+        setContentView(R.layout.tourdeck_home)
+        WindowCompat.setDecorFitsSystemWindows(window, false)
+        WindowInsetsControllerCompat(window, window.decorView).apply {
+            hide(WindowInsetsCompat.Type.systemBars())
+            systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        }
+        findViewById<View>(R.id.td_main_action).setOnClickListener { onMainAction() }
+        findViewById<View>(R.id.td_settings).setOnClickListener {
+            startActivity(Intent(this, SettingsActivity::class.java))
+        }
+        findViewById<View>(R.id.td_mode_phone).setOnClickListener { choose(ConnectMode.PHONE) }
+        findViewById<View>(R.id.td_mode_usb).setOnClickListener { choose(ConnectMode.USB) }
+        findViewById<View>(R.id.td_mode_wireless).setOnClickListener { choose(ConnectMode.WIRELESS) }
+
+        autoStartPending = savedInstanceState == null
+        lifecycleScope.launch {
+            repeatOnLifecycle(Lifecycle.State.STARTED) {
+                combine(comm.connectionState, PhoneLink.problem) { state, problem -> screenFor(state, problem) }
+                    .collect { show(it) }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        ProjectionRaiseGate.noteOurScreenInFront()
+        showTrip()
+        showModes()
+        if (autoStartPending && settings.hasAcceptedDisclaimer) askPermissionsThenStart()
+    }
+
+    override fun onDestroy() {
+        super.onDestroy()
+        // Nothing should keep running once the app is left without a session.
+        if (isFinishing && !comm.isConnected && AapService.instance != null) {
+            stopService(Intent(this, AapService::class.java))
+        }
+    }
+
+    private fun screenFor(state: ConnectionState, problem: PhoneLink.Problem): Screen {
+        val phone = ConnectMode.current(this) == ConnectMode.PHONE
+        return when {
+            !settings.hasAcceptedDisclaimer -> Screen.SAFETY
+            state is ConnectionState.HandshakeComplete || state is ConnectionState.TransportStarted -> Screen.RUNNING
+            phone && problem == PhoneLink.Problem.RETRYING -> Screen.RETRYING
+            phone && problem == PhoneLink.Problem.SERVER_OFF -> Screen.SERVER_OFF
+            phone && problem == PhoneLink.Problem.GAVE_UP -> Screen.FAILED
+            state is ConnectionState.Connecting || state is ConnectionState.Connected ||
+                state is ConnectionState.StartingTransport -> Screen.CONNECTING
+            phone && askedToStart && state is ConnectionState.Error -> Screen.FAILED
+            else -> Screen.READY
+        }
+    }
+
+    private fun show(next: Screen) {
+        screen = next
+        val (title, detail, action) = when (next) {
+            Screen.SAFETY -> Triple(R.string.td_safety_title, R.string.td_safety_detail, R.string.td_safety_action)
+            Screen.CONNECTING -> Triple(R.string.td_connecting_title, R.string.td_connecting_detail, R.string.cancel)
+            Screen.RETRYING -> Triple(R.string.td_retrying_title, R.string.td_retrying_detail, R.string.cancel)
+            Screen.RUNNING -> Triple(R.string.td_running_title, R.string.td_running_detail, R.string.td_running_action)
+            Screen.SERVER_OFF -> Triple(R.string.td_server_title, R.string.td_server_detail, R.string.td_server_action)
+            Screen.FAILED -> Triple(R.string.td_failed_title, R.string.td_failed_detail, R.string.td_failed_action)
+            Screen.READY -> when (ConnectMode.current(this)) {
+                ConnectMode.PHONE -> Triple(R.string.td_ready_title, R.string.td_ready_detail, R.string.td_ready_action)
+                ConnectMode.USB -> Triple(R.string.td_usb_title, R.string.td_usb_detail, R.string.td_usb_action)
+                ConnectMode.WIRELESS ->
+                    Triple(R.string.td_wireless_title, R.string.td_wireless_detail, R.string.td_wireless_action)
+            }
+        }
+        findViewById<TextView>(R.id.td_status_title).setText(title)
+        findViewById<TextView>(R.id.td_status_detail).setText(detail)
+        findViewById<TextView>(R.id.td_main_action).setText(action)
+        // After a trip to Android Auto's settings the server is probably on, so offer the start again.
+        findViewById<View>(R.id.td_try_again).apply {
+            visibility = if (next == Screen.SERVER_OFF) View.VISIBLE else View.GONE
+            setOnClickListener { start() }
+        }
+        findViewById<View>(R.id.td_progress).visibility =
+            if (next == Screen.CONNECTING || next == Screen.RETRYING) View.VISIBLE else View.INVISIBLE
+        val modes = next != Screen.SAFETY && next != Screen.RUNNING
+        for (id in intArrayOf(R.id.td_mode_phone, R.id.td_mode_usb, R.id.td_mode_wireless)) {
+            findViewById<View>(id).isEnabled = modes
+        }
+    }
+
+    private fun onMainAction() {
+        when (screen) {
+            Screen.SAFETY -> {
+                settings.hasAcceptedDisclaimer = true
+                show(Screen.READY)
+                askPermissionsThenStart()
+            }
+            Screen.CONNECTING, Screen.RETRYING -> cancel()
+            Screen.RUNNING -> startActivity(AapProjectionActivity.intent(this))
+            Screen.SERVER_OFF -> openAndroidAutoSettings()
+            Screen.READY, Screen.FAILED -> start()
+        }
+    }
+
+    private fun askPermissionsThenStart() {
+        val missing = AppPermissions.missingNormalPermissions(this)
+        if (missing.isEmpty()) autoStart() else permissions.launch(missing.toTypedArray())
+    }
+
+    /** Opening the app is enough on the phone itself. Another phone is only looked for on request. */
+    private fun autoStart() {
+        if (!autoStartPending) return
+        autoStartPending = false
+        if (ConnectMode.current(this) == ConnectMode.PHONE && !comm.isConnected) start()
+    }
+
+    private fun start() {
+        askedToStart = true
+        when (ConnectMode.current(this)) {
+            ConnectMode.PHONE -> {
+                PhoneLink.onStartedByUser()
+                service(AapService.ACTION_START_SELF_MODE)
+            }
+            ConnectMode.USB -> openConnector(MainActivity.TOURDECK_USB)
+            ConnectMode.WIRELESS -> openConnector(MainActivity.TOURDECK_WIRELESS)
+        }
+    }
+
+    private fun cancel() {
+        askedToStart = false
+        PhoneLink.onStartedByUser()
+        service(AapService.ACTION_STOP_SELF_MODE)
+        service(AapService.ACTION_DISCONNECT)
+        show(Screen.READY)
+    }
+
+    private fun choose(mode: ConnectMode) {
+        if (mode == ConnectMode.current(this)) return
+        if (screen == Screen.CONNECTING || screen == Screen.RETRYING) cancel()
+        askedToStart = false
+        PhoneLink.onStartedByUser()
+        mode.apply(this)
+        showModes()
+        show(Screen.READY)
+    }
+
+    private fun showModes() {
+        val current = ConnectMode.current(this)
+        findViewById<View>(R.id.td_mode_phone).isSelected = current == ConnectMode.PHONE
+        findViewById<View>(R.id.td_mode_usb).isSelected = current == ConnectMode.USB
+        findViewById<View>(R.id.td_mode_wireless).isSelected = current == ConnectMode.WIRELESS
+    }
+
+    private fun showTrip() {
+        Trip.load(this)
+        findViewById<TextView>(R.id.td_home_trip).text = TourPanel.km(this, Trip.metres)
+        findViewById<TextView>(R.id.td_home_trip_detail).text = getString(
+            R.string.td_home_trip_detail, TourPanel.duration(this, Trip.movingMs), Trip.averageKmh)
+    }
+
+    private fun openConnector(what: String) {
+        // Warnings from earlier attempts say nothing about this one; new ones still show.
+        settings.connectionIssueDismissedAtEpochMs = System.currentTimeMillis()
+        startActivity(Intent(this, MainActivity::class.java)
+            .putExtra(MainActivity.EXTRA_TOURDECK_CONNECT, what)
+            .putExtra(MainActivity.EXTRA_FROM_TOURDECK, true))
+    }
+
+    private fun openAndroidAutoSettings() {
+        try {
+            startActivity(Intent().setClassName(
+                "com.google.android.projection.gearhead",
+                "com.google.android.projection.gearhead.companion.settings.DefaultSettingsActivity"
+            ))
+        } catch (_: Exception) {
+            show(Screen.FAILED)
+        }
+    }
+
+    private fun service(action: String) {
+        ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).setAction(action))
+    }
+
+    companion object {
+        fun intent(context: Context) = Intent(context, HomeActivity::class.java)
+    }
+}

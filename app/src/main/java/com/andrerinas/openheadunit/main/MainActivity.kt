@@ -259,6 +259,11 @@ class MainActivity : BaseActivity() {
                     cancelAutoConnect()
                     return
                 }
+                // Opened for one connection from Tourdeck's home screen, so that is where Back leads.
+                if (intent.getBooleanExtra(EXTRA_FROM_TOURDECK, false)) {
+                    finish()
+                    return
+                }
                 if (navController.navigateUp()) {
                     return
                 } else if (appSettings.enableCarLauncher || CarLauncherManager.isDefaultLauncher(this@MainActivity)) {
@@ -1148,6 +1153,7 @@ class MainActivity : BaseActivity() {
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
+        if (intent.hasExtra(EXTRA_TOURDECK_CONNECT)) setIntent(intent)
         if (intent.action == Intent.ACTION_MAIN && intent.hasCategory(Intent.CATEGORY_HOME)) {
             // Like any launcher, Home leaves whatever inner screen was open (USB list, network
             // list, app drawer) for the home itself. The home then shows its first page.
@@ -1349,7 +1355,7 @@ class MainActivity : BaseActivity() {
     private fun setFullscreen() {
         val root = findViewById<View>(R.id.root)
         val appSettings = Settings(this)
-        SystemUI.apply(window, root, appSettings.fullscreenMode)
+        SystemUI.apply(window, root, appSettings.fullscreenMode, notesCanvas = false, besidePanel = false)
         SystemUI.keepLegacyBarsHidden(window, appSettings.fullscreenMode)
     }
 
@@ -1755,6 +1761,11 @@ class MainActivity : BaseActivity() {
         private const val permissionRequestCode = 97
         @Volatile var hasRequestedPermissionsThisSession: Boolean = false
         const val EXTRA_LAUNCH_SOURCE = "launch_source"
+        /** Which connection Tourdeck's home screen asked for: [TOURDECK_USB] or [TOURDECK_WIRELESS]. */
+        const val EXTRA_TOURDECK_CONNECT = "tourdeck_connect"
+        const val EXTRA_FROM_TOURDECK = "from_tourdeck"
+        const val TOURDECK_USB = "usb"
+        const val TOURDECK_WIRELESS = "wireless"
         const val EXTRA_TURN_SCREEN_ON = "turn_screen_on"
         const val LAUNCH_SOURCE_BLUETOOTH = "Bluetooth auto-start"
         const val LAUNCH_SOURCE_USB = "USB auto-start"

@@ -281,9 +281,15 @@ object HeadUnitScreenConfig {
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             val metrics = context.getSystemService(android.view.WindowManager::class.java).currentWindowMetrics
-            realW = displayMetrics.widthPixels
-            realH = displayMetrics.heightPixels
             val bounds = metrics.bounds
+            // The service can read the phone upright while the projection is held landscape. The margins
+            // are measured in landscape, so turn the reading first or they come off the wrong side.
+            val upright = normalisation == ScreenOrientationPolicy.Normalisation.LANDSCAPE &&
+                bounds.width() < bounds.height()
+            val boundsW = if (upright) bounds.height() else bounds.width()
+            val boundsH = if (upright) bounds.width() else bounds.height()
+            realW = if (upright) maxOf(displayMetrics.widthPixels, displayMetrics.heightPixels) else displayMetrics.widthPixels
+            realH = if (upright) minOf(displayMetrics.widthPixels, displayMetrics.heightPixels) else displayMetrics.heightPixels
             // An initial response can precede every View layout. WindowMetrics provides bounds
             // and insets together; never combine that fallback with a previous window's padding.
             val automatic = mode == Settings.FullscreenMode.NONE &&
@@ -302,8 +308,8 @@ object HeadUnitScreenConfig {
                 right += bars.right
                 bottom += bars.bottom
             }
-            usableW = bounds.width() - (if (automatic) bars.left + bars.right else 0) - left - right
-            usableH = bounds.height() - (if (automatic) bars.top + bars.bottom else 0) - top - bottom
+            usableW = boundsW - (if (automatic) bars.left + bars.right else 0) - left - right
+            usableH = boundsH - (if (automatic) bars.top + bars.bottom else 0) - top - bottom
         } else {
             @Suppress("DEPRECATION")
             val display = (context.getSystemService(Context.WINDOW_SERVICE) as android.view.WindowManager).defaultDisplay
@@ -497,6 +503,8 @@ object HeadUnitScreenConfig {
             !windowDescribesProjection(context)) return@updateGeometry
         val orientation = windowNormalisation(settings, configOrientation, smallestWidthDp, multiWindow)
         if (settingsHash != computeSettingsHash(settings, orientation)) return@updateGeometry
+        // Held landscape but laid out upright: a window still turning. Its margins sit on the wrong side.
+        if (orientation == ScreenOrientationPolicy.Normalisation.LANDSCAPE && contentW < contentH) return@updateGeometry
         // Subtract in the measured axes, then normalise the complete drawable rectangle.
         val rawCanvas = ProjectionCanvasPolicy.canvas(contentW, contentH, left + right, top + bottom)
         val canvas = ScreenOrientationPolicy.normalise(rawCanvas.width, rawCanvas.height, orientation)

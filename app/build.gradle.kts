@@ -94,7 +94,11 @@ android {
         // changed to Open Headunit. The code package and namespace stay openheadunit, so the
         // applicationId deliberately differs from the namespace, like com.google.talk for Hangouts.
         applicationId = "app.tourdeck.auto"
-        minSdk = 16
+        // The original tests simulate older Android versions, which refuse an app that needs 13.
+        // Run them with -PtestMinSdk=16.
+        minSdk = (findProperty("testMinSdk") as String?)?.toInt() ?: 33
+        // Every phone with Android 13 that this is meant for is 64-bit; the other builds only add size.
+        ndk { abiFilters += "arm64-v8a" }
         targetSdk = 36
         versionCode = 134
         versionName = "4.2.3"
@@ -119,7 +123,6 @@ android {
     productFlavors {
         create("playstore") {
             dimension = "distribution"
-            minSdk = 21
         }
         create("github") {
             dimension = "distribution"
@@ -188,9 +191,8 @@ android {
             )
 
             val relConfig = signingConfigs.getByName("release")
-            if (relConfig.storeFile != null && relConfig.storeFile!!.exists()) {
-                signingConfig = relConfig
-            }
+            // Without a release key, sign with this computer's debug key so the fast build can be installed.
+            signingConfig = if (relConfig.storeFile?.exists() == true) relConfig else signingConfigs.getByName("debug")
         }
 
         getByName("debug") {

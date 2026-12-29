@@ -6,6 +6,21 @@ This is a modified version of [Open Headunit](https://github.com/andreknieriem/o
 changed from 29 December 2026. It stays under the same licence, AGPL-3.0 (see [LICENSE](LICENSE)).
 Credit for the original work goes to Michael A. Reid, André Rinas and the Open Headunit contributors.
 
+What Tourdeck changes:
+
+- Its own home screen, which goes straight to Android Auto on this phone and says what to do when it cannot
+- A trip panel beside Android Auto: speed, distance, driving time, average, break timer, battery
+- Keeps trying for about a minute when Android Auto does not answer, instead of giving up after one attempt
+- Three ways to connect: this phone, another phone by USB, another phone wirelessly. Only the chosen one runs
+- Android 13 or newer, 64-bit phones only
+
+Our own code is in `app/src/main/java/app/tourdeck`. Building needs Java 21:
+
+```
+./gradlew assembleGithubRelease
+./gradlew testGithubDebugUnitTest -PtestMinSdk=16
+```
+
 The original project's README follows.
 
 ---

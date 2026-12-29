@@ -2328,6 +2328,12 @@ class HomeFragment : Fragment() {
             if (!ExternalBtTransportPolicy.usesExternalModule(NativeAaHandshakeManager.transportRoute(requireContext()))) {
                 showNativeAaDeviceSelector(autoCountdown = false)
             }
+        } else if (activity?.intent?.hasExtra(MainActivity.EXTRA_TOURDECK_CONNECT) == true) {
+            val act = requireActivity()
+            val what = act.intent.getStringExtra(MainActivity.EXTRA_TOURDECK_CONNECT)
+            // Once per request, not every time this screen comes back.
+            act.intent.removeExtra(MainActivity.EXTRA_TOURDECK_CONNECT)
+            root.post { if (isResumed) { if (what == MainActivity.TOURDECK_USB) onUsbClicked() else onWifiClicked() } }
         } else if (appSettings.wifiConnectionMode == WifiLauncherMode.NATIVE && !commManager.isConnected) {
             if (!hasCheckedNativeDriverSelection) checkNativeDriverSelectionOnStartup()
         }

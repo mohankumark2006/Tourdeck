@@ -2993,7 +2993,7 @@ class Settings(private val context: Context) {
     enum class ScreenOrientation(val value: Int, val androidOrientation: Int) {
         SYSTEM(0, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_USER),
         AUTO(1, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR),
-        LANDSCAPE(2, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE),
+        LANDSCAPE(2, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE),
         LANDSCAPE_REVERSE(3, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE),
         PORTRAIT(4, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT),
         PORTRAIT_REVERSE(5, android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_PORTRAIT);
@@ -3170,7 +3170,7 @@ class Settings(private val context: Context) {
 
     var appTheme: AppTheme
         get() {
-            val value = prefs.getInt("app-theme", 0)
+            val value = prefs.getInt("app-theme", AppTheme.DARK.value)
             return AppTheme.fromInt(value) ?: AppTheme.AUTOMATIC
         }
         set(theme) {

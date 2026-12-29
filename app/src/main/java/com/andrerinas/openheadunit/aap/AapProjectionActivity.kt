@@ -1,5 +1,7 @@
 package com.andrerinas.openheadunit.aap
 
+import app.tourdeck.HomeActivity
+import app.tourdeck.TourPanel
 import android.content.BroadcastReceiver
 import android.app.KeyguardManager
 import android.content.Context
@@ -685,7 +687,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             }
             ProjectionColdOpenPolicy.Action.LEAVE -> {
                 AppLog.i("AapProjectionActivity: opened with no session and none on its way, going back to the home screen.")
-                startActivity(Intent(this, MainActivity::class.java).apply {
+                startActivity(HomeActivity.intent(this).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP)
                 })
                 finish()
@@ -1246,7 +1248,9 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // stopped behind the phone's call screen.
         registerAudioModeListener()
 
+        TourPanel.reserveSpace(this, settings)
         setContentView(R.layout.activity_headunit)
+        tourPanel = TourPanel.attach(this) { showExitDialog() }
 
         // This screen is not a BaseActivity, so a change of the app theme does not reach it as a
         // recreate. The own bar color of the theme is applied again right away instead.
@@ -1560,11 +1564,13 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onStart() {
         super.onStart()
+        tourPanel?.onStart()
         watchdogHandler.removeCallbacks(releaseDecoderAfterCoverRunnable)
     }
 
     override fun onStop() {
         super.onStop()
+        tourPanel?.onStop()
         AppLog.i("AapProjectionActivity: onStop")
         if (com.andrerinas.openheadunit.main.LauncherProjectionResumePolicy.shouldMarkCoveredOnStop(
                 isFinishing = isFinishing,
@@ -2511,6 +2517,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
 
     override fun onPictureInPictureModeChanged(isInPictureInPictureMode: Boolean, newConfig: android.content.res.Configuration) {
         super.onPictureInPictureModeChanged(isInPictureInPictureMode, newConfig)
+        tourPanel?.onPictureInPicture(isInPictureInPictureMode)
         App.isPiPActive = isInPictureInPictureMode
         if (isInPictureInPictureMode) {
             // Hide UI elements during PiP (like FPS counter, loading overlay)
@@ -3369,7 +3376,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             coveredByOtherApp = false
             val before = noteExitAction()
             try {
-                val mainIntent = Intent(context, MainActivity::class.java).apply {
+                val mainIntent = HomeActivity.intent(context).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
                 }
                 context.startActivity(mainIntent)
@@ -3442,6 +3449,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             requestedOrientation = screenOrientation.androidOrientation
         }
     }
+
+    private var tourPanel: TourPanel? = null
 
     private fun setupProjectionView() {
         val container = findViewById<FrameLayout>(R.id.container)

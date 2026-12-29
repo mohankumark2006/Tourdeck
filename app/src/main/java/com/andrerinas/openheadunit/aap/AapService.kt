@@ -1,5 +1,6 @@
 package com.andrerinas.openheadunit.aap
 
+import app.tourdeck.PhoneLink
 import com.andrerinas.openheadunit.connection.wifi.scan.WifiScanControl
 import com.andrerinas.openheadunit.connection.SettingsRestartRecovery
 import com.andrerinas.openheadunit.phonecall.CallControl
@@ -1716,6 +1717,7 @@ class AapService : Service() {
                         onConnected()
                     }
                     is CommManager.ConnectionState.HandshakeComplete -> {
+                        PhoneLink.onConnected()
                         // At SSL, not at the transport open: until then the arbiter owns the window.
                         if (Esp32RelaySession.shouldNotifyProjection(this@AapService)) {
                             Esp32RelaySession.notifyProjection(true)
@@ -2689,7 +2691,7 @@ class AapService : Service() {
                 launchInFlight = selfLauncherManager.isLaunchInFlight()
             )
             AppLog.i(
-                "AapService: Self Mode disconnected. Not restarting" +
+                "AapService: Self Mode disconnected" +
                     (if (stopsWireless) "" else "; the launch is still in flight, so the wireless launcher stays") + "."
             )
             if (state.hadPhysicalConnection) {
@@ -2702,6 +2704,12 @@ class AapService : Service() {
                 selfLauncherManager.clearLaunchInFlight()
             }
             if (stopsWireless) wifiLauncherManager.stop()
+            if (state.hadPhysicalConnection && !state.isUserExit && !state.isClean && !state.holdsRecovery) {
+                PhoneLink.nextRetryDelayMs()?.let { delayMs ->
+                    AppLog.i("AapService: Self Mode link lost, dialling again in ${delayMs}ms")
+                    automaticReconnect.schedule(state, delayMs) { selfLauncherManager.start() }
+                }
+            }
             return
         }
         if (state.holdsRecovery) {
@@ -4277,6 +4285,7 @@ class AapService : Service() {
                 applyKeyLearnState()
             }
             ACTION_STOP_SELF_MODE        -> {
+                automaticReconnect.cancel()
                 selfLauncherManager.stop(wasConnected = commManager.isConnected)
                 val shouldActivate = shouldActivateMediaSession()
                 safeMediaSessionCall { it.isActive = shouldActivate }

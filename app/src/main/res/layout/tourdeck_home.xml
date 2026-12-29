@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/td_background"
+    android:baselineAligned="false"
+    android:orientation="horizontal"
+    android:paddingStart="48dp"
+    android:paddingTop="28dp"
+    android:paddingEnd="48dp"
+    android:paddingBottom="28dp">
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_weight="3"
+        android:orientation="vertical">
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <ImageView
+                android:layout_width="36dp"
+                android:layout_height="36dp"
+                android:background="@drawable/td_primary"
+                android:importantForAccessibility="no"
+                android:padding="6dp"
+                android:src="@drawable/td_logo" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="12dp"
+                android:fontFamily="sans-serif-medium"
+                android:text="@string/td_name"
+                android:textColor="@color/td_text"
+                android:textSize="22sp" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+            <TextView
+                android:id="@+id/td_status_title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:accessibilityLiveRegion="polite"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/td_text"
+                android:textSize="34sp" />
+            <TextView
+                android:id="@+id/td_status_detail"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:lineSpacingMultiplier="1.15"
+                android:maxWidth="420dp"
+                android:textColor="@color/td_muted"
+                android:textSize="17sp" />
+            <ProgressBar
+                android:id="@+id/td_progress"
+                style="?android:attr/progressBarStyleHorizontal"
+                android:layout_width="240dp"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="12dp"
+                android:indeterminate="true"
+                android:indeterminateTint="@color/td_green_light"
+                android:visibility="invisible" />
+        </LinearLayout>
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="60dp">
+            <TextView
+                android:id="@+id/td_main_action"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:background="@drawable/td_primary"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:minWidth="220dp"
+                android:paddingStart="28dp"
+                android:paddingEnd="28dp"
+                android:textColor="@color/td_text"
+                android:textSize="19sp" />
+            <TextView
+                android:id="@+id/td_try_again"
+                android:layout_width="wrap_content"
+                android:layout_height="match_parent"
+                android:layout_marginStart="12dp"
+                android:background="@drawable/td_button"
+                android:fontFamily="sans-serif-medium"
+                android:gravity="center"
+                android:paddingStart="24dp"
+                android:paddingEnd="24dp"
+                android:text="@string/td_try_again"
+                android:textColor="@color/td_text"
+                android:textSize="17sp"
+                android:visibility="gone" />
+        </LinearLayout>
+    </LinearLayout>
+    <LinearLayout
+        android:layout_width="0dp"
+        android:layout_height="match_parent"
+        android:layout_marginStart="40dp"
+        android:layout_weight="2"
+        android:orientation="vertical">
+        <TextView
+            android:id="@+id/td_settings"
+            android:layout_width="wrap_content"
+            android:layout_height="48dp"
+            android:layout_gravity="end"
+            android:background="@drawable/td_button"
+            android:gravity="center"
+            android:paddingStart="20dp"
+            android:paddingEnd="20dp"
+            android:text="@string/td_settings"
+            android:textColor="@color/td_text"
+            android:textSize="15sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_weight="1"
+            android:gravity="center_vertical"
+            android:orientation="vertical">
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/td_current_trip"
+                android:textColor="@color/td_muted"
+                android:textSize="15sp" />
+            <TextView
+                android:id="@+id/td_home_trip"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:fontFamily="sans-serif-medium"
+                android:textColor="@color/td_text"
+                android:textSize="44sp" />
+            <TextView
+                android:id="@+id/td_home_trip_detail"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="@color/td_muted"
+                android:textSize="15sp" />
+        </LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginBottom="8dp"
+            android:text="@string/td_modes"
+            android:textColor="@color/td_muted"
+            android:textSize="15sp" />
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content">
+            <TextView android:id="@+id/td_mode_phone" style="@style/TdMode" android:text="@string/td_mode_phone" />
+            <TextView android:id="@+id/td_mode_usb" style="@style/TdMode" android:layout_marginStart="8dp" android:text="@string/td_mode_usb" />
+            <TextView android:id="@+id/td_mode_wireless" style="@style/TdMode" android:layout_marginStart="8dp" android:text="@string/td_mode_wireless" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

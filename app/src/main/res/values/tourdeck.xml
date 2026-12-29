@@ -1,0 +1,117 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources xmlns:tools="http://schemas.android.com/tools" tools:ignore="MissingTranslation">
+    <color name="td_background">#0B100F</color>
+    <color name="td_surface">#16201D</color>
+    <color name="td_line">#26332F</color>
+    <color name="td_text">#F1F6F4</color>
+    <color name="td_muted">#9DB0AA</color>
+    <color name="td_green">#16855F</color>
+    <color name="td_green_light">#4CC79A</color>
+    <color name="td_warn">#FFB74A</color>
+
+    <string name="td_name" translatable="false">Tourdeck</string>
+    <string name="td_no_value" translatable="false">–</string>
+    <string name="td_kmh" translatable="false">km/h</string>
+    <string name="td_kmh_value" translatable="false">%1$d km/h</string>
+    <string name="td_km_value" translatable="false">%1$.1f km</string>
+    <string name="td_minutes" translatable="false">%1$d min</string>
+    <string name="td_hours" translatable="false">%1$d h %2$02d</string>
+    <string name="td_battery_value" translatable="false">%1$d%% · %2$d°C</string>
+    <string name="td_trip">Trip</string>
+    <string name="td_driving">Driving</string>
+    <string name="td_average">Average</string>
+    <string name="td_break">Break in</string>
+    <string name="td_break_now">Now</string>
+    <string name="td_battery">Battery</string>
+    <string name="td_new_trip">New trip</string>
+    <string name="td_new_trip_title">Start a new trip?</string>
+    <string name="td_new_trip_message">Distance, driving time and the break timer go back to zero.</string>
+    <string name="td_hide">Hide</string>
+    <string name="td_show_panel">Show the trip panel</string>
+    <string name="td_exit">Exit</string>
+
+    <string name="td_safety_title">Before you drive</string>
+    <string name="td_safety_detail">Set your route and music before you move. While driving, use your voice and keep your eyes on the road. Only touch the screen when you have stopped.</string>
+    <string name="td_safety_action">I understand</string>
+    <string name="td_ready_title">Ready to go</string>
+    <string name="td_ready_detail">Android Auto opens on this phone\'s own screen.</string>
+    <string name="td_ready_action">Start Android Auto</string>
+    <string name="td_connecting_title">Starting Android Auto</string>
+    <string name="td_connecting_detail">This takes a few seconds.</string>
+    <string name="td_retrying_title">Reconnecting</string>
+    <string name="td_retrying_detail">Android Auto is still closing the last session. It can take up to a minute.</string>
+    <string name="td_running_title">Android Auto is running</string>
+    <string name="td_running_detail">Your map and music are still going.</string>
+    <string name="td_running_action">Back to Android Auto</string>
+    <string name="td_server_title">Turn on the head unit server</string>
+    <string name="td_server_detail">In Android Auto\'s settings, open the ⋮ menu and tap “Start head unit server”. If it isn\'t there, tap “Version and permission info” about 10 times first.</string>
+    <string name="td_server_action">Open Android Auto settings</string>
+    <string name="td_try_again">Try again</string>
+    <string name="td_failed_title">Couldn\'t start Android Auto</string>
+    <string name="td_failed_detail">Stop and start the head unit server in Android Auto\'s ⋮ menu, then try again.</string>
+    <string name="td_failed_action">Try again</string>
+    <string name="td_usb_title">Use another phone by cable</string>
+    <string name="td_usb_detail">Plug the other phone into this one with a USB data cable. Its Android Auto shows here.</string>
+    <string name="td_usb_action">Connect by USB</string>
+    <string name="td_wireless_title">Use another phone wirelessly</string>
+    <string name="td_wireless_detail">Turn on Bluetooth and Wi-Fi on both phones. The other phone\'s Android Auto shows here.</string>
+    <string name="td_wireless_action">Connect wirelessly</string>
+
+    <string name="td_modes">Android Auto from</string>
+    <string name="td_mode_phone">This phone</string>
+    <string name="td_mode_usb">USB cable</string>
+    <string name="td_mode_wireless">Wireless</string>
+    <string name="td_current_trip">Current trip</string>
+    <string name="td_home_trip_detail">%1$s driving · %2$d km/h average</string>
+    <string name="td_settings">Settings</string>
+
+    <style name="TourdeckTheme" parent="AppTheme">
+        <item name="android:windowBackground">@color/td_background</item>
+        <item name="android:windowLayoutInDisplayCutoutMode" tools:targetApi="p">shortEdges</item>
+    </style>
+    <style name="TdRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center_vertical</item>
+        <item name="android:orientation">horizontal</item>
+    </style>
+    <style name="TdLabel">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">@color/td_muted</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="TdValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">@color/td_text</item>
+        <item name="android:textSize">17sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+    </style>
+    <style name="TdPanelButton">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">match_parent</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/td_text</item>
+        <item name="android:textSize">14sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:background">@drawable/td_button</item>
+    </style>
+    <style name="TdMode">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">56dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">@color/td_mode_text</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:maxLines">1</item>
+        <item name="android:background">@drawable/td_mode</item>
+    </style>
+</resources>
