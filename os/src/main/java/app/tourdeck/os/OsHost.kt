@@ -4,9 +4,12 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.location.Location
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 
 /** Trip numbers as the app keeps them. */
-class TripNumbers(val metres: Float, val movingMs: Long, val averageKmh: Int)
+class TripNumbers(val metres: Float, val movingMs: Long, val averageKmh: Int, val totalMetres: Double)
 
 /** Everything the dashboard needs from the app around it. The app owns GPS, the trip and Android Auto. */
 interface OsHost {
@@ -23,11 +26,16 @@ interface OsHost {
     fun onDashboardResumed()
     fun openSelfAuto(activity: Activity)
     fun openSettings(activity: Activity)
+    fun openTrips(activity: Activity)
+    fun openFuel(activity: Activity)
 }
 
 /** The door between the app and the dashboard. */
 object TourDeckOs {
     lateinit var host: OsHost
+
+    /** Null until the weather module exists. */
+    var weather: WeatherSource? by mutableStateOf(null)
 
     fun intent(context: Context) = Intent(context, DashboardActivity::class.java)
 

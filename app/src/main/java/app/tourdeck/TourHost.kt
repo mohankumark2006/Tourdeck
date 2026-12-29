@@ -15,7 +15,7 @@ import app.tourdeck.os.TripNumbers
 class TourHost(private val context: Context) : OsHost {
     override fun trip(): TripNumbers {
         Trip.load(context)
-        return TripNumbers(Trip.metres, Trip.movingMs, Trip.averageKmh)
+        return TripNumbers(Trip.metres, Trip.movingMs, Trip.averageKmh, Trip.totalMetres)
     }
 
     override fun resetTrip() = Trip.reset(context)
@@ -41,4 +41,8 @@ class TourHost(private val context: Context) : OsHost {
 
     override fun openSettings(activity: Activity) =
         activity.startActivity(Intent(activity, SettingsActivity::class.java))
+
+    override fun openTrips(activity: Activity) = activity.startActivity(TripsActivity.intent(activity))
+
+    override fun openFuel(activity: Activity) = activity.startActivity(FuelActivity.intent(activity))
 }

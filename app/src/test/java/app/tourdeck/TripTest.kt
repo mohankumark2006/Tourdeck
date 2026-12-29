@@ -45,6 +45,23 @@ class TripTest {
         assertEquals(60, Trip.speedKmh)
     }
 
+    @Test fun theOdometerCountsOnAndOutlivesTripsAndTheApp() {
+        val start = Trip.totalMetres
+        repeat(61) { fix() }
+        val ridden = Trip.metres.toDouble()
+        assertEquals(995.0, ridden, 10.0)
+        assertEquals(ridden, Trip.totalMetres - start, 0.5)
+        Trip.reset(context)
+        assertEquals(0f, Trip.metres, 0f)
+        assertEquals(ridden, Trip.totalMetres - start, 0.5)
+        // A jump, a weak fix and standing still add nothing.
+        fix(); fix(move = 0.01); fix(accuracy = 80f); fix(kmh = 0f)
+        assertEquals(ridden, Trip.totalMetres - start, 0.5)
+        Trip.save(context)
+        val saved = context.getSharedPreferences("trip", Context.MODE_PRIVATE).getLong("total", 0L)
+        assertEquals(Trip.totalMetres, Double.fromBits(saved), 0.0)
+    }
+
     @Test fun parkedDriftAddsNothing() {
         fix(); repeat(30) { fix(kmh = 1f, move = 0.00002) }
         assertEquals(0f, Trip.metres, 0f)

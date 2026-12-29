@@ -3,6 +3,9 @@ package app.tourdeck
 import android.content.Context
 import android.location.Location
 import android.os.SystemClock
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlin.math.roundToInt
 
 /** Trip numbers, fed by the GPS fixes the Android Auto session already receives. Main thread only. */
@@ -25,6 +28,10 @@ object Trip {
     var metres = 0f
         private set
     var movingMs = 0L
+        private set
+
+    /** The software odometer: every metre any trip counted. A new trip does not clear it. */
+    var totalMetres = 0.0
         private set
     private var sinceBreakMs = 0L
     private var lastMovedAt = 0L
@@ -55,9 +62,22 @@ object Trip {
         movingMs = prefs.getLong("movingMs", 0L)
         id = prefs.getLong("id", 0L)
         pointAt = prefs.getLong("pointAt", 0L)
+        if (prefs.contains("total")) totalMetres = Double.fromBits(prefs.getLong("total", 0L))
+        else startTotal(context)
         if (pointAt != 0L) point = Location("saved").apply {
             latitude = Double.fromBits(prefs.getLong("pointLat", 0L))
             longitude = Double.fromBits(prefs.getLong("pointLon", 0L))
+        }
+    }
+
+    /** The first time only: what was ridden before there was an odometer. */
+    private fun startTotal(context: Context) {
+        totalMetres = metres.toDouble()
+        val counted = id
+        val app = context.applicationContext
+        CoroutineScope(Dispatchers.Main).launch {
+            totalMetres += TourStore.get(app).trips().filter { it.id != counted }.sumOf { it.metres.toDouble() }
+            save(app)
         }
     }
 
@@ -83,7 +103,7 @@ object Trip {
 
     fun save(context: Context) {
         prefs(context).edit().putFloat("metres", metres).putLong("movingMs", movingMs)
-            .putLong("id", id).putLong("pointAt", pointAt)
+            .putLong("total", totalMetres.toRawBits()).putLong("id", id).putLong("pointAt", pointAt)
             .putLong("pointLat", (point?.latitude ?: 0.0).toRawBits())
             .putLong("pointLon", (point?.longitude ?: 0.0).toRawBits())
             .apply()
@@ -100,7 +120,9 @@ object Trip {
         if (from == null || jumped(from, here)) {
             anchor = here
         } else if (speed > MOVING_KMH) {
-            metres += from.distanceTo(here)
+            val moved = from.distanceTo(here)
+            metres += moved
+            totalMetres += moved
             anchor = here
             val gap = now - lastFixAt
             if (gap in 1..10_000) {
