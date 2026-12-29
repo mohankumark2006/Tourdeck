@@ -7,7 +7,7 @@ Work done on 28 and 29 December 2026. Last updated 29 December.
 | Part | Branch | State |
 |---|---|---|
 | Tourdeck: our own dashboard with a free map | `main` | Works on the emulator |
-| Tourdeck Auto: real Android Auto on the phone's screen | `android-auto` | Runs Google Maps and accepts touch on the emulator. One unexplained disconnect in an earlier run |
+| Tourdeck Auto: real Android Auto on the phone's screen | `android-auto` | Own home screen and trip panel, reconnects by itself. Tested on the emulator only |
 
 The goal is a phone-only car dashboard for long tours, with no car monitor or extra hardware.
 We now plan to use Tourdeck Auto as the base and put our own design around Android Auto.
@@ -27,6 +27,15 @@ We now plan to use Tourdeck Auto as the base and put our own design around Andro
   encrypted handshake, describe the screen, then exchange video, sound, touch and microphone.
 - Made our own copy, gave it its own app ID (`app.tourdeck.auto`) and built it.
 
+### Tourdeck Auto: our own version
+- Home screen that starts Android Auto by itself and explains what to do when it cannot
+- Trip panel beside Android Auto: speed, distance, driving time, average, break timer, battery. It can be hidden
+- Three modes: this phone, USB cable, wireless. Only the chosen one runs
+- Dark theme, our name, colours and icon
+- Optimised build: 26 MB, against 58 MB for the test build
+- Tests: 8 new ones pass. The full suite has 7,664. 14 fail, and the same 14 fail on the untouched original on this Mac.
+  After the last small margin fix only the related tests were run again
+
 ## Problems and fixes
 
 | Problem | Cause | Fix |
@@ -42,38 +51,35 @@ We now plan to use Tourdeck Auto as the base and put our own design around Andro
 | First Tourdeck Auto build failed | Gradle download timed out | Allowed 120 seconds |
 | Project's Gradle does not support Java 25 | Older Gradle version | Installed Java 21 next to it |
 | Install refused: "test only" | Building for one phone type marks it that way | Install with `adb install -t` |
+| Stuck after a session was cut off | Android Auto holds the old session about 10 seconds and the app tried only once | Tries again for about a minute, then says so |
+| Picture sometimes sized for a narrow strip | Screen was measured upright while turning to landscape | Always measured in landscape |
+| Map stretched when the panel was hidden | Picture was stretched to fit | Keeps its proportions |
+| Trip distance jumped | GPS correcting itself | Moves no car could make are ignored |
+| Many original tests failed | They simulate Android versions older than 13 | Run them with `-PtestMinSdk=16` |
 | Install refused: duplicate permission | Names still shared with Open Headunit | Changed them to our app ID |
 
 ## Still open
 
-1. **Tourdeck Auto lost its connection once.** In the first run it dropped about 14 seconds after video
-   started. In a later run, after restarting Android Auto and its server, it stayed connected for the whole
-   check (about a minute) with Google Maps and touch working. The cause of the first drop is not known.
-   A longer test is needed.
-   Also seen: after the app was force-stopped during a session, Android Auto did not answer the next
-   connection. Restarting Android Auto and its server fixed it.
-   Video ran at only 3 to 8 frames per second on the emulator. Speed has not been checked on the S20+.
-2. **The Self Mode button asks for "Display over other apps".** Starting it through the app's own
-   `headunit://selfmode` link got past this without the permission.
-3. **The head unit server was off after the emulator restarted.** It had to be started again in
-   Android Auto's developer menu. Not checked on the S20+.
-4. **Google Maps key.** Google refused it with "Permission denied". The cause was not confirmed.
-   It is not needed if we use Android Auto.
-5. **Pushing from the command line** does not work because GitHub is not signed in there.
-   Use Git > Push in Android Studio.
+1. **One early disconnect is unexplained.** The first version dropped once after about 14 seconds. The new version
+   stayed connected for over 6 minutes of a simulated drive with no drops.
+2. **The emulator restarted itself twice** while Tourdeck Auto was on it. The cause is not proven. It did not happen
+   again after a clean start.
+3. **Speed.** 9 to 27 frames per second on the emulator, usually 19. Not measured on a real phone.
+4. **The head unit server must be started in Android Auto's developer menu.** Tourdeck explains how, but cannot do it.
+5. **Pushing from the command line** does not work because GitHub is not signed in there. Use Git > Push in Android Studio.
 
 ## Not tested
 
-- Tourdeck Auto on the S20+
-- Tourdeck on the S20+, its music controls with a real song, whether the voice can be heard,
-  and losing internet during a route
+- The new version on the S20+
+- A real USB or wireless connection. That needs a second phone. The screens open, and wireless mode starts waiting
+- Sound, microphone and music playing
+- Tourdeck (`main`) on the S20+
 
 ## Next
 
-1. Test on the S20+, with a longer run, and make reconnecting reliable
-2. Our name, icon and automatic start
+1. Test on the S20+
+2. The owner's own design and extra touring features
 3. Remove parts we do not need, such as CarPlay
-4. Our own design, plus the trip recorder from `main`
 
 An iPhone version would have to be a separate app with our own screens. We know of no way to show
 CarPlay on the iPhone's own screen.
@@ -83,10 +89,10 @@ CarPlay on the iPhone's own screen.
 Needs Java 21. On the `android-auto` branch:
 
 ```
-./gradlew assembleGithubDebug -Pandroid.injected.build.abi=arm64-v8a
+./gradlew assembleGithubRelease
 ```
 
-The app file is written to `app/build/intermediates/apk/github/debug/`.
+The app file is written to `app/build/outputs/apk/github/release/`.
 
 ## Licence
 
