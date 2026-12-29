@@ -1,6 +1,6 @@
 # TOUR DECK architecture
 
-State after Batch 1 (branch `b1/unified-app`). Test results and open work are in `TOUR_DECK_PROGRESS.md`.
+State after Batch 3 (branch `b3/dashboard`). Test results and open work are in `TOUR_DECK_PROGRESS.md`.
 
 ## Before: two separate apps
 
@@ -47,12 +47,42 @@ number 1. The two branches share no Git history.
 
 `:os` cannot see the receiver; the compiler enforces it. `:app` hands it one small interface, `OsHost`.
 
+### The dashboard
+
+`DashboardActivity` holds one Compose screen. It reads state objects that live as long as the app, the same pattern as
+before; there are no view models and no second copy of any number.
+
+```
+ GpsLocationService -> TourDeckOs.onFix -> Drive (speed, GPS state, trip, odometer) -> gauge, ride bar, map
+                                             `-> Nav (turn, arrival)                -> cards on the map
+ music app -> MediaHub                                                              -> music card and page
+ Android's broadcasts and callbacks -> SystemStatus (clock, Bluetooth, network)     -> header
+ TourDeckOs.weather (WeatherSource, null until that module exists)                  -> weather card
+```
+
+| File in `:os` | Holds |
+|---|---|
+| `DeckLayout` | where every panel goes, for any window size; plain arithmetic with tests |
+| `DeckTheme` | colours, text, the panel outline, the background |
+| `HomeScreen` | header and navigation rail |
+| `Speedometer` | gauge and its drawn digits |
+| `Cards` | music, weather and ride bar |
+| `MapPane`, `NavScreens` | map, rider arrow, turn and arrival cards, search |
+| `MoreScreens` | music page and the Apps page: Self Auto, Phone, Trips, Fuel, New trip |
+| `SpeedFilter` | drops impossible GPS speeds |
+
+There is one map. Home shows it small and Navigation large; behind Music, Apps and Phone it stays loaded.
+
+A weather module sets `TourDeckOs.weather` to a `WeatherSource`. Nothing else on the dashboard has to change.
+
 ### Who owns what
 
 | Thing | Owner | Used by |
 |---|---|---|
 | GPS subscription | `GpsLocationService` | dashboard, navigation, trip, Self Auto |
-| Trip meter | `Trip` | dashboard, panel beside Android Auto, trip history |
+| Trip meter and software odometer | `Trip` | dashboard, panel beside Android Auto, trip history |
+| Speed on the dashboard | `Drive` with `SpeedFilter` | gauge, map |
+| Clock, Bluetooth and network state | `SystemStatus` in `:os` | header |
 | Trips and fuel database | `TourStore` | Trips and Fuel pages |
 | Music control | `MediaHub` in `:os` | dashboard |
 | Session audio, its media session | `AapService` | Self Auto |
@@ -71,7 +101,7 @@ counted with the screen off. Swiping the app away ends that, as it did in the fi
 
 ### Lifecycle
 
-1. The icon opens `DashboardActivity`. The startup artwork plays once, on a fresh start only.
+1. The icon opens `DashboardActivity`. The boot screen plays once, on a fresh start only.
 2. Android Auto is not started. `ConnectMode.prepare` also sets the receiver to the chosen connection only, before
    Self Auto was ever opened.
 3. "Self Auto" opens `HomeActivity`, which connects. In USB and wireless mode it opens the connection screen.
@@ -91,6 +121,11 @@ choice and was kept.
   build there is separate work with its own risk.
 - **The app ID stays `app.tourdeck.auto`**, so existing trips, fuel and settings survive an update. Numbers in the old
   dashboard app (`app.tourdeck`) are not carried over; Android keeps apps' data apart.
+- **Sizes come from the design, not from the font size setting.** `DeckLayout` turns the 1672 × 941 picture into one
+  unit. Text follows it, or large system text would push numbers out of their panels.
+- **The map is a surface behind the window**, which is the fastest kind. It cannot be clipped, so its round corners are
+  painted over it.
+- **The software odometer lives in `Trip`**, at the line that already counts the trip, so both always agree.
 - **Both interface kinds stay.** Rewriting the receiver's screens would risk it for no gain.
 
 ## Android versions
@@ -131,7 +166,9 @@ Mohan's decision; (3) a real Android 8 phone; (4) decide on 32-bit from the phon
 ## Performance
 
 - One GPS subscription in place of two.
-- While Android Auto covers the dashboard, its map and media listeners are stopped.
+- While Android Auto covers the dashboard, its map, media listeners and header listeners are stopped.
+- The background and the still parts of the gauge are drawn once and kept. A new speed redraws only the arc.
+- A parked bike does not move the map camera, so nothing is drawn for it.
 - The map stays loaded behind the other dashboard pages, so returning is instant; that costs memory.
 - 60 frames a second is the aim, not a promise. Measurements are in the progress file.
 

@@ -1,6 +1,95 @@
 # TOUR DECK progress
 
-## Batch 2: brand, icon and boot screen — done on the emulators, waiting for approval
+## Batch 3: the dashboard — done on the emulator, waiting for approval
+
+29 December 2026, branch `b3/dashboard`, made from `b2/brand-and-boot` at `94491ea`. Batch 4 has not been started.
+
+### Components and where their data comes from
+
+| Area | File in `os/` | Data |
+|---|---|---|
+| Header, left rail | `HomeScreen.kt` | Bluetooth, network and location state of the phone, system clock (`SystemStatus.kt`) |
+| Map, next turn, arrival | `MapPane.kt`, `NavScreens.kt` | OpenFreeMap, the existing search and route service, the one GPS request in `Drive.kt` |
+| Speedometer | `Speedometer.kt`, `SpeedFilter.kt` | GPS speed, smoothed; dashes when there is none |
+| Music card and page | `Cards.kt`, `MoreScreens.kt`, `MediaHub.kt` | the phone's media sessions; heart and seeking only when the player offers them |
+| Weather card | `Cards.kt`, `Weather.kt` | interface only, no provider yet, so it says "Weather unavailable" |
+| Odometer and trip | `Cards.kt` | the existing trip service (`Trip.kt` in `app/`) |
+| Applications page | `MoreScreens.kt` | Self Auto, Phone, Trips, Fuel, New trip (asks for a second tap) |
+
+Colours, text and panels are in `DeckTheme.kt`, the places of all areas in `DeckLayout.kt`.
+
+### Design decisions
+
+- Everything is drawn in code. The reference picture is not used as a background; only the TD mark in the header was cut
+  from it, and the name from the official logo. The files in `~/Desktop/TD` are unchanged (checksums compared).
+- One scale unit from the screen size, a wide and a tall arrangement, touch areas of 48 dp or more, camera hole kept free.
+- State is held in the existing single objects (`Drive`, `Nav`, `MediaHub`, `SystemStatus`). No new dependency. `minSdk` is still 26.
+- "Software Odometer" counts by GPS in this app. It starts from the trips already saved and is not the vehicle's odometer.
+
+### Differences from the reference
+
+- Phones are wider than the picture: panels reach further down and the empty strip with waves below them is mostly gone.
+- The scale ends at 160 km/h, so 78 fills about half; in the picture it fills about two thirds.
+- Weather shows no numbers. The label says "Software Odometer". The map credit is required by the map's licence.
+- The map shows real streets, so it looks busier or emptier than the drawing, and glows less.
+- Note and gear icons differ slightly in shape; the glow of the lines is weaker.
+
+### Tests
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed |
+| Receiver tests | 7,413 run, the same 14 fail as in the untouched original, 1 skipped |
+| Dashboard tests | 46 run, all pass; include 12 screen sizes, and cards really drawn on simulated Android 9 and 15 |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+On the Android 13 emulator (Pixel 7), release build, with a simulated ride:
+
+- all rail pages; search, route, start, live turns, arrival time, full map page
+- speed follows the ride; trip and odometer count in step; New trip clears only the trip; odometer survives a restart
+- no GPS signal while guiding, and back again; search without internet
+- pause, play, next, previous, heart and seeking reach the player; a player without a title; no player
+- Trips, Fuel, Settings and Phone open; a real Self Auto session and back to the dashboard; exactly one GPS request of the app
+- Home and return; recreation after a change of text size; five other screen sizes from 800×480 to 2048×1536
+- no crash of the app
+
+The music test used a small test player with a real media session. The last text changes (arrival time without GPS, weather
+text in two lines) came after the music, screen size and performance checks and were followed by a new build and all automated tests.
+
+### Measurements (emulator, release build; a phone will differ)
+
+| | Result |
+|---|---|
+| Map while riding with changing speed | 60 frames a second over the last 127 frames, slowest 21.5 ms |
+| Rest of the dashboard, same ride | 645 frames in 15 s, half within 17 ms, 99 % within 21 ms, 4.7 % late |
+| Steady speed | only 100 frames in 30 s, because little changes; 57 of them counted as late, 99 % within 101 ms |
+| Processor while navigating | about half of one core |
+| Memory | about 125 MB plus 52 MB swapped, without graphics memory |
+| Start | 5.4 s for the first, then 1.0 s and 0.9 s. Android had already restarted the process, so these are not cold starts and cannot be compared with Batch 2 |
+| Size of the app | 30.6 MB (Batch 2: 30.5 MB) |
+
+### Known problems
+
+- YouTube Music's preview player gave no title, so the card says "Unknown song". Spotify and others were not tested here.
+- The Applications page has small square black corners at its lower edge.
+- In tall or small layouts long song names and road names are cut off. A road label under the route line is hard to read.
+- km/h only; the app has no setting for miles.
+- The weather loading state was only seen in the drawn test, because nothing loads weather yet.
+- Not tested: any real phone, Android 8 itself, long rides, battery use, real Bluetooth music.
+
+### Files
+
+- New in `os/`: the files named above, `os_mark.webp`, `os_wordmark.webp`, icons `os_ic_*`, tests `CardsTest`, `DeckLayoutTest`, `SpeedFilterTest`
+- Changed: `DashboardActivity.kt`, `Drive.kt`, `MapPane.kt`, `MediaHub.kt`, `Nav.kt`, `NavScreens.kt`, `OsHost.kt`, `PhoneScreen.kt`,
+  `DriveTest.kt`; in `app/`: `Trip.kt`, `TourHost.kt`, `TripTest.kt`
+
+Screenshots are kept outside the project until they have been reviewed.
+
+### Git
+
+`git log b2/brand-and-boot..b3/dashboard` lists the commits. They are only on this Mac, not on GitHub.
+
+## Batch 2: brand, icon and boot screen — done on the emulators
 
 29 December 2026, branch `b2/brand-and-boot`, made from `b1/unified-app` at `0e8fd93`. Batch 3 has not been started.
 
@@ -177,6 +266,6 @@ On the Android 13 emulator (Pixel 7), all worked:
 
 ### Next
 
-1. Approval of Batch 2.
-2. Pull request, only when told.
-3. Batch 3: the dashboard design, on a new branch from `b2/brand-and-boot`.
+1. Approval of Batch 3.
+2. Push of `b3/dashboard`, only when told.
+3. Batch 4, only when told.
