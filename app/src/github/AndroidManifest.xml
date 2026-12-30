@@ -6,6 +6,10 @@
          ask for it: the user picks "Allow all the time" under the app's location permission. -->
     <uses-permission android:name="android.permission.ACCESS_BACKGROUND_LOCATION" />
 
+    <!-- GitHub builds only (Google Play restricts it). Since Android 9 the number of a caller comes only with this
+         permission. Asked for on the Phone page, after an explanation. The call history itself is never read. -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+
     <application>
         <service
             android:name=".aap.DummyVpnService"

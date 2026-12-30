@@ -57,7 +57,7 @@ import androidx.compose.ui.unit.min
 import app.tourdeck.os.R
 
 /** What a button is for. A screen has one [Primary] at most. */
-enum class DeckKind { Primary, Secondary, Call }
+enum class DeckKind { Primary, Secondary, Call, HangUp }
 
 @Composable
 fun DeckButton(
@@ -69,6 +69,7 @@ fun DeckButton(
         !enabled -> Triple(Deck.Surface, Deck.Track, Deck.Off)
         kind == DeckKind.Primary -> Triple(Deck.Cyan, Deck.Cyan, Deck.OnCyan)
         kind == DeckKind.Call -> Triple(Deck.Good, Deck.Good, Deck.Text)
+        kind == DeckKind.HangUp -> Triple(Deck.Refuse, Deck.Refuse, Deck.Text)
         else -> Triple(Deck.Raised, Deck.Edge, Deck.Text)
     }
     Row(

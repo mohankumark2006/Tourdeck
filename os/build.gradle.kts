@@ -53,3 +53,6 @@ dependencies {
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")
 }
+
+// The whole set draws screens for two Android versions, which needs more than Gradle's default of 512 MB.
+tasks.withType<Test>().configureEach { maxHeapSize = "1024m" }

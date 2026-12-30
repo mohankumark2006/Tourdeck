@@ -1,6 +1,52 @@
 # TOUR DECK progress
 
-## Batch 12: Bluetooth connectivity — built and checked on the emulator, waiting for approval
+## Batch 13: calls and communication — built and checked on the emulator, waiting for approval
+
+30 December 2026, branch `b13/calls-communication`, made from `b12/bluetooth-connectivity` at `f46903c`. Batch 14 has not been started.
+States, permissions, Android versions, limits: [TOUR_DECK_CALLS.md](TOUR_DECK_CALLS.md)
+
+New: the dashboard shows an incoming call on every page, with Answer and Reject, and a call in progress with End. Permissions are asked
+for on the Phone page after an explanation. Names and numbers are not stored or logged. No new dependency, nothing in the background.
+The receiver's code was not changed; the GitHub build's manifest has one more permission. `minSdk` 26.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,678,700 bytes (30,661,472 before), debug 49,543,997 |
+| Receiver tests | 7,468 run, the same 14 fail as in the untouched original, 1 skipped |
+| Dashboard tests, simulated calls | 617, none fails, 3 skipped (495 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+The first full run of the dashboard tests ended early: the test process ran out of its 512 MB. It now gets 1 GB, as the receiver's
+tests already do, and the whole set was run again.
+
+Android 13 emulator, release build, calls from its **simulated phone line** through Android's real phone software:
+
+| Check | Result |
+|---|---|
+| Permission not given, refused, given | nothing shown and no crash; no second question; then it works |
+| No right to the number, number, contact | "Caller not shown", the number, the name |
+| Answer, Reject, End; outgoing call | the phone did it each time |
+| Caller gives up; answered with a headset key | "Not answered here"; "On a call" |
+| Five calls within seconds | no card left over, no crash |
+| Dashboard left and opened again, during and after a call | the call that is on is shown, an old one is not |
+| Music that gives way by Android's sound rules | paused and went on by itself; paused by the rider, it stayed paused. TOUR DECK sent nothing |
+| Virtual headset for calls | named on the card; answered and hung up from it. Sound route the same with our button as with Android's |
+| Headset lost during a call | the call stays, the card stays |
+| Guided ride | turn, arrival and route stay visible; guidance goes on |
+| Self Auto | Android Auto shows the call itself, no second card; the connection stays; nothing old after coming back |
+| Our lines in the log | no name, no number |
+
+Found and mended: a call that already rang when the dashboard opened was called "Unknown caller"; now "Caller not shown", because the
+number was missed and not hidden. The card's text lay under Android's own call message.
+
+Guided ride, processor in % of a core: 44, 51, 51 (batch 12: 43, 47, 58), memory 136 MB (140). No clear difference. One GPS request.
+Start, six each in turn: batch 12 0.8 to 5.3 s, batch 13 0.9 to 2.0 s; too noisy to compare. Battery use was not measured.
+
+Known: Android's own call message covers part of the gauge on Home; only the phone app could prevent that.
+
+Not tested: a real phone, SIM or caller, a real headset or helmet, two calls at once, phone apps of Samsung and others, Android 8.
+
+## Batch 12: Bluetooth connectivity — approved and on GitHub
 
 30 December 2026, branch `b12/bluetooth-connectivity`, made from `b11/live-weather` at `cc81859`. Batch 13 has not been started.
 States, permission, limits: [TOUR_DECK_BLUETOOTH.md](TOUR_DECK_BLUETOOTH.md)

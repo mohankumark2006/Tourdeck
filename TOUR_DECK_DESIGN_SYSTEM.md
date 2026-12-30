@@ -75,6 +75,8 @@ real dp and never shrink.
 
 1. Take a component first, a token second. Never write a colour, text size or corner in a screen; a test looks for them.
 2. One `Primary` button on a page.
+   The exception is a ringing call: green Answer and red Reject (`DeckKind.HangUp`), each with an icon and a word. Red is for ending
+   a call only.
 3. Cyan means "chosen" or "the main action", not decoration.
 4. Colour is never the only sign. Selected has a thicker frame, off is crossed out, warnings have an icon and words.
 5. Unknown stays unknown: `--`, `Unknown`, or a `DeckMessage`. Never a made-up value.

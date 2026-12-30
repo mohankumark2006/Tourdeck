@@ -65,7 +65,8 @@ is called "Music app".
 
 These belong to the music app: Android tells it to pause, and it decides whether to go on. TOUR DECK takes no audio focus for
 music and never sends a command by itself, so it cannot start music after an interruption. It shows what the app reports.
-If the music app goes on by itself after a call, that is its own choice.
+If the music app goes on by itself after a call, that is its own choice. `CallHub` shows calls and never talks to a player; see
+`TOUR_DECK_CALLS.md`.
 
 The Music page names the output in use. That comes from `BluetoothHub`, which never talks to a player; see `TOUR_DECK_BLUETOOTH.md`.
 

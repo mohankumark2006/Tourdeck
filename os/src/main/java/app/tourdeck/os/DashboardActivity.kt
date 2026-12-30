@@ -139,6 +139,7 @@ class DashboardActivity : ComponentActivity() {
         if (canUseGps()) host.startDrive()
         SystemStatus.start(this)
         BluetoothHub.start(this)
+        CallHub.start(this)
         MediaHub.start(this)
         WeatherHub.start(this)
     }
@@ -152,6 +153,7 @@ class DashboardActivity : ComponentActivity() {
         boot?.remove()
         WeatherHub.stop(this)
         MediaHub.stop(this)
+        CallHub.stop(this)
         BluetoothHub.stop(this)
         SystemStatus.stop(this)
         host.onDashboardStopped()
@@ -189,6 +191,7 @@ private fun Dashboard(
     // Self Auto may be underneath; Back must leave the app, not uncover it.
     BackHandler { if (!nav.back()) activity.moveTaskToBack(true) }
     val screen = nav.current
+    val call by CallHub.now.collectAsState()
     val searching = nav.searching
     // What was typed or scrolled on a page is still there on the way back to it.
     val pages = rememberSaveableStateHolder()
@@ -220,7 +223,8 @@ private fun Dashboard(
                 if (screen == Destination.Home) {
                     Speed(Modifier.at(layout.gauge))
                     MusicCard(Modifier.at(layout.music), layout.music.width >= ROOM_FOR_ART)
-                    WeatherCard(TourDeckOs.weather.now, Modifier.at(layout.weather)) { nav.open(Destination.Weather) }
+                    if (call.ongoing) OngoingCall(call, Modifier.at(layout.weather), CallHub::end, CallHub::showPhone)
+                    else WeatherCard(TourDeckOs.weather.now, Modifier.at(layout.weather)) { nav.open(Destination.Weather) }
                     RideBar(Modifier.at(layout.ride)) { nav.open(Destination.Trips) }
                 }
                 // The empty pointerInput stops touches from reaching the map underneath.
@@ -243,6 +247,10 @@ private fun Dashboard(
                         .windowInsetsPadding(sides),
                     nav::closeSearch
                 )
+            }
+            if (call.ringing) Box(Modifier.fillMaxSize().windowInsetsPadding(sides)) {
+                val headset = BluetoothHub.now.collectAsState().value.forCalls
+                IncomingCall(call, headset, Modifier.at(layout.call), CallHub::answer, CallHub::reject, CallHub::showPhone)
             }
         }
     }

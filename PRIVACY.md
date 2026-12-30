@@ -44,6 +44,10 @@ Tourdeck requests specific system permissions exclusively to fulfill its core au
   - **Purpose:** If the "GPS for Navigation" setting is enabled, Tourdeck reads the vehicle/tablet hardware GPS fix and speed to pass it to Android Auto on your phone, providing more accurate navigation in tunnels or poor reception areas.
   - **Background location (`ACCESS_BACKGROUND_LOCATION`, GitHub builds only):** Declared so that you can choose "Allow all the time" in the system's permission settings. Android 10 and newer otherwise give no location to a session that starts while Tourdeck is not on screen (auto-start at boot, automation). The app never asks for it by itself, and it is used for the same purpose only: passing the GPS fix to Android Auto during a session.
   - **Trip history:** While Android Auto is running, Tourdeck saves the route, stops, distance and driving time of your trips on your phone, so you can look at them later. We never receive them. You can delete any past trip in the app.
+- **Phone calls (`READ_PHONE_STATE`, `ANSWER_PHONE_CALLS`, `READ_CALL_LOG` in GitHub builds only, `READ_CONTACTS`, `CALL_PHONE`):**
+  - **Purpose:** to show on the dashboard that a call comes in or is on, to answer, reject or end it when you tap the button, and to call a contact or number you choose. Each is asked for only on the Phone page.
+  - **Who is calling:** Android 9 and newer give the number of a caller only together with the call log permission. Tourdeck uses it for the call that is ringing and **never reads your call history**. The name comes from your contacts.
+  - **No Storage:** names and numbers are kept in memory during the call only. They are never saved, logged or sent anywhere. Tourdeck does not listen to or record calls.
 - **Foreground Service (`FOREGROUND_SERVICE_CONNECTED_DEVICE`, `FOREGROUND_SERVICE_MEDIA_PLAYBACK`, `FOREGROUND_SERVICE_MICROPHONE`):**
   - Required by Android to maintain the active projection session, audio playback, and temporary microphone capture in the background while in use.
 - **USB / Bluetooth / Wi-Fi (`BLUETOOTH_CONNECT`, `NEARBY_WIFI_DEVICES`, `CHANGE_NETWORK_STATE`):**

@@ -12,13 +12,14 @@ What runs when, who owns it, and what survives. Batch 5, 29 December 2026.
 | Song and player | `MediaHub` | dashboard visible | dashboard hidden |
 | Clock, network | `SystemStatus` | dashboard visible | dashboard hidden |
 | Bluetooth state | `BluetoothHub` | dashboard or Settings visible | both hidden |
+| Phone calls | `CallHub` | dashboard visible | dashboard hidden; caller forgotten |
 | Weather, one look a minute, a question to the service about every half hour | `WeatherHub` | dashboard visible | dashboard hidden |
 | Map | `MapPane`, follows the activity | dashboard created | dashboard destroyed |
 | Android Auto session | `AapService` with `CommManager` | user picks Self Auto | user stops it, or the link ends |
 
 There are no ViewModels in the dashboard. State that belongs to the ride has to outlive the activity and lives in the owners above; state that belongs to a page is saved by Compose with the activity.
 
-`MediaHub`, `SystemStatus` and `BluetoothHub` remember which screen they run for. If a new dashboard starts before the old one stops, the old one can no longer switch the new one off.
+`MediaHub`, `SystemStatus`, `BluetoothHub` and `CallHub` remember which screen they run for. If a new dashboard starts before the old one stops, the old one can no longer switch the new one off.
 
 ## Events
 

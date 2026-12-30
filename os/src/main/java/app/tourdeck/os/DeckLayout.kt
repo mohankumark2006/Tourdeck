@@ -32,6 +32,9 @@ class DeckLayout private constructor(
     /** Everything beside the rail: the big map, music, apps and phone. */
     val page: Area
 ) {
+    /** Where a call rings, on every page: the column of music and weather. */
+    val call get() = music.copy(height = weather.bottom - music.y)
+
     companion object {
         private const val DESIGN_WIDTH = 1672f
         // Less than the picture's 941: most of its empty strip at the bottom goes to readable text instead.

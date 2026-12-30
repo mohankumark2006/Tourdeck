@@ -58,6 +58,7 @@ before; there are no view models and no second copy of any number.
  music app -> MediaHub                                                              -> music card and page
  Android's broadcasts and callbacks -> SystemStatus (clock, network)                -> header
  Android's Bluetooth and sound outputs -> BluetoothHub                              -> header, Settings, Bluetooth and Music page
+ Android's phone state -> CallHub                                                    -> call cards, Phone page
  MetNorway -> WeatherRepository (with WeatherFile) -> WeatherHub (WeatherSource)     -> weather card and page
 ```
 
@@ -88,6 +89,7 @@ The weather has its own document: `TOUR_DECK_WEATHER.md`. Screens only know `Wea
 | Speed, everywhere in the app | `Drive` with `SpeedFilter`, unit from `SpeedUnit`; see `TOUR_DECK_SPEEDOMETER.md` | gauge, map, panel beside Android Auto, speed alert |
 | Clock and network state | `SystemStatus` in `:os` | header, weather |
 | What the phone's Bluetooth is doing | `BluetoothHub` in `:os`; see `TOUR_DECK_BLUETOOTH.md` | header, Settings, Bluetooth and Music page |
+| Phone calls | `CallHub` in `:os`; see `TOUR_DECK_CALLS.md` | call cards, Phone page |
 | Weather | `WeatherHub` in `:os` | weather card and page |
 | Trips and fuel database | `TourStore` | Trips and Fuel pages |
 | Music control | `MediaHub` in `:os`; see `TOUR_DECK_MEDIA_ARCHITECTURE.md` | dashboard |
@@ -148,6 +150,8 @@ choice and was kept.
 | Notification permission | 13 | not asked for, not needed |
 | Song access page | 11 | opens the list of apps instead of our own entry |
 | Bluetooth permissions | 12 | the older ones are used |
+| Reject and end a call | 9 | not offered; the phone app does it |
+| Caller's number | 9 | the phone permission is enough, no call log permission |
 | Nearby Wi-Fi permission | 13 | location permission is used |
 
 Limits that code cannot remove:

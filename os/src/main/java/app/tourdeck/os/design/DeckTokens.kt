@@ -47,6 +47,8 @@ object Deck {
 
     // States.
     val Good = Color(0xFF1E8E4E)
+    /** The button that refuses or ends a call. Dark enough for white text. */
+    val Refuse = Color(0xFFC62828)
     val Warning = Color(0xFFFFB300)
     val Error = Color(0xFFFF5252)
     val Selected = Cyan.copy(alpha = 0.14f)
