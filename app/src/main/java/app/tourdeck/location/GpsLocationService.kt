@@ -66,7 +66,7 @@ class GpsLocationService : Service() {
             return START_NOT_STICKY
         }
         val gps = gpsLocation ?: GpsLocation(this, ::onPlace, ::tell).also { gpsLocation = it }
-        gps.resend(User.SELF_AUTO in users)
+        gps.serveSelfAuto(User.SELF_AUTO in users)
         gps.start()
         if (!silent) waitForGps()
         // For the dashboard Android may start it again after it ended the process. Self Auto waits for the rider.
@@ -273,7 +273,7 @@ class GpsLocationService : Service() {
             val service = running ?: return
             if (users.isEmpty()) context.stopService(Intent(context, GpsLocationService::class.java))
             else if (user == User.DASHBOARD) service.leaveForeground()
-            else service.gpsLocation?.resend(false)
+            else service.gpsLocation?.serveSelfAuto(false)
         }
     }
 }

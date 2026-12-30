@@ -1,8 +1,39 @@
 # TOUR DECK progress
 
-## Batch 18: background work and lifecycle — built and checked on the emulator, waiting for approval
+## Batch 19: battery and resources — built and checked on the emulator, waiting for approval
 
-30 December 2026, branch `b18/background-services-lifecycle`, made from `b17/permissions-security` at `c52e433`. Batch 19 has not been started.
+30 December 2026, branch `b19/battery-resource-optimization`, made from `b18/background-services-lifecycle` at `0216657`. Batch 20 has not been started.
+Method, every state before and after, network, wake locks, battery estimate, limits: [TOUR_DECK_BATTERY.md](TOUR_DECK_BATTERY.md)
+
+The map drew about 25 pictures a second while nothing moved, because each GPS place told it the same things again. It also kept gliding
+under other pages. Both are mended, and a message inside the app goes out once a minute instead of every second without Self Auto.
+GPS, trip, guidance, sound, calls and Bluetooth work as before. No new permission, no new library, no change to the looks.
+
+| Processor time, percent of one core, Android 13 emulator | Before | After |
+|---|---|---|
+| Dashboard, standing | 14.4 / 14.3 | 1.9 / 1.4 |
+| Dashboard over Self Auto | 30.5 / 25.5 | 2.6 / 2.8 |
+| Music page, riding | 58.2 | 8.7 / 6.4 |
+| Dashboard, riding | 43.7 / 42.7 | 42.7 / 41.4 (left alone, batch 21) |
+| Guidance, riding | 52.2 / 48.8 | 49.0 / 50.9 (left alone, batch 21) |
+| Hidden, recording | 0.3 / 0.4 | 0.4 |
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 41,857,518 bytes, debug 63,773,836, both the same size as before (the contents differ) |
+| Receiver tests | 7,851 run, the same 14 fail as in the untouched original, 2 skipped (7,845 before) |
+| Dashboard tests | 1,318, none fails, 11 skipped (1,314 before) |
+| Lint | no new issue |
+| Android 13 emulator, release build | all states measured, distance right under a covered map and hidden, no crash |
+| Android 17 emulator, release build | dashboard, Music page, hidden recording; no crash |
+
+The first change, the rider's dot, is proven by measurement only; there is no automatic test for how often the map library draws.
+
+Not tested: any real phone, battery life, long rides, real headsets and calls, USB and wireless, guidance and Self Auto on Android 17.
+
+## Batch 18: background work and lifecycle — approved and on GitHub
+
+30 December 2026, branch `b18/background-services-lifecycle`, made from `b17/permissions-security` at `c52e433`.
 Audit, owners, rules of each Android version, measurements, limits: [TOUR_DECK_LIFECYCLE_ARCHITECTURE.md](TOUR_DECK_LIFECYCLE_ARCHITECTURE.md)
 
 There was one owner per job already. Mended: a recording that Android cut off never came back and nobody was told; the notice said

@@ -41,7 +41,10 @@ class GpsLocation(
     private var subscribedAtMs: Long = 0L
 
     private var staleFixReported = false
-    private var resending = false
+    /** Self Auto runs. */
+    private var forSelfAuto = false
+    /** When the rest of the app was last told a place, for its night colours and its last known place. */
+    private var toldAtMs: Long? = null
 
     // Android Auto is reported to prefer the car's GPS but fall back to the phone's own once the
     // car's signal looks interrupted, so a head unit that stops emitting looks like a head unit
@@ -114,10 +117,10 @@ class GpsLocation(
         }
     }
 
-    /** Only Android Auto needs old places again; the dashboard says that the signal is gone. */
-    fun resend(on: Boolean) {
-        if (on == resending) return
-        resending = on
+    /** Only Android Auto needs every place as a message, and old places again. The dashboard says that the signal is gone. */
+    fun serveSelfAuto(on: Boolean) {
+        if (on == forSelfAuto) return
+        forSelfAuto = on
         if (on) handler.postDelayed(periodicResend, RESEND_INTERVAL_MS) else handler.removeCallbacks(periodicResend)
     }
 
@@ -148,7 +151,7 @@ class GpsLocation(
         // first one in a session.
         staleFixReported = false
         LocationHolder.update(location)
-        context.sendBroadcast(LocationUpdateIntent(location).setPackage(context.packageName))
+        if (tells(lastGpsFixAtMs)) context.sendBroadcast(LocationUpdateIntent(location).setPackage(context.packageName))
         // Real fixes only: a resend repeats an old speed, and the volume should follow the car.
         speedVolume.onFix(location)
         toTourDeck(context, location)
@@ -180,9 +183,18 @@ class GpsLocation(
         lastGpsFixAtMs = 0L
         subscribedAtMs = 0L
         staleFixReported = false
+        toldAtMs = null
         speedVolume.reset()
         locationManager.removeUpdates(this)
-        resend(false)
+        serveSelfAuto(false)
+    }
+
+    /** Without Self Auto a message goes through the whole system for nothing but the colours of the night. */
+    internal fun tells(now: Long): Boolean {
+        val told = toldAtMs
+        if (!forSelfAuto && told != null && now - told < TELL_MS) return false
+        toldAtMs = now
+        return true
     }
 
     internal companion object {
@@ -198,6 +210,7 @@ class GpsLocation(
         /** As for the trip: a rougher place counts nothing. */
         private const val USABLE_M = 30f
         private const val RESEND_INTERVAL_MS = 3000L
+        internal const val TELL_MS = 60_000L
 
         /** How stale the last real fix may be before a resend stops standing in for it. */
         private const val RESEND_MAX_AGE_MS = 60_000L

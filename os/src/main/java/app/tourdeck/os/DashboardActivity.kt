@@ -223,7 +223,7 @@ private fun Dashboard(
                 val place = DeckPlace(DpOffset(left + area.x.dp, area.y.dp), window)
                 val showing = screen == Destination.Home || screen == Destination.Navigation
                 Box(Modifier.at(area).deckBehind(!showing)) {
-                    MapPane(Modifier.fillMaxSize(), full, place, onAllow, onMapReady)
+                    MapPane(Modifier.fillMaxSize(), full, !showing || searching, place, onAllow, onMapReady)
                     if (showing) {
                         NavOverlay(full, nav::search) { nav.open(Destination.Navigation) }
                     }

@@ -3,6 +3,7 @@ package app.tourdeck.os
 import android.animation.ValueAnimator
 import android.content.Intent
 import android.graphics.Bitmap
+import android.location.Location
 import android.provider.Settings
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -69,6 +70,7 @@ import org.maplibre.geojson.LineString
 import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point as GeoPoint
 import kotlin.math.abs
+import kotlinx.coroutines.delay
 
 private const val STYLE = "https://tiles.openfreemap.org/styles/dark"
 
@@ -169,8 +171,27 @@ private const val FAST = 15.0
 /** How far down the panel the rider is: more of the road ahead stays in view. */
 private const val RIDER_AT = 0.62f
 
+/** How often a map that nobody sees moves on. The places around the rider stay loaded, so returning to it is instant. */
+internal const val COVERED_MS = 10_000L
+
+/** Where the map is to show the rider: every fix, or now and then while a page is [covered] by another one. */
 @Composable
-fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> Unit, onReady: () -> Unit) {
+internal fun placeForMap(covered: Boolean): Location? {
+    var here by remember { mutableStateOf(Drive.location) }
+    LaunchedEffect(covered) {
+        snapshotFlow { Drive.location }.collect {
+            here = it
+            if (covered) delay(COVERED_MS)
+        }
+    }
+    return here
+}
+
+/** [covered]: another page lies over the map. */
+@Composable
+fun MapPane(
+    modifier: Modifier, full: Boolean, covered: Boolean, place: DeckPlace, onAllow: () -> Unit, onReady: () -> Unit
+) {
     val context = LocalContext.current
     val density = LocalDensity.current.density
     val lifecycle = LocalLifecycleOwner.current.lifecycle
@@ -242,7 +263,7 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
         }
     }
 
-    val here = Drive.location
+    val here = placeForMap(covered)
     val gps = Drive.gps
     val route = Nav.route
     val routes = Nav.routes
@@ -272,10 +293,12 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
 
     // The arrow stands still on the screen while the map follows. At any other time the rider is a dot on the map.
     val dot = here != null && (!following || previewing)
-    LaunchedEffect(style, here, dot, gps) {
-        val now = style ?: return@LaunchedEffect
-        now.getLayer(RIDER)?.setProperties(circleColor(if (gps == Drive.Gps.Live) DeckArt.RIDER else DeckArt.RIDER_OLD))
-        now.fill(RIDER, if (dot && here != null) GeoPoint.fromLngLat(here.longitude, here.latitude) else null)
+    val dotAt = here.takeIf { dot }
+    val live = gps == Drive.Gps.Live
+    // Every change here makes the map draw about 25 pictures, also when it looks the same as before.
+    LaunchedEffect(style, live) { style?.getLayer(RIDER)?.setProperties(circleColor(if (live) DeckArt.RIDER else DeckArt.RIDER_OLD)) }
+    LaunchedEffect(style, dotAt?.latitude, dotAt?.longitude) {
+        style?.fill(RIDER, dotAt?.let { GeoPoint.fromLngLat(it.longitude, it.latitude) })
     }
 
     LaunchedEffect(map, here, following, previewing, zoomBy, size, north) {
@@ -296,7 +319,8 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
         val update = CameraUpdateFactory.newCameraPosition(next)
         // Glide for as long as the gap between GPS fixes, so movement looks continuous.
         if (positioned && glides()) target.easeCamera(update, 1000, false) else target.moveCamera(update)
-        positioned = true
+        // Nobody sees a covered map glide, and back in view it begins at the right place.
+        positioned = !covered
     }
     // After a look around, the camera has to come back even to the same place.
     LaunchedEffect(following) { if (!following) shown = null }
