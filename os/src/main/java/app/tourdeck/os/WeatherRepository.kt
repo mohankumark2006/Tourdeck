@@ -25,7 +25,9 @@ internal class WeatherRepository(
     private val connected: () -> Boolean,
     private val now: () -> Long = System::currentTimeMillis,
     /** Phones that were started together must not ask together. */
-    private val spread: () -> Long = { Random.nextLong(SPREAD_MS) }
+    private val spread: () -> Long = { Random.nextLong(SPREAD_MS) },
+    /** The rider's choice, never shorter than what the service allows. */
+    private val every: () -> Long = { REFRESH_MS }
 ) {
     var state by mutableStateOf<Weather>(Weather.Loading)
         private set
@@ -98,7 +100,7 @@ internal class WeatherRepository(
         try {
             val answer = provider.ask(point, have?.stamp?.takeIf { have.point == point })
             val time = now()
-            val due = maxOf(answer.goodUntil ?: 0, time + REFRESH_MS).coerceAtMost(time + LONGEST_REFRESH_MS) + spread()
+            val due = maxOf(answer.goodUntil ?: 0, time + every().coerceIn(REFRESH_MS, LONGEST_REFRESH_MS)).coerceAtMost(time + LONGEST_REFRESH_MS) + spread()
             val place = if (have != null && have.place != null && Route.distance(have.point, point) < SAME_TOWN_M) have.place
                 else name(point)
             kept = when (answer) {

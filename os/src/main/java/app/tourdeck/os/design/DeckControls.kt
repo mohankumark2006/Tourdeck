@@ -12,6 +12,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.indication
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.BasicTextField
@@ -156,6 +157,40 @@ fun DeckToggle(
                 val s = r * 0.28f
                 drawLine(Deck.OnCyan, c + Offset(-s, 0f), c + Offset(-s * 0.2f, s * 0.8f), line, StrokeCap.Round)
                 drawLine(Deck.OnCyan, c + Offset(-s * 0.2f, s * 0.8f), c + Offset(s, -s * 0.8f), line, StrokeCap.Round)
+            }
+        }
+    }
+}
+
+/** One of a few. The chosen one has a tick and a thicker frame, so it shows without colour too. */
+@Composable
+fun DeckChoices(
+    label: String, options: List<String>, chosen: Int, modifier: Modifier = Modifier, enabled: Boolean = true, onPick: (Int) -> Unit
+) = Column(modifier, Arrangement.spacedBy(DeckSpace.XS.u)) {
+    DeckText(label, DeckType.Body, Modifier.padding(horizontal = DeckSpace.S.u), if (enabled) Deck.Text else Deck.Off, 2)
+    Row(
+        Modifier.fillMaxWidth().height(IntrinsicSize.Min).semantics { contentDescription = label }.selectableGroup(),
+        Arrangement.spacedBy(DeckSpace.S.u)
+    ) {
+        val shape = deckShape(DeckRadius.CONTROL)
+        options.forEachIndexed { i, option ->
+            val on = i == chosen
+            Row(
+                Modifier.weight(1f).fillMaxHeight().heightIn(min = DeckSize.TOUCH.dp)
+                    .background(if (on && enabled) Deck.Selected else Deck.Raised, shape)
+                    .border(
+                        if (on) DeckSize.LineStrong else DeckSize.Line,
+                        if (!enabled) Deck.Track else if (on) Deck.Cyan else Deck.Edge, shape
+                    )
+                    .selectable(on, null, deckIndication(shape), enabled, Role.RadioButton) { onPick(i) }
+                    .padding(horizontal = DeckSpace.S.u, vertical = DeckSpace.XS.u),
+                Arrangement.Center, Alignment.CenterVertically
+            ) {
+                if (on) Icon(
+                    painterResource(R.drawable.os_ic_check), null,
+                    Modifier.padding(end = DeckSpace.XS.u).size(DeckSize.ICON_SMALL.u), if (enabled) Deck.Cyan else Deck.Off
+                )
+                DeckText(option, DeckType.Label, color = if (enabled) Deck.Text else Deck.Off, lines = 2, align = TextAlign.Center)
             }
         }
     }

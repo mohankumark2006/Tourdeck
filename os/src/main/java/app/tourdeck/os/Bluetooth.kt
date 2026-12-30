@@ -26,7 +26,10 @@ data class BluetoothLink(
     val kind: String?,
     val uses: Set<BluetoothUse>,
 ) {
-    val title get() = name ?: kind ?: "Unnamed device"
+    /** Without its name where the rider does not want names on the screen. */
+    val title get() = shownName ?: kind ?: if (name == null) "Unnamed device" else "Bluetooth device"
+
+    val shownName get() = name?.takeIf { DeckSettings.deviceNames.value }
 
     /** Without the address. */
     override fun toString() = "BluetoothLink($uses)"
@@ -76,6 +79,6 @@ data class BluetoothNow(
 
     /** The place music goes to, with its name only where there can be no mix-up. */
     val outputName: String
-        get() = links.orEmpty().filter { BluetoothUse.Music in it.uses || BluetoothUse.LeAudio in it.uses }.singleOrNull()?.name
+        get() = links.orEmpty().filter { BluetoothUse.Music in it.uses || BluetoothUse.LeAudio in it.uses }.singleOrNull()?.shownName
             .takeIf { output == SoundOutput.Bluetooth } ?: output.label
 }

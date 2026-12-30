@@ -5,7 +5,7 @@ import app.tourdeck.os.R as OsR
 import app.tourdeck.os.SpeedUnit
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.os.TripState
-import app.tourdeck.os.kilometres
+import app.tourdeck.os.rideDistance
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
@@ -149,7 +149,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         set(unit, if (limit == 0) activity.getString(R.string.td_set_alert, inUnit.label)
             else activity.getString(R.string.td_limit, inUnit.label, limit))
         unit.setTextColor(color(if (tooFast) OsR.color.os_warning else OsR.color.os_cyan))
-        set(trip, km(Trip.metres))
+        set(trip, distance(Trip.metres))
         set(tripLabel, activity.getString(when {
             Trip.paused -> R.string.td_trip_paused
             Trip.state == TripState.Riding && !TourDeckOs.gpsLive -> R.string.td_trip_no_gps
@@ -197,7 +197,7 @@ class TourPanel private constructor(private val activity: Activity, onExit: () -
         }
 
         /** The same words as on the dashboard. */
-        fun km(metres: Float): String = kilometres(metres.toDouble())
+        fun distance(metres: Float): String = rideDistance(metres.toDouble())
 
         /** [speed] in m/s. */
         fun speedText(context: Context, speed: Float): String =

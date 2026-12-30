@@ -22,8 +22,11 @@ object Routes {
         // The dashboard draws these itself. There is only ever one dashboard, so it comes forward as it was left.
         Destination.Home, Destination.Navigation, Destination.Music, Destination.Apps, Destination.Phone,
         Destination.Weather, Destination.Bluetooth ->
-            TourDeckOs.intent(context, to.takeIf { it == Destination.Bluetooth }).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
+            TourDeckOs.intent(context, to.takeIf { it in FROM_SETTINGS }).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
+
+    /** Pages of the dashboard that another screen may ask for. */
+    private val FROM_SETTINGS = setOf(Destination.Bluetooth, Destination.Weather)
 
     fun open(activity: Activity, to: Destination): Boolean = try {
         activity.startActivity(intent(activity, to))

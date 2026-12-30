@@ -1,6 +1,8 @@
 package app.tourdeck.os.design
 
+import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -11,6 +13,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import app.tourdeck.os.DeckSettings
 
 // Every colour, size, corner and glow of TOUR DECK. Screens take them from here and never write their own.
 // res/values/os_tokens.xml has the same values for the screens made of Android views; DeckTokensTest compares the two.
@@ -194,12 +197,14 @@ internal object DeckGlow {
     val Line = listOf(14f to 0.05f, 8f to 0.08f, 4f to 0.18f, 1f to 1f)
 }
 
-/** Short, and only to show what changed. All of it stands still when animations are off in Android's settings. */
+/** Short, and only to show what changed. It stands still when animations are off in Android's settings or in ours. */
 internal object DeckMotion {
     const val QUICK = 180
-    fun <T> quick() = tween<T>(QUICK)
+    val reduced get() = DeckSettings.reduceMotion.value
+    fun <T> quick(): AnimationSpec<T> = if (reduced) snap() else tween(QUICK)
     /** Half a second, never past its goal, and without a stop when the next goal comes on the way. */
-    fun gauge() = spring(Spring.DampingRatioNoBouncy, 90f, visibilityThreshold = 0.2f)
+    fun gauge(): AnimationSpec<Float> =
+        if (reduced) snap() else spring(Spring.DampingRatioNoBouncy, 90f, visibilityThreshold = 0.2f)
 }
 
 @Composable

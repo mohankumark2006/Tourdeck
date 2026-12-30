@@ -55,9 +55,9 @@ class CardsTest : DrawTest() {
     }
 
     @Test fun distancesRoundDown() {
-        assertEquals("0.0 km", kilometres(99.0))
-        assertEquals("126.4 km", kilometres(126_499.0))
-        assertEquals("12,450 km", kilometres(12_450_900.0))
+        assertEquals("0.0 km", rideDistance(99.0))
+        assertEquals("126.4 km", rideDistance(126_499.0))
+        assertEquals("12,450 km", rideDistance(12_450_900.0))
     }
 
     @Test fun theRideBarSaysWhatIsCounted() {

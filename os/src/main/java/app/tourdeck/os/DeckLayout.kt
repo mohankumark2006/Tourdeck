@@ -30,10 +30,10 @@ class DeckLayout private constructor(
     val weather: Area,
     val ride: Area,
     /** Everything beside the rail: the big map, music, apps and phone. */
-    val page: Area
-) {
+    val page: Area,
     /** Where a call rings, on every page: the column of music and weather. */
-    val call get() = music.copy(height = weather.bottom - music.y)
+    val call: Area
+) {
 
     companion object {
         private const val DESIGN_WIDTH = 1672f
@@ -44,9 +44,17 @@ class DeckLayout private constructor(
         private const val RIDE = 115f
         private const val MAX_BODY = 900f
         private const val MAP_SHARE = 0.47f
+        /** Of the whole page, without the two cards. */
+        private const val WIDE_MAP_SHARE = 0.4f
+        /** The ride bar needs this for a long odometer beside its name, so on a narrow screen the map takes less. */
+        private const val RIDE_ROOM = 1000f
         private const val MUSIC_SHARE = 0.677f
 
-        fun of(width: Float, height: Float): DeckLayout {
+        /**
+         * A card that the rider does not want leaves its room to the other one. Without both, the map takes some of it
+         * and the gauge moves to the middle of the rest. [music] and [weather] then have no use.
+         */
+        fun of(width: Float, height: Float, showMusic: Boolean = true, showWeather: Boolean = true): DeckLayout {
             val wide = width >= height * 1.2f
             val unit = if (wide) min(height / DESIGN_HEIGHT, width / DESIGN_WIDTH)
                 else min(height / DESIGN_WIDTH, width / TALL_WIDTH)
@@ -64,26 +72,33 @@ class DeckLayout private constructor(
                 val upper = body - rideHeight - gap
                 val dial = min(upper, page.width * 0.34f)
                 val rest = page.width - dial - 2 * gap
-                val map = Area(left, top, rest * MAP_SHARE, body)
-                val gauge = Area(map.right + gap, top + (upper - dial) / 2, dial, dial)
-                val cards = Area(gauge.right + gap, top, page.right - gauge.right - gap, upper)
-                val ride = Area(gauge.x, top + upper + gap, page.right - gauge.x, rideHeight)
-                DeckLayout(unit, header, rail, map, gauge, music(cards, gap), weather(cards, gap), ride, page)
+                val column = rest * (1 - MAP_SHARE)
+                val cards = Area(page.right - column, top, column, upper)
+                val none = !showMusic && !showWeather
+                val mapWidth = if (none) min(page.width * WIDE_MAP_SHARE, page.width - gap - RIDE_ROOM * unit) else rest * MAP_SHARE
+                val map = Area(left, top, mapWidth, body)
+                val begin = map.right + gap
+                val aside = if (none) (page.right - begin - dial) / 2 else 0f
+                val gauge = Area(begin + aside, top + (upper - dial) / 2, dial, dial)
+                val ride = Area(begin, top + upper + gap, page.right - begin, rideHeight)
+                DeckLayout(unit, header, rail, map, gauge, music(cards, gap, showWeather), weather(cards, gap, showMusic), ride, page, cards)
             } else {
                 // A window taller than wide, such as half of a tablet: the map on top, the rest below it.
                 val dial = min(page.width * 0.46f, body * 0.38f)
                 val ride = Area(left, top + body - rideHeight, page.width, rideHeight)
                 val low = ride.y - gap - dial
-                val gauge = Area(left, low, dial, dial)
-                val cards = Area(gauge.right + gap, low, page.right - gauge.right - gap, dial)
+                val cards = Area(left + dial + gap, low, page.right - left - dial - gap, dial)
+                val gauge = Area(if (showMusic || showWeather) left else left + (page.width - dial) / 2, low, dial, dial)
                 val map = Area(left, top, page.width, low - gap - top)
-                DeckLayout(unit, header, rail, map, gauge, music(cards, gap), weather(cards, gap), ride, page)
+                DeckLayout(unit, header, rail, map, gauge, music(cards, gap, showWeather), weather(cards, gap, showMusic), ride, page, cards)
             }
         }
 
-        private fun music(all: Area, gap: Float) = all.copy(height = (all.height - gap) * MUSIC_SHARE)
+        private fun music(all: Area, gap: Float, shared: Boolean) =
+            if (shared) all.copy(height = (all.height - gap) * MUSIC_SHARE) else all
 
-        private fun weather(all: Area, gap: Float): Area {
+        private fun weather(all: Area, gap: Float, shared: Boolean): Area {
+            if (!shared) return all
             val height = (all.height - gap) * (1 - MUSIC_SHARE)
             return all.copy(y = all.bottom - height, height = height)
         }

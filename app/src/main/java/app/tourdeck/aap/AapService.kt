@@ -2749,8 +2749,8 @@ class AapService : Service() {
             }
             if (stopsWireless) wifiLauncherManager.stop()
             if (state.hadPhysicalConnection && !state.isUserExit && !state.isClean && !state.holdsRecovery) {
-                if (SelfAuto.onDashboard) {
-                    AppLog.i("AapService: Self Mode link lost behind the dashboard, dialling when Self Auto is picked")
+                if (SelfAuto.waitsForRider) {
+                    AppLog.i("AapService: Self Mode link lost, dialling when Self Auto is picked")
                     PhoneLink.onLostUnseen()
                 } else PhoneLink.nextRetryDelayMs()?.let { delayMs ->
                     AppLog.i("AapService: Self Mode link lost, dialling again in ${delayMs}ms")

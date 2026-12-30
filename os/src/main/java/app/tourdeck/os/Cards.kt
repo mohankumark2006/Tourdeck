@@ -165,11 +165,11 @@ fun WeatherCard(weather: Weather, modifier: Modifier, onOpen: () -> Unit) {
         SkyIcon(report?.now?.sky, 84.u)
         Column(Modifier.weight(1f)) {
             if (report != null) {
-                DeckText("${degrees(report.now.celsius)}C", DeckType.Display)
+                DeckText(temperature(report.now.celsius), DeckType.Display)
                 if (report.now.words.isNotEmpty()) DeckText(report.now.words, DeckType.Label, color = Deck.Text, lines = 2)
                 WeatherNote(report, short = true)
             } else {
-                DeckText("--°C", DeckType.Heading, color = Deck.Off)
+                DeckText("--${TemperatureUnit.current.label}", DeckType.Heading, color = Deck.Off)
                 DeckText(if (weather is Weather.Unavailable) weather.problem.title else "Loading weather", DeckType.Label, lines = 2)
             }
         }
@@ -255,13 +255,6 @@ private fun DrawScope.drawSky(sky: Weather.Sky?) {
 
 // ---- Distances ----
 
-/** Rounded down: a distance that was not ridden yet is not shown. Used by every screen, so all show the same. */
-fun kilometres(metres: Double): String {
-    val km = metres / 1000
-    return if (km < 1000) String.format(Locale.US, "%.1f km", floor(km * 10) / 10)
-    else String.format(Locale.US, "%,d km", km.toLong())
-}
-
 internal fun odometerLabel(state: OdometerState) = when (state) {
     OdometerState.Ok -> "Software\nOdometer"
     OdometerState.Restarted -> "Odometer\nrestarted"
@@ -285,9 +278,9 @@ internal fun tripLabel(state: TripState, gps: Drive.Gps, movingMs: Long): String
 fun RideBar(modifier: Modifier, onTrip: () -> Unit) {
     // The text changes every 100 metres, the numbers behind it every second.
     val total by remember {
-        derivedStateOf { if (Drive.odometer == OdometerState.Unavailable) "--" else kilometres(Drive.totalMetres) }
+        derivedStateOf { if (Drive.odometer == OdometerState.Unavailable) "--" else rideDistance(Drive.totalMetres) }
     }
-    val trip by remember { derivedStateOf { kilometres(Drive.metres.toDouble()) } }
+    val trip by remember { derivedStateOf { rideDistance(Drive.metres.toDouble()) } }
     val tripLabel by remember { derivedStateOf { tripLabel(Drive.trip, Drive.gps, Drive.movingMs) } }
     val inside = Modifier.padding(horizontal = DeckSpace.XL.u)
     Row(modifier.deckPanel(DeckRadius.BAR.u), verticalAlignment = Alignment.CenterVertically) {

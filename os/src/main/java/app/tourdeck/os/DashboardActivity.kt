@@ -45,7 +45,8 @@ class DashboardActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) wanted = pageIn(intent)
-        window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
+        DeckSettings.load(this)
+        DeckDisplay.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // Only for a start from the launcher: not after a recreation, and not on the way back from Self Auto.
         if (savedInstanceState == null && intent.action == Intent.ACTION_MAIN && !host.selfAutoRunning) {
@@ -58,6 +59,8 @@ class DashboardActivity : ComponentActivity() {
             }
         }
         setContent {
+            DeckDisplay.Follow(this)
+            DeckDisplay.KeepOn(this, Nav.phase == Nav.Phase.Driving)
             DeckTheme {
                 val ask = rememberLauncherForActivityResult(
                     ActivityResultContracts.RequestMultiplePermissions()
@@ -203,7 +206,12 @@ private fun Dashboard(
         val free = maxWidth - left - with(density) { sides.getRight(this, direction).toDp() }
         val height = maxHeight
         val window = DpSize(maxWidth, maxHeight)
-        val layout = remember(free, height) { DeckLayout.of(free.value, height.value) }
+        val music = DeckSettings.musicCard.value
+        // A call has its card there, whatever the rider chose for quiet times. While it rings, it may not cover the speed.
+        val lower = DeckSettings.weatherCard.value || call.ongoing || (call.ringing && !music)
+        val weatherSeen = DeckSettings.weatherCard.value || screen == Destination.Weather
+        SideEffect { WeatherHub.looked = weatherSeen }
+        val layout = remember(free, height, music, lower) { DeckLayout.of(free.value, height.value, music, lower) }
         DeckTheme(layout.unit) {
             Spacer(Modifier.fillMaxSize().deckBackground())
             Box(Modifier.fillMaxSize().deckBehind(searching).windowInsetsPadding(sides)) {
@@ -222,9 +230,11 @@ private fun Dashboard(
                 }
                 if (screen == Destination.Home) {
                     Speed(Modifier.at(layout.gauge))
-                    MusicCard(Modifier.at(layout.music), layout.music.width >= ROOM_FOR_ART)
+                    if (music) MusicCard(
+                        Modifier.at(layout.music), layout.music.width >= ROOM_FOR_ART && DeckSettings.albumPicture.value
+                    )
                     if (call.ongoing) OngoingCall(call, Modifier.at(layout.weather), CallHub::end, CallHub::showPhone)
-                    else WeatherCard(TourDeckOs.weather.now, Modifier.at(layout.weather)) { nav.open(Destination.Weather) }
+                    else if (DeckSettings.weatherCard.value) WeatherCard(TourDeckOs.weather.now, Modifier.at(layout.weather)) { nav.open(Destination.Weather) }
                     RideBar(Modifier.at(layout.ride)) { nav.open(Destination.Trips) }
                 }
                 // The empty pointerInput stops touches from reaching the map underneath.

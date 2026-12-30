@@ -31,8 +31,8 @@ import kotlin.concurrent.thread
 class BootView(context: Context, private val onGone: () -> Unit) : View(context) {
     private class Art(val mark: Bitmap, val text: Bitmap, val top: Bitmap, val bottom: Bitmap)
 
-    // Off when the user turned animations off on the phone.
-    private val still = !ValueAnimator.areAnimatorsEnabled()
+    // Off when the user turned animations off on the phone or in Settings.
+    private val still = !ValueAnimator.areAnimatorsEnabled() || DeckSettings.reduceMotion.value
     private val timeline = BootTimeline(still)
     private var art: Art? = null
     private var last = 0L

@@ -23,7 +23,7 @@ Self Auto
 - Fuel log: mileage, cost per km and total spent
 - Speed alert: beeps and turns orange above the limit you pick
 - Reconnects by itself when Android Auto stops answering
-- One short Settings page with only what Android Auto needs
+- Settings in eight groups, for the dashboard and for Android Auto, with a reset that keeps trips and odometer
 - Three ways to connect: this phone, another phone by USB cable, another phone wirelessly
 
 Needs Android 8 or newer on a 64-bit phone. Android 8 to 12 are not tested yet. For Self Auto, Android Auto's "head unit

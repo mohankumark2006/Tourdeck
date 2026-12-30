@@ -225,7 +225,7 @@ class HomeActivity : TourScreen() {
             val view = findViewById<TextView>(id)
             if (view.text.toString() != text) view.text = text
         }
-        set(R.id.td_home_trip, TourPanel.km(Trip.metres))
+        set(R.id.td_home_trip, TourPanel.distance(Trip.metres))
         set(R.id.td_home_trip_detail, getString(
             R.string.td_home_trip_detail, TourPanel.duration(this, Trip.movingMs), TourPanel.speedText(this, Trip.average)))
     }

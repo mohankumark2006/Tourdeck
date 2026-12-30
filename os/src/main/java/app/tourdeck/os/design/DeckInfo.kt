@@ -59,10 +59,10 @@ fun DeckBadge(text: String, tone: DeckTone = DeckTone.Neutral, modifier: Modifie
 /** Turns while something is really going on. With animations off it is a still, open ring. */
 @Composable
 fun DeckSpinner(size: Dp, modifier: Modifier = Modifier, color: Color = Deck.Cyan) {
-    val turn = rememberInfiniteTransition(label = "spinner")
+    val turn = if (DeckMotion.reduced) null else rememberInfiniteTransition(label = "spinner")
         .animateFloat(0f, 360f, infiniteRepeatable(tween(1100, easing = LinearEasing)), label = "turn")
     // Only the finished layer turns; nothing is composed or drawn again.
-    Canvas(modifier.size(size).graphicsLayer { rotationZ = turn.value }) {
+    Canvas(modifier.size(size).graphicsLayer { rotationZ = turn?.value ?: 0f }) {
         val line = this.size.minDimension * 0.11f
         val inset = line / 2
         val round = androidx.compose.ui.geometry.Size(this.size.width - line, this.size.height - line)

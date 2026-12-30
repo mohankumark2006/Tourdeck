@@ -12,7 +12,7 @@ import androidx.lifecycle.repeatOnLifecycle
 import app.tourdeck.location.GpsLocationService
 import app.tourdeck.os.OdometerState
 import app.tourdeck.os.TripState
-import app.tourdeck.os.kilometres
+import app.tourdeck.os.rideDistance
 import app.tourdeck.utils.AppLog
 import app.tourdeck.utils.ToastUtils
 import com.google.android.material.dialog.MaterialAlertDialogBuilder
@@ -31,11 +31,11 @@ class TripsActivity : TourScreen() {
 
     private val trips = RowAdapter<TripRecord>(this) { _, trip ->
         val title = if (trip.id == Trip.id) getString(R.string.td_current_trip) else day(trip.startedAt)
-        title to getString(R.string.td_trip_row, TourPanel.km(trip.metres), TourPanel.duration(this, trip.movingMs))
+        title to getString(R.string.td_trip_row, TourPanel.distance(trip.metres), TourPanel.duration(this, trip.movingMs))
     }
     private val stops = RowAdapter<TripStop>(this) { i, stop ->
         getString(R.string.td_stop_row, i + 1, time(stop.at), TourPanel.duration(this, stop.ms)) to
-            getString(R.string.td_stop_at, TourPanel.km(stop.metres))
+            getString(R.string.td_stop_at, TourPanel.distance(stop.metres))
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -105,7 +105,7 @@ class TripsActivity : TourScreen() {
             OdometerState.Restarted -> R.string.td_odometer_restarted
             OdometerState.NotSaved -> R.string.td_odometer_not_saved
             else -> R.string.td_odometer_line
-        }, kilometres(Trip.totalMetres))
+        }, rideDistance(Trip.totalMetres))
         val view = findViewById<TextView>(R.id.td_odometer_line)
         val text = if (store.damaged) line + "\n" + getString(R.string.td_history_damaged) else line
         if (view.text.toString() != text) view.text = text
@@ -130,7 +130,7 @@ class TripsActivity : TourScreen() {
         findViewById<TextView>(R.id.td_trip_when).text =
             getString(R.string.td_trip_when, day(trip.startedAt), day(trip.endedAt))
         findViewById<TextView>(R.id.td_trip_numbers).text = getString(R.string.td_trip_numbers,
-            TourPanel.km(trip.metres), TourPanel.duration(this, trip.movingMs),
+            TourPanel.distance(trip.metres), TourPanel.duration(this, trip.movingMs),
             TourPanel.speedText(this, Trip.average(trip.metres, trip.movingMs)))
         val all = TourPanel.duration(this, trip.elapsedMs)
         findViewById<TextView>(R.id.td_trip_more).text =

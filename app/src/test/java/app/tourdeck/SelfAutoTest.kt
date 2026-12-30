@@ -24,6 +24,13 @@ class SelfAutoTest {
     private fun state(link: ConnectionState, problem: Problem = Problem.NONE, phone: Boolean = true) =
         SelfAuto.stateOf(link, problem, phone)
 
+    /** The rider's choice in Settings, and the dashboard as before. */
+    @Test fun aLostSessionWaitsWhereItShould() {
+        assertFalse(SelfAuto.waitsForRider)
+        SelfAuto.onDashboardShown()
+        assertTrue(SelfAuto.waitsForRider)
+    }
+
     @Test fun nothingIsClaimedBeforeSelfAutoWasUsed() {
         assertEquals(SelfAutoState.Off, state(fresh))
         assertEquals(SelfAutoState.Off, state(refused))

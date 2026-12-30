@@ -257,4 +257,21 @@ class DeckComponentsTest : DrawTest() {
         assertTrue(height(1.15f) > normal)
         assertEquals("the dashboard has a limit", height(1.15f), height(2f))
     }
+
+    /** By colour, by a tick and by a thicker frame, for eyes that do not see the colour. */
+    @Test fun theChosenOneLooksChosen() {
+        fun picture(name: String, chosen: Int) = draw("choice-$name", 600, 200) {
+            Column(Modifier.fillMaxSize().background(Deck.Night)) { DeckChoices("Units", listOf("One", "Two"), chosen) {} }
+        }
+        val plain = picture("none", -1)
+        val first = picture("first", 0)
+        fun left(p: android.graphics.Bitmap, half: Int): Int {
+            var n = 0
+            for (y in 0 until p.height) for (x in half * 300 until half * 300 + 300) if (cyan(p.getPixel(x, y))) n++
+            return n
+        }
+        assertEquals("nothing chosen", 0, left(plain, 0) + left(plain, 1))
+        assertEquals("the other one stays plain", 0, left(first, 1))
+        assertTrue("frame and tick", left(first, 0) > 1000)
+    }
 }

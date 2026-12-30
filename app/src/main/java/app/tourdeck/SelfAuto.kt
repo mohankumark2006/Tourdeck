@@ -1,6 +1,7 @@
 package app.tourdeck
 
 import app.tourdeck.connection.CommManager.ConnectionState
+import app.tourdeck.os.DeckSettings
 import app.tourdeck.os.SelfAutoState
 
 /**
@@ -16,6 +17,9 @@ object SelfAuto {
         private set
 
     fun onDashboardShown() { onDashboard = true }
+
+    /** After a session that broke off: nobody dials until the rider picks Self Auto, because of where they are or by choice. */
+    val waitsForRider get() = onDashboard || !DeckSettings.reconnect.value
 
     /** The rider picked Self Auto, or is looking at it. */
     fun onPicked() { onDashboard = false }

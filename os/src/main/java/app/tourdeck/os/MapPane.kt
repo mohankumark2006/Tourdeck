@@ -11,6 +11,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.BiasAlignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithCache
+import androidx.compose.ui.draw.rotate
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathEffect
@@ -183,6 +184,11 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
     var failed by remember { mutableStateOf(false) }
     var attempt by remember { mutableIntStateOf(0) }
     var riding by remember { mutableDoubleStateOf(SLOW) }
+    val north = DeckSettings.mapUp.value == MapUp.North
+    // Only a map that turns has the road ahead above the rider.
+    val riderAt = if (north) 0.5f else RIDER_AT
+    /** Where the rider last moved to. Only for a map that does not turn; the other one is turned that way itself. */
+    var course by remember { mutableFloatStateOf(0f) }
 
     val view = remember {
         MapLibre.getInstance(context)
@@ -258,7 +264,8 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
             val beside = cards > 0 && size.width > cards * 1.6
             val (left, top, bottom) = if (beside) Triple(cards + size.width / 20, size.height / 8, size.height / 6)
                 else Triple(size.width / 9, size.height * 3 / 10, size.height / 4)
-            map?.easeCamera(CameraUpdateFactory.newLatLngBounds(bounds, 0.0, 0.0, left, top, size.width / 9, bottom), 800)
+            val all = CameraUpdateFactory.newLatLngBounds(bounds, 0.0, 0.0, left, top, size.width / 9, bottom)
+            if (glides()) map?.easeCamera(all, 800) else map?.moveCamera(all)
             shown = null
         } else following = true
     }
@@ -271,23 +278,24 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
         now.fill(RIDER, if (dot && here != null) GeoPoint.fromLngLat(here.longitude, here.latitude) else null)
     }
 
-    LaunchedEffect(map, here, following, previewing, zoomBy, size) {
+    LaunchedEffect(map, here, following, previewing, zoomBy, size, north) {
         val target = map ?: return@LaunchedEffect
         if (here == null || !following || previewing || size.height == 0) return@LaunchedEffect
         val driving = Nav.phase == Nav.Phase.Driving
-        val heading = if (here.hasBearing() && Drive.speedKmh > 5) here.bearing.toDouble()
-            else target.cameraPosition.bearing
+        val moves = here.hasBearing() && Drive.speedKmh > 5
+        if (moves) course = here.bearing
+        val heading = if (north) 0.0 else if (moves) here.bearing.toDouble() else target.cameraPosition.bearing
         if (driving) riding = ridingZoom(Drive.speedKmh, riding)
         val next = CameraPosition.Builder().target(LatLng(here.latitude, here.longitude))
-            .zoom((if (driving) riding else 15.5) + zoomBy).tilt(45.0).bearing(heading)
+            .zoom((if (driving) riding else 15.5) + zoomBy).tilt(if (north) 0.0 else 45.0).bearing(heading)
             // Also clears the padding that the route preview leaves behind.
-            .padding(0.0, size.height * (2.0 * RIDER_AT - 1), 0.0, 0.0).build()
+            .padding(0.0, size.height * (2.0 * riderAt - 1), 0.0, 0.0).build()
         // A parked bike needs no new picture every second.
         if (shown?.isLike(next) == true) return@LaunchedEffect
         shown = next
         val update = CameraUpdateFactory.newCameraPosition(next)
         // Glide for as long as the gap between GPS fixes, so movement looks continuous.
-        if (positioned && ValueAnimator.areAnimatorsEnabled()) target.easeCamera(update, 1000, false) else target.moveCamera(update)
+        if (positioned && glides()) target.easeCamera(update, 1000, false) else target.moveCamera(update)
         positioned = true
     }
     // After a look around, the camera has to come back even to the same place.
@@ -296,7 +304,9 @@ fun MapPane(modifier: Modifier, full: Boolean, place: DeckPlace, onAllow: () -> 
     Box(modifier.onSizeChanged { size = it }) {
         AndroidView({ view }, Modifier.fillMaxSize())
         Spacer(Modifier.fillMaxSize().deckCorners(place))
-        if (here != null && !dot) RiderMark(Modifier.align(BiasAlignment(0f, 2 * RIDER_AT - 1)), gps == Drive.Gps.Live)
+        if (here != null && !dot) RiderMark(
+            Modifier.align(BiasAlignment(0f, 2 * riderAt - 1)).rotate(if (north) course else 0f), gps == Drive.Gps.Live
+        )
         val spot = Modifier.align(BiasAlignment(0f, NOTE_AT))
         when (mapNote(gps, here != null, Nav.phase == Nav.Phase.Driving, online, style != null, failed)) {
             MapNote.None -> Unit
@@ -348,10 +358,12 @@ private const val NOTE_AT = -0.25f
 private const val MAP_CREDIT = "© OpenFreeMap © OpenMapTiles © OpenStreetMap"
 private val CREDIT = DeckStyle(18, color = Deck.TextSoft)
 
+private fun glides() = ValueAnimator.areAnimatorsEnabled() && !DeckSettings.reduceMotion.value
+
 private fun CameraPosition.isLike(other: CameraPosition): Boolean {
     val from = target ?: return false
     val to = other.target ?: return false
-    return from.distanceTo(to) < 1.0 && abs(bearing - other.bearing) < 1 && zoom == other.zoom &&
+    return from.distanceTo(to) < 1.0 && abs(bearing - other.bearing) < 1 && zoom == other.zoom && tilt == other.tilt &&
         padding.contentEquals(other.padding)
 }
 

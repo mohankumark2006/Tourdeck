@@ -36,7 +36,7 @@ class DeckScreensTest {
     private val context: Context = ContextThemeWrapper(RuntimeEnvironment.getApplication(), R.style.TourdeckTheme)
 
     private val pages = mapOf(
-        "home" to R.layout.tourdeck_home, "settings" to R.layout.tourdeck_settings, "trips" to R.layout.tourdeck_trips,
+        "home" to R.layout.tourdeck_home, "trips" to R.layout.tourdeck_trips,
         "fuel" to R.layout.tourdeck_fuel, "about" to R.layout.tourdeck_about
     )
 
@@ -92,24 +92,6 @@ class DeckScreensTest {
         }
     }
 
-    @Test fun theChosenOneLooksChosen() {
-        val row = ViewGroup.LayoutParams(300, 120)
-        fun picture(name: String, set: (View) -> Unit): Bitmap {
-            val view = LayoutInflater.from(context).inflate(R.layout.tourdeck_choice, android.widget.LinearLayout(context), false)
-            view.layoutParams = row
-            (view as TextView).text = "Auto"
-            set(view)
-            return draw("choice-$name", view, 300, 120)
-        }
-        val plain = picture("plain") {}
-        val chosen = picture("chosen") { it.isSelected = true }
-        val edge = context.getColor(OsR.color.os_edge)
-        assertTrue(near(edge, plain.getPixel(150, 0)))
-        assertTrue(near(context.getColor(OsR.color.os_cyan), chosen.getPixel(150, 1)))
-        // The frame is thicker too, for eyes that do not see the colour.
-        assertNotEquals(plain.getPixel(150, 3), chosen.getPixel(150, 3))
-    }
-
     /** Really opened: a style can name every colour right and still not open. */
     @Test fun everyKindOfDialogOpensInTheDeckColours() {
         val activity = Robolectric.buildActivity(AppCompatActivity::class.java).also { it.get().setTheme(R.style.TourdeckTheme) }.setup().get()
@@ -151,7 +133,7 @@ class DeckScreensTest {
     @Test fun screensWriteNoColoursOfTheirOwn() {
         val files = File("src/main/res/layout").listFiles { file -> file.name.startsWith("tourdeck_") }!!.toList() +
             File("src/main/res/values/tourdeck.xml")
-        assertTrue(files.size > 8)
+        assertTrue(files.size > 5)
         assertEquals(emptyList<String>(), files.filter { Regex("\"#[0-9A-Fa-f]{3,8}\"|>#[0-9A-Fa-f]{6,8}<").containsMatchIn(it.readText()) }.map { it.name })
         assertEquals("the old green", emptyList<String>(), File("src/main/res").walk().filter { it.extension == "xml" }
             .filter { Regex("#(CC)?16855F|#4CC79A", RegexOption.IGNORE_CASE).containsMatchIn(it.readText()) }.map { it.name }.toList())

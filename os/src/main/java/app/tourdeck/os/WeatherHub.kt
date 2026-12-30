@@ -7,6 +7,9 @@ import android.location.LocationManager
 import android.os.Build
 import android.os.CancellationSignal
 import android.os.SystemClock
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.content.ContextCompat
 import androidx.core.location.LocationManagerCompat
@@ -28,11 +31,15 @@ internal object WeatherHub : WeatherSource {
     private var owner: Any? = null
     private var job: Job? = null
 
+    /** The card or the page is there. Without both nobody would see the answer, so nothing is asked. */
+    var looked by mutableStateOf(true)
+
     override val now: Weather get() = repository?.state ?: Weather.Loading
     override val busy: Boolean get() = repository?.asking == true
 
     private fun repository(app: Context) = repository ?: WeatherRepository(
-        MetNorway, WeatherFile(app), { Nearby.find(app, ::lookAgain) }, MapServices::town, { SystemStatus.net != SystemStatus.Net.None }
+        MetNorway, WeatherFile(app), { Nearby.find(app, ::lookAgain) }, MapServices::town, { SystemStatus.net != SystemStatus.Net.None },
+        every = { DeckSettings.weatherEvery.value.minutes * 60_000L }
     ).also { repository = it }
 
     /** After [SystemStatus.start], which knows the connection. */
@@ -43,7 +50,7 @@ internal object WeatherHub : WeatherSource {
         job = scope.launch {
             launch {
                 while (true) {
-                    weather.check()
+                    if (looked) weather.check()
                     // Mostly this only looks at the clock.
                     val waits = weather.state == Weather.Unavailable(WeatherProblem.NoPlace)
                     delay(if (waits) LOOK_FOR_PLACE_MS else LOOK_MS)
@@ -51,9 +58,9 @@ internal object WeatherHub : WeatherSource {
             }
             launch {
                 snapshotFlow { SystemStatus.net != SystemStatus.Net.None && SystemStatus.online }.drop(1)
-                    .collect { online -> weather.check(netBack = online) }
+                    .collect { online -> if (looked) weather.check(netBack = online) }
             }
-            launch { snapshotFlow { Drive.gps }.drop(1).collect { weather.check() } }
+            launch { snapshotFlow { Drive.gps to looked }.drop(1).collect { if (looked) weather.check() } }
         }
     }
 
@@ -67,12 +74,12 @@ internal object WeatherHub : WeatherSource {
 
     private fun lookAgain() {
         val weather = repository ?: return
-        if (job != null) scope.launch { weather.check() }
+        if (job != null && looked) scope.launch { weather.check() }
     }
 
     override fun refresh() {
         val weather = repository ?: return
-        if (job != null) scope.launch { weather.check(byHand = true) }
+        if (job != null && looked) scope.launch { weather.check(byHand = true) }
     }
 }
 

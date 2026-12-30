@@ -83,7 +83,7 @@ Approximate permission is enough. The weather asks for no permission by itself; 
 
 | Rule | Value | Why |
 |---|---|---|
-| Refresh | 30 min, longer if `Expires` says so (at most 60), plus 0–5 min | MET Norway's answers were valid for 4 to 30 minutes when checked, but the model behind them is new only a few times a day |
+| Refresh | 30 min, or 60 if the rider chose that in Settings; longer if `Expires` says so (at most 60), plus 0–5 min | MET Norway's answers were valid for 4 to 30 minutes when checked, but the model behind them is new only a few times a day |
 | After moving | 10 km, not more often than every 10 min | the forecast's squares are 9 km |
 | After a failure | 1, 2, 5, 15, then every 30 min; at once when the internet returns | |
 | By hand | "Try again", when the forecast is not live | the service forbids questions it would answer the same |

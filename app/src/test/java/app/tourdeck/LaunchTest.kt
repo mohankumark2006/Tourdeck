@@ -60,9 +60,9 @@ class LaunchTest {
     }
 
     /** Every other way back finds the dashboard as it was left. */
-    @Test fun onlyTheBluetoothPageIsAskedForByName() {
+    @Test fun onlyThePagesThatSettingsLeadsToAreAskedForByName() {
         val named = Destination.entries.filter { it.page && Routes.intent(context, it).extras?.isEmpty == false }
-        assertEquals(listOf(Destination.Bluetooth), named)
+        assertEquals(listOf(Destination.Weather, Destination.Bluetooth), named)
     }
 
     /** Otherwise the dashboard is destroyed, or a second Self Auto lies on the first. */

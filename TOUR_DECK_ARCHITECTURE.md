@@ -68,6 +68,9 @@ before; there are no view models and no second copy of any number.
 | `design/` | the design system: tokens and reusable components, see `TOUR_DECK_DESIGN_SYSTEM.md` |
 | `HomeScreen` | header and navigation rail |
 | `Destination`, `DeckNavigator` | every place in the app, the open page, Back; see `TOUR_DECK_NAVIGATION_ARCHITECTURE.md` |
+| `DeckSettings`, `SettingsScreen` | every setting with its default, and the page for them |
+| `DeckDisplay` | brightness, direction and screen-on of the app's windows |
+| `Units` | kilometres or miles, °C or °F, shown and spoken |
 | `Access` | whether a permission question was answered, and the way to Android's settings |
 | `Speedometer` | gauge and its drawn digits |
 | `Cards` | music, weather and ride bar |
@@ -96,8 +99,9 @@ The weather has its own document: `TOUR_DECK_WEATHER.md`. Screens only know `Wea
 | Session audio, its media session | `AapService` | Self Auto |
 | Spoken directions | `Nav` in `:os` | dashboard |
 | Android Auto connection, USB, Wi-Fi, Bluetooth | `AapService`, `CommManager` | Self Auto |
-| Receiver settings | `utils/Settings` | Self Auto |
-| Tourdeck's own choices | preferences `tourdeck` | connection mode, panel, speed alert |
+| Receiver settings | `utils/Settings` | Self Auto; five of them on the Settings page |
+| Settings of TOUR DECK OS | `DeckSettings` in `:os`; see `TOUR_DECK_SETTINGS.md` | every screen |
+| Choices made on the Self Auto screens | preferences `tourdeck` | connection mode, panel, speed alert |
 | Permissions | `DashboardActivity` asks for location and notifications, and for nearby devices after a tap; `PhoneScreen` for contacts and calls; `HomeActivity` for the rest | |
 | Logs | `AppLog` | `:app` |
 
@@ -192,6 +196,6 @@ Mohan's decision; (3) a real Android 8 phone; (4) decide on 32-bit from the phon
   `TOUR_DECK_MOTORCYCLE_ROUTING.md`, `TOUR_DECK_ROUTE_GUIDANCE.md`.
 - The map needs internet. There are no offline maps.
 - The dashboard's texts are in English in the code, not yet in string files.
-- The text size and day/night settings do not affect the dashboard.
+- The day/night look is for Android Auto only. The dashboard is always dark.
 - Starting directions more than 50 m from a road shows "0 m" until the driver reaches the road.
 - GPS keeps running in the background while a trip is recorded, also when parked, until the app is swiped away.

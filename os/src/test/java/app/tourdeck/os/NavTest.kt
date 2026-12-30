@@ -38,7 +38,7 @@ class NavTest {
         Drive.check(app)
         standAt(12.0, 77.0)
     }
-    @After fun end() { Nav.stop(); Drive.forget(); maps.end() }
+    @After fun end() { Nav.stop(); Drive.forget(); maps.end(); DeckSettings.reset(app) }
 
     private fun preview(answer: String = routes()) { Nav.plan(END); settle(); maps.answer(answer) }
     private fun drive(answer: String = routes()) { preview(answer); Nav.start(app) }
@@ -323,11 +323,48 @@ class NavTest {
         Nav.mute(app, false)
     }
 
+    @Test fun newRoutesOnlyWhenTheRiderWantsThem() {
+        DeckSettings.reroute.choose(app, false)
+        drive()
+        ride(12.001 to 77.0, 12.002 to 77.0, 12.003 to 77.0)
+        val asked = maps.asked.size
+        ride(12.004 to 77.002, 12.005 to 77.004, 12.006 to 77.006, 12.007 to 77.008, 12.008 to 77.010)
+        pass(120)
+        ride(12.009 to 77.012, 12.010 to 77.014)
+        settle()
+        assertEquals("nobody is asked", asked, maps.asked.size)
+        assertEquals("Off the route", card().big)
+        assertTrue(card().small, "off in Settings" in card().small)
+        DeckSettings.reroute.choose(app, true)
+        ride(12.011 to 77.016, 12.012 to 77.018)
+        settle()
+        assertEquals("and at once when it is wanted again", asked + 1, maps.asked.size)
+    }
+
+    @Test fun theVoiceKeepsItsVolumeAndItsWayWithTheMusic() {
+        val audio = shadowOf(app.getSystemService(android.media.AudioManager::class.java))
+        fun gain() = audio.lastAudioFocusRequest.audioFocusRequest.focusGain
+        val phone = app.getSystemService(android.media.AudioManager::class.java).getStreamVolume(android.media.AudioManager.STREAM_MUSIC)
+        DeckSettings.voiceVolume.choose(app, 40)
+        drive()
+        val speech = shadowOf(org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance())
+        speech.onInitListener.onInit(0)
+        ride(12.005 to 77.0, 12.0065 to 77.0)
+        assertEquals("lowers", android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK, gain())
+        DeckSettings.voiceOverMusic.choose(app, VoiceOverMusic.Pause)
+        ride(12.0075 to 77.0, 12.0087 to 77.0)
+        assertEquals("pauses", android.media.AudioManager.AUDIOFOCUS_GAIN_TRANSIENT, gain())
+        assertEquals("the phone's volume is not ours", phone,
+            app.getSystemService(android.media.AudioManager::class.java).getStreamVolume(android.media.AudioManager.STREAM_MUSIC))
+    }
+
     @Test fun carAndMotorcycleAreNeverMixedUp() {
         preview()
         assertTrue(card().note, card().note.endsWith("Car route. Some roads on it may be closed to motorcycles."))
         Nav.travelAs(app, TravelProfile.Motorcycle)
         assertEquals("nobody offers it", TravelProfile.Car, Nav.profile)
+        // Chosen by hand: without a choice the first one offered counts, which a build with a server of its own changes.
+        DeckSettings.profile.choose(app, TravelProfile.Car.name)
         Routing.providers = listOf(ValhallaRoutes("https://routes.test"), OsrmRoutes)
         Nav.travelAs(app, TravelProfile.Motorcycle); settle()
         assertTrue(maps.asked.last(), maps.asked.last().startsWith("https://routes.test/route?json="))

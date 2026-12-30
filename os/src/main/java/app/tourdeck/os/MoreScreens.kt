@@ -128,8 +128,8 @@ fun AppsScreen(modifier: Modifier, onOpen: (Destination) -> Unit) {
             DeckTile(
                 R.drawable.os_ic_new, if (asked) "Tap again" else "New trip",
                 when {
-                    asked -> "Starts from 0 km"
-                    Drive.metres < 500 -> "Saves trips over 0.5 km"
+                    asked -> "Starts from ${rideDistance(0.0).replace(".0", "")}"
+                    Drive.metres < 500 -> if (DistanceUnit.current == DistanceUnit.Miles) "Saves trips over 0.3 mi" else "Saves trips over 0.5 km"
                     else -> "Saves this trip"
                 }, tile
             ) {

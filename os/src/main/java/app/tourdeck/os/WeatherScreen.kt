@@ -47,7 +47,7 @@ private fun Now(report: Weather.Report, modifier: Modifier) = Column(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(DeckSpace.L.u)) {
         SkyIcon(hour.sky, 120.u)
         Column {
-            DeckText("${degrees(hour.celsius)}C", DeckType.Display)
+            DeckText(temperature(hour.celsius), DeckType.Display)
             if (hour.words.isNotEmpty()) DeckText(hour.words, DeckType.Body, lines = 2)
         }
     }
@@ -56,7 +56,7 @@ private fun Now(report: Weather.Report, modifier: Modifier) = Column(
     hour.rainMm?.let { DeckInfoRow(if (hour.hours == 1) "Rain this hour" else "Rain in ${hour.hours} hours", amountText(it)) }
     DeckInfoRow("Chance of rain", hour.rainChance?.let { "$it%" } ?: "Not supplied here")
     windText(hour)?.let { DeckInfoRow("Wind from", it) }
-    hour.feels?.let { DeckInfoRow("Feels like", "${degrees(it)}C") }
+    hour.feels?.let { DeckInfoRow("Feels like", temperature(it)) }
     hour.humidity?.let { DeckInfoRow("Humidity", "$it%") }
 }
 
@@ -67,7 +67,7 @@ private fun Later(report: Weather.Report, source: WeatherSource, onAllow: () -> 
     val context = LocalContext.current
     val day = report.next.filter { it.at < report.now.at + 24 * WeatherHour.HOUR_MS } + report.now
     DeckText(
-        "Next 24 hours: ${degrees(day.minOf { it.celsius })} to ${degrees(day.maxOf { it.celsius })}C", DeckType.Title, lines = 2
+        "Next 24 hours: ${degrees(day.minOf { it.celsius })} to ${temperature(day.maxOf { it.celsius })}", DeckType.Title, lines = 2
     )
     Row(Modifier.horizontalScroll(rememberScrollState()), Arrangement.spacedBy(DeckSpace.XL.u)) {
         report.next.forEach { Hour(it) }
@@ -99,7 +99,7 @@ private fun Hour(hour: WeatherHour) {
     val time = clockTime(context, hour.at)
     val wind = hour.wind?.let { "${SpeedUnit.current.of(it)}" }
     val said = listOfNotNull(
-        time, "${degrees(hour.celsius)}C", hour.words.ifEmpty { null }, hour.rainMm?.let(::amountText),
+        time, temperature(hour.celsius), hour.words.ifEmpty { null }, hour.rainMm?.let(::amountText),
         hour.rainChance?.let { "$it percent chance of rain" }, windText(hour)?.let { "wind $it" }
     ).joinToString()
     Column(

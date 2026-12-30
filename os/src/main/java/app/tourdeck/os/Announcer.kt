@@ -31,23 +31,12 @@ internal class Announcer(private val say: (String) -> Unit) {
         } else if (before == null) {
             said += Said(turn.text, toEnd, now, false)
             // Skip the early call when the turn itself comes only moments later.
-            if (toNext > close * 1.5) say("In ${spoken(toNext)}, ${turn.text.replaceFirstChar(Char::lowercase)}")
+            if (toNext > close * 1.5) say("In ${spokenDistance(toNext)}, ${turn.text.replaceFirstChar(Char::lowercase)}")
         }
     }
 
     companion object {
         private const val REPEAT_MS = 60_000L
         private const val SAME_M = 40.0
-
-        /** Round numbers are easier to hear, and GPS is not more exact than that. */
-        internal fun spoken(metres: Double): String {
-            if (metres < 975) {
-                val step = if (metres < 200) 10 else 50
-                return "${(metres / step).roundToInt() * step} metres"
-            }
-            val tenths = (metres / 100).roundToInt()
-            val number = if (tenths % 10 == 0) "${tenths / 10}" else "${tenths / 10}.${tenths % 10}"
-            return if (number == "1") "1 kilometre" else "$number kilometres"
-        }
     }
 }

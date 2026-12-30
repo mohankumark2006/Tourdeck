@@ -1,6 +1,50 @@
 # TOUR DECK progress
 
-## Batch 14: Self Auto integration — built and checked on the emulator, waiting for approval
+## Batch 15: settings and customization — built and checked on the emulator, waiting for approval
+
+30 December 2026, branch `b15/settings-customization`, made from `b14/self-auto-integration` at `e34de9e`. Batch 16 has not been started.
+Every setting, its default, what a reset does, what was left out and why: [TOUR_DECK_SETTINGS.md](TOUR_DECK_SETTINGS.md)
+
+Before, six choices stood on one short page and three preferences were read in three places. Now `DeckSettings` keeps the 22 settings of
+TOUR DECK OS and the receiver keeps its own five. The page has eight groups. The three older keys were kept, so earlier choices still count.
+A new installation looks and behaves as in batch 14.
+
+No new permission, dependency or service. USB, wireless and the Android Auto protocol were not changed. `minSdk` 26.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,713,732 bytes (30,679,124 before), debug 49,606,158 |
+| Receiver tests | 7,487 run, the same 14 fail as in the untouched original, 1 skipped (7,482 before) |
+| Dashboard tests | 684, none fails, 3 skipped (623 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+Android 13 emulator, release build, with the real Android Auto app on it; position and calls are simulated:
+
+| Check | Result |
+|---|---|
+| Updated over batch 14 | odometer 36.4 km and trip 6.1 km stay |
+| mph, miles, hidden cards | on Home at once; still there after ending the process and after switching the phone off and on |
+| Both cards hidden, then a call | the call card shows as before |
+| Brightness, left and right | at once; Android's own brightness stays as it was |
+| Keep the dashboard on | the screen is held only when chosen, never by the Settings page |
+| Directions in miles, map with north on top | "In 0.3 miles, turn right", the arrow turns and the map does not |
+| Off the route with new routes switched off | no question to the route service; switched on again, a new route comes |
+| Settings opened during a Self Auto session | the session stays, one GPS service |
+| Android Auto crashes, connecting again off / on | waits for a tap / connected again |
+| Reset | asks first; settings at their defaults, odometer 37.4 km and trip 7.0 km stay |
+| Location not allowed | the page says so and asks for nothing; a tap opens Android's page |
+| Memory, GPS | 122 MB on Home without Self Auto; one GPS request |
+
+Found on the emulator and mended, each with a test: brightness and direction only counted after leaving the page; with both cards hidden
+the word "Odometer" was cut; with north on top the arrow stood too low.
+
+Seen once: Android on the emulator restarted itself. Its simulated GPS driver hung in a function that TOUR DECK does not use, and all
+apps ended with it. Afterwards the settings, trip and odometer were there.
+
+Not tested: a real phone, brightness in sunlight, voice volume and pausing music by ear, a second phone on a cable or Wi-Fi, Android 8.
+Processor use and battery were not measured.
+
+## Batch 14: Self Auto integration — approved and on GitHub
 
 30 December 2026, branch `b14/self-auto-integration`, made from `b13/calls-communication` at `09e6600`. Batch 15 has not been started.
 Owners, states, dialling again, limits: [TOUR_DECK_SELF_AUTO.md](TOUR_DECK_SELF_AUTO.md)

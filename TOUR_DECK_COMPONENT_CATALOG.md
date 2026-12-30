@@ -14,10 +14,11 @@ The tests draw all of these into `os/build/cards/` (`…-catalog-….png`) and `
 | `DeckStatusIcon` | a state of the phone in the header | on, connected, warning, off | header |
 | `DeckButton` | `Primary`, `Secondary`, `Call` | pressed, focused, disabled, loading | navigation, search, phone |
 | `DeckIconButton` | `Plain`, `Ring`, `Raised` | pressed, focused, disabled | player, heart, map |
-| `DeckToggle` | on and off | on, off, disabled | **nowhere yet** |
-| `DeckSlider` | a line from 0 to 1 | known, unknown, fixed, focused | song, volume |
+| `DeckToggle` | on and off | on, off, disabled | Settings |
+| `DeckChoices` | one of a few, side by side | chosen (tick and thicker frame), not chosen, disabled | Settings |
+| `DeckSlider` | a line from 0 to 1 | known, unknown, fixed, focused | song, volume, Settings |
 | `DeckTextField`, `DeckSearchField` | text; search with glass and cross | focused, disabled, error | search |
-| `DeckDialog` | one question, two answers | | **nowhere yet** |
+| `DeckDialog` | one question, two answers | | Settings, before the reset |
 | `DeckSheet` | more about something, from below | | **nowhere yet** |
 | `DeckSpinner` | something is going on | | search, contacts, map |
 | `DeckMessage` | loading, empty or failed, with a way out | `DeckTone` | search, contacts, map |

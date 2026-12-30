@@ -279,4 +279,19 @@ class WeatherRepositoryTest {
         restart()
         assertEquals(2, asked)
     }
+
+    /** The rider may ask less often than the service allows, never more. */
+    @Test fun theWaitIsTheRidersWithinTheLimitsOfTheService() {
+        fun questions(every: Long): Int {
+            asked = 0
+            val mine = WeatherRepository(service, WeatherFile { Files.createTempDirectory("weather").toFile() }, { where }, { null }, { online }, { time }, { 0 }, { every })
+            repeat(121) { runBlocking { mine.check() }; time += minute }
+            return asked
+        }
+        reply = { WeatherProvider.Answer.New(Forecast((-10..60).map { hour(it, 20.0) }), "s", time) }
+        assertEquals(5, questions(30 * minute))
+        assertEquals(3, questions(60 * minute))
+        assertEquals("a broken wish does not flood the service", 5, questions(0))
+        assertEquals(3, questions(24 * 60 * minute))
+    }
 }

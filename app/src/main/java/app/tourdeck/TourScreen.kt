@@ -1,5 +1,6 @@
 package app.tourdeck
 
+import app.tourdeck.os.DeckDisplay
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
@@ -18,6 +19,7 @@ import app.tourdeck.app.ProjectionRaiseGate
 abstract class TourScreen : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        DeckDisplay.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         WindowInsetsControllerCompat(window, window.decorView).apply {
             hide(WindowInsetsCompat.Type.systemBars())
@@ -27,6 +29,8 @@ abstract class TourScreen : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        // Settings may have been changed while this page lay underneath.
+        DeckDisplay.apply(this)
         ProjectionRaiseGate.noteOurScreenInFront()
     }
 

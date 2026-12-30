@@ -63,11 +63,12 @@ object Nav {
     private var app: Context? = null
 
     /** What routes are made for. The rider's choice, kept for the next time. */
-    var profile by mutableStateOf(TravelProfile.Car)
-        private set
+    val profile: TravelProfile get() {
+        val offered = Routing.profiles
+        return offered.firstOrNull { it.name == DeckSettings.profile.value } ?: offered.first()
+    }
     /** The spoken directions are switched off. The screen goes on. */
-    var muted by mutableStateOf(false)
-        private set
+    val muted get() = DeckSettings.muted.value
     private var lastReroute = 0L
     /** Set while a route is on its way that shall start by itself. */
     private var guide: Context? = null
@@ -87,25 +88,18 @@ object Nav {
     /** Reads the choices of the rider. */
     fun load(context: Context) {
         app = context.applicationContext
-        val kept = prefs(context)
-        muted = kept.getBoolean("muted", false)
-        val offered = Routing.profiles
-        profile = offered.firstOrNull { it.name == kept.getString("profile", null) } ?: offered.first()
+        DeckSettings.load(context)
     }
 
-    private fun prefs(context: Context) = context.getSharedPreferences("navigation", Context.MODE_PRIVATE)
-
     fun mute(context: Context, on: Boolean) {
-        muted = on
-        prefs(context).edit().putBoolean("muted", on).apply()
+        DeckSettings.muted.choose(context, on)
         if (on) Voice.quiet()
     }
 
     /** Asks again for the same place. Never by itself: a car route is something else than a motorcycle route. */
     fun travelAs(context: Context, by: TravelProfile) {
         if (by == profile || by !in Routing.profiles) return
-        profile = by
-        prefs(context).edit().putString("profile", by.name).apply()
+        DeckSettings.profile.choose(context, by.name)
         if (phase == Phase.Preview) place?.let(::plan)
     }
 
@@ -263,6 +257,11 @@ object Nav {
 
     private fun reroute(from: Point, heading: Float?) {
         val to = place ?: return
+        // The rider's choice. The marked line stays, and guidance goes on as soon as they are back on it.
+        if (!DeckSettings.reroute.value) {
+            message = STAY
+            return
+        }
         val now = SystemClock.elapsedRealtime()
         if (job?.isActive == true || now - lastReroute < WAITS[reroutes.coerceAtMost(WAITS.size - 1)]) return
         // Not a question without a network: it costs battery, and the next fix after its return asks.
@@ -290,6 +289,7 @@ object Nav {
         }
     }
 
+    private const val STAY = "New routes are off in Settings. Head back to the marked line."
     private const val NO_INTERNET = "No internet. Head back to the marked line."
 
     private fun connected(context: Context) =
@@ -305,11 +305,20 @@ private object Voice {
     private val attributes = AudioAttributes.Builder()
         .setUsage(AudioAttributes.USAGE_ASSISTANCE_NAVIGATION_GUIDANCE)
         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build()
-    private val focus = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK)
-        .setAudioAttributes(attributes)
+    /** The one that is held. Only the same one can be given back. */
+    private var focus: AudioFocusRequest? = null
+    /** Always the same, by which Android knows that a second sentence comes from us as well. */
+    private val onFocus = AudioManager.OnAudioFocusChangeListener {
         // A call or an alarm takes the sound away: stop in the middle of the sentence.
-        .setOnAudioFocusChangeListener { if (it == AudioManager.AUDIOFOCUS_LOSS || it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) quiet() }
-        .build()
+        if (it == AudioManager.AUDIOFOCUS_LOSS || it == AudioManager.AUDIOFOCUS_LOSS_TRANSIENT) quiet()
+    }
+
+    /** Lowered or paused, the player itself decides how, and goes on by itself when the voice has ended. */
+    private fun ask(over: VoiceOverMusic) = AudioFocusRequest.Builder(
+        if (over == VoiceOverMusic.Pause) AudioManager.AUDIOFOCUS_GAIN_TRANSIENT
+        else AudioManager.AUDIOFOCUS_GAIN_TRANSIENT_MAY_DUCK
+    ).setAudioAttributes(attributes)
+        .setOnAudioFocusChangeListener(onFocus).build()
     private var app: Context? = null
     /** One new connection per failure, or a broken speech service would be started for ever. */
     private var retried = false
@@ -339,7 +348,8 @@ private object Voice {
     }
 
     private fun release() {
-        audio?.abandonAudioFocusRequest(focus)
+        focus?.let { audio?.abandonAudioFocusRequest(it) }
+        focus = null
     }
 
     fun say(text: String) {
@@ -350,8 +360,14 @@ private object Voice {
         if (Nav.muted) return
         Log.d("TourdeckVoice", text)
         // During a call Android says no. The next turn is on the screen all the same.
-        if (audio?.requestAudioFocus(focus) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
-        if (speech?.speak(text, TextToSpeech.QUEUE_FLUSH, null, "turn") == TextToSpeech.SUCCESS) {
+        val wish = ask(DeckSettings.voiceOverMusic.value)
+        if (audio?.requestAudioFocus(wish) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return
+        focus = wish
+        // A part of the phone's music volume, which stays as it is.
+        val volume = Bundle().apply {
+            putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, DeckSettings.voiceVolume.value / 100f)
+        }
+        if (speech?.speak(text, TextToSpeech.QUEUE_FLUSH, volume, "turn") == TextToSpeech.SUCCESS) {
             retried = false
             return
         }

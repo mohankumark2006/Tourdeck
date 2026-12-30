@@ -45,6 +45,8 @@ runs only after the rider picked it. Test results are in [TOUR_DECK_PROGRESS.md]
 
 ## Dialling again
 
+Only while "Connect again when a session breaks off" is on in Settings, which is the start. Off, a lost session waits for a tap.
+
 The rules of batch 5 are unchanged: every 3 seconds, at most 4 lost sessions in a row and 12 refused dials, about 40 seconds, only while
 TOUR DECK is on the screen. New: they run only while the rider is in Self Auto. For a minute after a lost session, picking Self Auto
 keeps dialling as well, because Android Auto's server needs a moment to come back. The server is never restarted by the app; Android allows that only to the user.

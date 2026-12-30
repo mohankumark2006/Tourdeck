@@ -86,8 +86,6 @@ data class Rain(val at: Long, val now: Boolean, val what: String) {
 
 // ---- Words and numbers for the screens ----
 
-fun degrees(celsius: Double) = "${celsius.roundToInt()}°"
-
 /** Tells a chance from an amount: "Rain 40%", or "0.4 mm", or "No rain". Null when the service says neither. */
 fun rainText(hour: WeatherHour): String? = when {
     hour.rainChance != null -> "Rain ${hour.rainChance}%"

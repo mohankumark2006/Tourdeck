@@ -1,9 +1,6 @@
 package app.tourdeck.os
 
 import android.content.Context
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 import kotlin.math.roundToInt
 
 /**
@@ -22,19 +19,10 @@ enum class SpeedUnit(val label: String, val spoken: String, private val perMetre
 
     companion object {
         /** What the rider chose. */
-        var current by mutableStateOf(Kmh)
-            private set
+        val current get() = DeckSettings.speedUnit.value
 
-        fun load(context: Context) {
-            val saved = prefs(context).getString("speedUnit", null)
-            current = entries.firstOrNull { it.name == saved } ?: Kmh
-        }
+        fun load(context: Context) = DeckSettings.speedUnit.load(context)
 
-        fun choose(context: Context, unit: SpeedUnit) {
-            prefs(context).edit().putString("speedUnit", unit.name).apply()
-            current = unit
-        }
-
-        private fun prefs(context: Context) = context.getSharedPreferences("tourdeck", Context.MODE_PRIVATE)
+        fun choose(context: Context, unit: SpeedUnit) = DeckSettings.speedUnit.choose(context, unit)
     }
 }

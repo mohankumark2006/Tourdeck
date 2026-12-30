@@ -85,8 +85,8 @@ class DriveTest {
         TourDeckOs.onFix(fix(12.0, 60f))
         TourDeckOs.host.resetTrip()
         Drive.refreshTrip()
-        assertEquals("0.0 km", kilometres(Drive.metres.toDouble()))
-        assertEquals("12,450 km", kilometres(Drive.totalMetres))
+        assertEquals("0.0 km", rideDistance(Drive.metres.toDouble()))
+        assertEquals("12,450 km", rideDistance(Drive.totalMetres))
     }
 
     @Test fun oneWildFixDoesNotMoveTheRider() {

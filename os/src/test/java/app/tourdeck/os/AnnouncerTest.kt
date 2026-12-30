@@ -53,10 +53,10 @@ class AnnouncerTest {
     }
 
     @Test fun distancesForTheEar() {
-        assertEquals("80 metres", Announcer.spoken(83.0))
-        assertEquals("350 metres", Announcer.spoken(338.0))
-        assertEquals("1 kilometre", Announcer.spoken(980.0))
-        assertEquals("1.2 kilometres", Announcer.spoken(1_240.0))
-        assertEquals("2 kilometres", Announcer.spoken(2_010.0))
+        assertEquals("80 metres", spokenDistance(83.0))
+        assertEquals("350 metres", spokenDistance(338.0))
+        assertEquals("1 kilometre", spokenDistance(980.0))
+        assertEquals("1.2 kilometres", spokenDistance(1_240.0))
+        assertEquals("2 kilometres", spokenDistance(2_010.0))
     }
 }

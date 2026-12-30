@@ -103,12 +103,6 @@ class Route(
     }
 }
 
-fun distanceText(metres: Double) = when {
-    metres < 1000 -> "${(metres / 10).roundToInt() * 10} m"
-    metres < 10_000 -> "%.1f km".format(metres / 1000)
-    else -> "${(metres / 1000).roundToInt()} km"
-}
-
 fun durationText(seconds: Double): String {
     val minutes = (seconds / 60).roundToInt().coerceAtLeast(1)
     return if (minutes < 60) "$minutes min" else "${minutes / 60} h ${minutes % 60} min"

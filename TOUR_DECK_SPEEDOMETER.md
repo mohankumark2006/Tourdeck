@@ -69,7 +69,7 @@ In the background the trip goes on with the same subscription, and nothing is dr
 
 ## km/h and mph
 
-`SpeedUnit` is the only code that turns m/s into a number. Setting: Settings, "Speed in". km/h is the start. It changes at once: dial, panel
+`SpeedUnit` is the only code that turns m/s into a number. Setting: Settings, Dashboard, "Speed in". km/h is the start. It changes at once: dial, panel
 beside Android Auto, average speeds, trip history and the list of speed alerts.
 
 A speed alert is kept in km/h and compared as the rider reads it: at 30 mph with the limit at 30 it stays quiet, at 31 it beeps.

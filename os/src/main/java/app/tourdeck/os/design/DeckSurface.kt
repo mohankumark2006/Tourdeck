@@ -52,6 +52,7 @@ import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
+import app.tourdeck.os.DeckSettings
 
 // ---- Theme and text ----
 
@@ -69,10 +70,11 @@ fun DeckTheme(unit: Float = LocalUnit.current, content: @Composable () -> Unit) 
     CompositionLocalProvider(LocalUnit provides unit) { DeckTextScale(DeckType.MOST_ON_DASHBOARD, content) }
 }
 
-/** Lets text follow the phone's text size, up to [most] times. */
+/** Lets text follow the phone's text size or the one from Settings, whichever is larger, up to [most] times. */
 @Composable
 fun DeckTextScale(most: Float, content: @Composable () -> Unit) = CompositionLocalProvider(
-    LocalTextScale provides LocalConfiguration.current.fontScale.coerceIn(1f, most), content = content
+    LocalTextScale provides
+        maxOf(LocalConfiguration.current.fontScale, DeckSettings.textSize.value.scale).coerceIn(1f, most), content = content
 )
 
 @Composable

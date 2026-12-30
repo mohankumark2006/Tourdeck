@@ -12,4 +12,5 @@
 - Fuel log with mileage and cost per km
 - Speed alert: tap the speed to choose a limit
 - Tourdeck name, icon, colors and dark look
-- One short Settings page: text size, day or night look, picture quality, smoothness and driver side
+- Settings in eight groups: display, dashboard, navigation, audio and Bluetooth, weather, Self Auto, general, about
+- Miles, mph and °F; hide the music or weather card; map with north on top; voice volume; reset of all settings

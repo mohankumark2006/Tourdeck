@@ -24,6 +24,8 @@ Where a route uses the same road there and back, the direction of travel tells t
 
 ## A new route
 
+Only while "Find a new route by itself" is on in Settings, which is the start. Off, the card says so and guidance waits on the marked line.
+
 1. The card says "Off the route. Finding a new route".
 2. The question carries the present position, **the same destination**, the same kind of route and the direction of
    travel, so that the answer does not begin with a U-turn if there is another way.

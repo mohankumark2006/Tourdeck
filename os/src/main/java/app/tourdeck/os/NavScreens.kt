@@ -182,6 +182,8 @@ fun BoxScope.NavOverlay(full: Boolean, onSearch: () -> Unit, onOpen: () -> Unit)
     fun arrival(seconds: Double) = clock.format(Date(System.currentTimeMillis() + (seconds * 1000).toLong()))
     val advice = advice(Drive.gps) { "Arrive ${arrival(it)}" }
     if (advice == null) {
+        // The page always has it. On the dashboard the rider may want more of the map.
+        if (!full && !DeckSettings.searchCard.value) return
         MapCard(top, "Search", onSearch) {
             Icon(painterResource(R.drawable.os_ic_search), null, Modifier.size(DeckSize.ICON.u), Deck.Cyan)
             Column {

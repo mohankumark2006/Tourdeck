@@ -8,10 +8,13 @@ import android.view.View
 import android.widget.ListView
 import android.widget.TextView
 import app.tourdeck.location.GpsLocation
+import app.tourdeck.os.DeckSettings
+import app.tourdeck.os.DistanceUnit
 import app.tourdeck.os.OdometerState
+import app.tourdeck.os.SpeedUnit
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.os.TripState
-import app.tourdeck.os.kilometres
+import app.tourdeck.os.rideDistance
 import java.time.Duration
 import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
@@ -294,12 +297,39 @@ class OdometerTest {
         assertEquals(total + 41 * 16.6, Trip.totalMetres, 60.0)
     }
 
+    @Test fun aResetOfTheSettingsTouchesNothingThatWasRidden() {
+        ride(100)
+        Trip.save(context)
+        assertTrue(Trip.reset(context))
+        ride(60)
+        Trip.save(context)
+        val total = Trip.totalMetres
+        val open = Trip.metres
+        val trips = runBlocking { store.trips() }
+        assertTrue(total > 2000 && open > 500 && trips.isNotEmpty())
+        SpeedAlert.setLimit(context, 80)
+        DeckSettings.speedUnit.choose(context, SpeedUnit.Mph)
+        DeckSettings.distanceUnit.choose(context, DistanceUnit.Miles)
+        assertTrue(TourPanel.distance(open).endsWith(" mi"))
+
+        DeckSettings.reset(context)
+
+        assertTrue(TourPanel.distance(open).endsWith(" km"))
+        Trip.forget()
+        Trip.load(context)
+        assertEquals(total, Trip.totalMetres, 0.0)
+        assertEquals(open, Trip.metres, 0f)
+        assertEquals(trips.map { it.metres }, runBlocking { store.trips() }.map { it.metres })
+        assertEquals("a warning is no matter of taste", 80, SpeedAlert.limit(context))
+        SpeedAlert.setLimit(context, 0)
+    }
+
     @Test fun everyScreenHasTheSameNumbers() {
         ride(100)
         val dashboard = TourDeckOs.host.trip()
         assertEquals(Trip.metres, dashboard.metres, 0f)
         assertEquals(Trip.totalMetres, dashboard.totalMetres, 0.0)
-        assertEquals("the panel beside Android Auto", kilometres(dashboard.metres.toDouble()), TourPanel.km(Trip.metres))
+        assertEquals("the panel beside Android Auto", rideDistance(dashboard.metres.toDouble()), TourPanel.distance(Trip.metres))
         // Two screens ask and one of them saves, again and again: nothing is counted by that.
         val total = Trip.totalMetres
         repeat(50) { TourDeckOs.host.trip(); TourHost(context).onDashboardStopped(); Trip.load(context) }
