@@ -1,6 +1,8 @@
 package app.tourdeck.os
 
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -42,7 +44,8 @@ object MapServices {
         }
         if (answer.code == 429 || answer.code >= 500) throw MapException(MapProblem.Busy)
         return try {
-            Reply(answer.code, JSONObject(answer.body))
+            // A long route has megabytes of text. On the main thread the dashboard would stand still meanwhile.
+            withContext(Dispatchers.Default) { Reply(answer.code, JSONObject(answer.body)) }
         } catch (e: JSONException) {
             throw MapException(MapProblem.BadAnswer, e)
         }

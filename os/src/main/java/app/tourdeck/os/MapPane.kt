@@ -1,7 +1,9 @@
 package app.tourdeck.os
 
 import android.animation.ValueAnimator
+import android.content.ComponentCallbacks2
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.location.Location
 import android.provider.Settings
@@ -171,6 +173,11 @@ private const val FAST = 15.0
 /** How far down the panel the rider is: more of the road ahead stays in view. */
 private const val RIDER_AT = 0.62f
 
+/** Whether the phone is short of memory. That the app was only hidden is no reason to forget the map. */
+@Suppress("DEPRECATION")
+internal fun isTight(level: Int) =
+    level >= ComponentCallbacks2.TRIM_MEMORY_RUNNING_LOW && level != ComponentCallbacks2.TRIM_MEMORY_UI_HIDDEN
+
 /** How often a map that nobody sees moves on. The places around the rider stay loaded, so returning to it is instant. */
 internal const val COVERED_MS = 10_000L
 
@@ -244,7 +251,17 @@ fun MapPane(
             }
         }
         lifecycle.addObserver(observer)
+        // Drops the parts of the map that are not in view. They come back from the storage of the phone.
+        val pressure = object : ComponentCallbacks2 {
+            override fun onTrimMemory(level: Int) { if (isTight(level)) view.onLowMemory() }
+            @Deprecated("Deprecated in Java")
+            override fun onLowMemory() = view.onLowMemory()
+            override fun onConfigurationChanged(new: Configuration) = Unit
+        }
+        val app = context.applicationContext
+        app.registerComponentCallbacks(pressure)
         onDispose {
+            app.unregisterComponentCallbacks(pressure)
             lifecycle.removeObserver(observer)
             view.onDestroy()
         }

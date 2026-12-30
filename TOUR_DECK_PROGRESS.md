@@ -1,8 +1,39 @@
 # TOUR DECK progress
 
-## Batch 19: battery and resources — built and checked on the emulator, waiting for approval
+## Batch 20: memory and processor — built and checked on the emulator, waiting for approval
 
-30 December 2026, branch `b19/battery-resource-optimization`, made from `b18/background-services-lifecycle` at `0216657`. Batch 20 has not been started.
+31 December 2026, branch `b20/memory-cpu-optimization`, made from `b19/battery-resource-optimization` at `0f99383`. Batch 21 has not been started.
+Method, every state before and after, heap dumps, long runs, limits: [TOUR_DECK_MEMORY.md](TOUR_DECK_MEMORY.md)
+
+Closed screens stayed in memory: each dashboard made anew with its whole map, and the closed Self Auto screen. Each return to the dashboard also left
+Bluetooth objects behind. All of that is mended and proven with heap dumps. Long answers from the internet no longer hold up the dashboard.
+No new permission, no new library, no change to the looks, to GPS, to the map or to the providers.
+
+| Android 13 emulator | Before | After |
+|---|---|---|
+| Dashboard made anew 5 times, screens in memory | 6 | 2, then 1 |
+| The same, Java memory | 7.0 MB | 4.7 MB |
+| Message objects after 45 returns | 177 | 42 |
+| Longest stop of the main thread with a route of 2,038 km | 92 to 110 ms | 30 to 38 ms |
+| Memory and processor in ordinary use without the cases above | see the document | no clear change |
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 41,857,554 bytes (41,857,518 before), debug 63,773,836 (the same) |
+| Receiver tests | 7,857 run, the same 14 fail as in the untouched original, 2 skipped (7,851 before) |
+| Dashboard tests | 1,349, none fails, 11 skipped (1,318 before) |
+| New tests against the old code | 25 of the 37 new runs fail there, as they should; the others check what must stay as it was |
+| Lint | no new issue |
+| Android 13 emulator | ten states, five runs of 30 minutes and one of batch 19, about 22 minutes mixed with the finished build, process ended by force; no crash |
+| Android 17 emulator, release build | dashboard, riding, Music page, hidden recording, returns, dashboard made anew; same gain with song access on; no crash |
+
+Not proven: that dropping map parts when Android is short of memory (new, `MapPane.kt`) saves much. For batch 22: an automatic test for how often the map is told something (open since batch 19).
+
+Not tested: any real phone, phones with little memory, runs of several hours, real headsets and calls, USB and wireless.
+
+## Batch 19: battery and resources — approved and on GitHub
+
+30 December 2026, branch `b19/battery-resource-optimization`, made from `b18/background-services-lifecycle` at `0216657`.
 Method, every state before and after, network, wake locks, battery estimate, limits: [TOUR_DECK_BATTERY.md](TOUR_DECK_BATTERY.md)
 
 The map drew about 25 pictures a second while nothing moved, because each GPS place told it the same things again. It also kept gliding

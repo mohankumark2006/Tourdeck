@@ -3223,6 +3223,8 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
             isLockStateReceiverRegistered = false
         }
         relockHandler.removeCallbacksAndMessages(null)
+        // The decoder was let go above. Waiting on would only keep this closed screen in memory.
+        watchdogHandler.removeCallbacks(releaseDecoderAfterCoverRunnable)
         exitDialog = null
         // Defensive cleanup: if the activity is destroyed while the loading
         // overlay is still up (early connection failure, system kill,

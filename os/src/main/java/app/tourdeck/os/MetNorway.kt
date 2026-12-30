@@ -2,6 +2,8 @@ package app.tourdeck.os
 
 import android.util.Log
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
@@ -45,7 +47,7 @@ internal object MetNorway : WeatherProvider {
         val goodUntil = answer.header("Expires")?.let(::date)
         return when (answer.code) {
             // 203 is an answer too, with the warning that this version will end.
-            200, 203 -> WeatherProvider.Answer.New(read(answer.body), answer.header("Last-Modified"), goodUntil)
+            200, 203 -> WeatherProvider.Answer.New(withContext(Dispatchers.Default) { read(answer.body) }, answer.header("Last-Modified"), goodUntil)
             304 -> WeatherProvider.Answer.Same(goodUntil)
             429 -> {
                 val asked = answer.header("Retry-After")?.trim()?.toLongOrNull()?.times(1000) ?: 0

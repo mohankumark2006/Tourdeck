@@ -105,27 +105,73 @@ internal class AndroidBluetooth(private val context: Context) : BluetoothRadio {
     private fun openProfiles() {
         if (adapter == null || !allowed || power != BluetoothPower.On) return
         USES.keys.filter { it !in profiles }.forEach { kind ->
-            val listener = object : BluetoothProfile.ServiceListener {
-                override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
-                    // Arrived after the screen was left.
-                    if (onChange == null) return adapter.closeProfileProxy(profile, proxy)
-                    synchronized(profiles) { profiles[profile] = proxy }
-                    onChange?.invoke()
-                }
-
-                override fun onServiceDisconnected(profile: Int) {
-                    synchronized(profiles) { profiles[profile] = null }
-                    onChange?.invoke()
-                }
-            }
             synchronized(profiles) { profiles[kind] = null }
+            // Still on its way since an earlier visit: asking again would leave one more behind each time.
+            val (ask, new) = synchronized(asks) {
+                val old = asks[kind]
+                val ask = old ?: Ask(adapter, kind).also { asks[kind] = it }
+                ask.owner = this
+                ask to (old == null)
+            }
+            if (!new) {
+                synchronized(profiles) { profiles[kind] = ask.working }
+                return@forEach
+            }
             val there = try {
-                adapter.getProfileProxy(context, listener, kind)
+                adapter.getProfileProxy(context, ask, kind)
             } catch (_: SecurityException) {
                 false
             }
+            if (there) return@forEach
             // This phone does not have it. It is not asked for again while the screen is open.
-            if (!there) synchronized(profiles) { profiles[kind] = Nothing }
+            synchronized(asks) { asks.remove(kind) }
+            synchronized(profiles) { profiles[kind] = Nothing }
+        }
+    }
+
+    private fun came(kind: Int, proxy: BluetoothProfile?) {
+        synchronized(profiles) { profiles[kind] = proxy }
+        onChange?.invoke()
+    }
+
+    /**
+     * One question to Android for one kind of use. Android keeps it until what it opened is given back. Some phones say yes
+     * and never open it, so there is nothing to give back. Such a question stays, and the next screen takes it over.
+     */
+    private class Ask(private val adapter: BluetoothAdapter, private val kind: Int) : BluetoothProfile.ServiceListener {
+        var owner: AndroidBluetooth? = null
+
+        /** Stays when the radio goes off, because it still has to be given back. */
+        private var opened: BluetoothProfile? = null
+
+        /** What can be read now. */
+        var working: BluetoothProfile? = null
+            private set
+
+        override fun onServiceConnected(profile: Int, proxy: BluetoothProfile) {
+            val to = synchronized(asks) { opened = proxy; working = proxy; owner }
+            // Arrived after the screen was left.
+            if (to == null) giveBack() else to.came(kind, proxy)
+        }
+
+        override fun onServiceDisconnected(profile: Int) {
+            synchronized(asks) { working = null; owner }?.came(kind, null)
+        }
+
+        fun leave(who: AndroidBluetooth) {
+            synchronized(asks) { if (owner !== who) return else owner = null }
+            giveBack()
+        }
+
+        private fun giveBack() {
+            val proxy = synchronized(asks) {
+                val it = opened ?: return
+                opened = null
+                working = null
+                asks.remove(kind)
+                it
+            }
+            adapter.closeProfileProxy(kind, proxy)
         }
     }
 
@@ -168,8 +214,8 @@ internal class AndroidBluetooth(private val context: Context) : BluetoothRadio {
         context.unregisterReceiver(messages)
         audio.unregisterAudioDeviceCallback(sound)
         router?.removeCallback(routes)
-        val open = synchronized(profiles) { profiles.toMap().also { profiles.clear() } }
-        open.forEach { (kind, proxy) -> if (proxy != null && proxy !== Nothing) adapter?.closeProfileProxy(kind, proxy) }
+        synchronized(profiles) { profiles.clear() }
+        synchronized(asks) { asks.values.toList() }.forEach { it.leave(this) }
     }
 
     /** Stands for a kind of connection that this phone does not offer. */
@@ -180,6 +226,9 @@ internal class AndroidBluetooth(private val context: Context) : BluetoothRadio {
     }
 
     companion object {
+        /** At most one for each kind in the whole app. */
+        private val asks = mutableMapOf<Int, Ask>()
+
         const val CONNECT = Manifest.permission.BLUETOOTH_CONNECT
 
         private val ADDRESS = Regex("([0-9A-Fa-f]{2}[:-]){5}[0-9A-Fa-f]{2}")

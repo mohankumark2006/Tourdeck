@@ -112,10 +112,13 @@ object MediaHub {
 
     private fun component(context: Context) = ComponentName(context, MediaAccessService::class.java)
 
+    /** Of the app. The one of a screen keeps that screen and its map in memory, even after the listener is gone. */
+    private fun manager(context: Context) = context.applicationContext.getSystemService(MediaSessionManager::class.java)
+
     fun start(context: Context) {
         owner = context
         ownPackage = context.packageName
-        val manager = context.getSystemService(MediaSessionManager::class.java)
+        val manager = manager(context)
         hasAccess = try {
             manager.removeOnActiveSessionsChangedListener(sessions)
             manager.addOnActiveSessionsChangedListener(sessions, component(context))
@@ -133,8 +136,7 @@ object MediaHub {
     fun stop(context: Context) {
         if (owner !== context) return
         owner = null
-        context.getSystemService(MediaSessionManager::class.java)
-            .removeOnActiveSessionsChangedListener(sessions)
+        manager(context).removeOnActiveSessionsChangedListener(sessions)
         // Nothing of now may greet the rider later.
         follow(emptyList())
     }

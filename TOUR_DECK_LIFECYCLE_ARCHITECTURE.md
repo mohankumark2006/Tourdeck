@@ -154,3 +154,5 @@ statement about battery life.
 GPS: one request, once a second, in every state in which it runs. No wake lock while hidden, no alarm, no job.
 
 Batch 19 found the reason for the 19.5 % and 29.2 % (the map) and mended it: [TOUR_DECK_BATTERY.md](TOUR_DECK_BATTERY.md)
+
+Batch 20 found closed screens that Android and the settings kept in memory, and mended it: [TOUR_DECK_MEMORY.md](TOUR_DECK_MEMORY.md)

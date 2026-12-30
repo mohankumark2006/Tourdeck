@@ -64,7 +64,10 @@ import app.tourdeck.decoder.audio.AudioJitterBufferPolicy
 import app.tourdeck.decoder.audio.AudioTimeCorrectionMode
 import app.tourdeck.location.GeofenceLocation
 
-class Settings(private val context: Context) {
+class Settings(context: Context) {
+
+    /** Settings outlive the screen that asked for them, which must not stay in memory with them. */
+    private val context: Context = context.applicationContext ?: context
 
     private val _prefs: SharedPreferences? by lazy {
         try {

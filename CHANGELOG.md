@@ -19,3 +19,4 @@
 - A trip that Android cuts off in the background goes on by itself where Android allows it, and a missing part is shown
 - The recording notice says when location is off or GPS has no signal; a paused trip no longer uses GPS in the background
 - The map no longer works while nothing moves or while another page covers it
+- Closed screens no longer stay in memory, and a long route or new weather no longer holds up the dashboard
