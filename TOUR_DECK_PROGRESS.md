@@ -1,6 +1,57 @@
 # TOUR DECK progress
 
-## Batch 13: calls and communication — built and checked on the emulator, waiting for approval
+## Batch 14: Self Auto integration — built and checked on the emulator, waiting for approval
+
+30 December 2026, branch `b14/self-auto-integration`, made from `b13/calls-communication` at `09e6600`. Batch 15 has not been started.
+Owners, states, dialling again, limits: [TOUR_DECK_SELF_AUTO.md](TOUR_DECK_SELF_AUTO.md)
+
+The audit found one owner each for GPS, trip, receiver, music, Bluetooth and calls, so nothing was rebuilt. These faults were found
+and mended:
+
+| Fault | Now |
+|---|---|
+| Leaving Self Auto while it was reconnecting, then picking it again: "Reconnecting" for ever, nobody dialled | it connects, or says after about 40 seconds what to do |
+| Android Auto crashed while the rider was on the dashboard: it came back over the dashboard by itself | the dashboard stays; the tile says "Disconnected", a tap connects |
+| The connection service and its notification stayed after the end of a session | they end when the rider is on the dashboard |
+| After a crash or a swipe-away Android could start that service again without a session | it ends at once |
+| Any app could open the Android Auto screen | closed to other apps |
+| The dashboard did not show what Android Auto is doing | the Self Auto tile does |
+
+USB, wireless and the Android Auto protocol were not changed. No new permission or dependency. `minSdk` 26.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,679,124 bytes (30,678,700 before), debug 49,544,425 |
+| Receiver tests | 7,482 run, the same 14 fail as in the untouched original, 1 skipped (7,468 before) |
+| Dashboard tests | 623, none fails, 3 skipped (617 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+Android 13 emulator, release build, with the real Android Auto app on it; position, calls and music player are simulated:
+
+| Check | Result |
+|---|---|
+| Four taps at once on Self Auto | one session |
+| Android Auto crashes while in Self Auto | connected again by itself, as in batch 5 |
+| Picked again a second after a crash | "Reconnecting", then connected |
+| Server gone for good | gives up after 38 seconds and says how to start it |
+| Android Auto's picture after switching and after a crash | comes back |
+| Ride of 1.55 km with Self Auto in the middle | trip 4.6 to 6.1 km, odometer 34.9 to 36.4 km; the route went on |
+| GPS | one request of TOUR DECK |
+| Music | playing went on, paused stayed paused |
+| Call answered during Self Auto | the connection stays; "On a call" on Home afterwards, gone when it ends |
+| Bluetooth off and on, screen off and on during Self Auto | the connection stays |
+| TOUR DECK itself crashes in Self Auto | the dashboard opens, no service is left over |
+| Memory | 148 MB with Self Auto connected |
+
+Tried and dropped: letting a lost session come back without its picture. Android Auto then put a page of its own over the dashboard.
+
+Seen once: 90 seconds after the emulator had started, Android closed TOUR DECK as not responding during a switch. The emulator was out of
+memory and swapping, and the app was still drawing. Afterwards 20 switches in a row went right, without a freeze. To be watched on a real phone.
+
+Not tested: a second phone on a cable or on Wi-Fi, a real phone, a real headset, two voices at once (dashboard guidance and Google Maps),
+Android 8. Processor use and battery were not measured.
+
+## Batch 13: calls and communication — approved and on GitHub
 
 30 December 2026, branch `b13/calls-communication`, made from `b12/bluetooth-connectivity` at `f46903c`. Batch 14 has not been started.
 States, permissions, Android versions, limits: [TOUR_DECK_CALLS.md](TOUR_DECK_CALLS.md)

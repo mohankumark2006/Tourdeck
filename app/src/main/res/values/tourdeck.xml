@@ -33,6 +33,7 @@
     <string name="td_connecting_detail">This takes a few seconds.</string>
     <string name="td_retrying_title">Reconnecting</string>
     <string name="td_retrying_detail">Android Auto is still closing the last session. It can take up to a minute.</string>
+    <string name="td_ended_title">Android Auto is disconnected</string>
     <string name="td_running_title">Android Auto is running</string>
     <string name="td_running_detail">Your map and music are still going.</string>
     <string name="td_running_action">Back to Android Auto</string>

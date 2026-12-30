@@ -7,6 +7,7 @@
 - Weather on the dashboard, with rain and wind for the next hours
 - Bluetooth: shows which device is connected and where the music plays
 - Calls: shows an incoming call on the dashboard, with Answer and Reject where Android allows it
+- Self Auto: the dashboard shows whether Android Auto runs, and it no longer comes up over the dashboard by itself
 - Trip history with route, stops, distance and driving time
 - Fuel log with mileage and cost per km
 - Speed alert: tap the speed to choose a limit

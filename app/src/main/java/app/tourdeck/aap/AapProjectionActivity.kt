@@ -4,6 +4,7 @@ import app.tourdeck.os.R as OsR
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.HomeActivity
 import app.tourdeck.PhoneLink
+import app.tourdeck.SelfAuto
 import app.tourdeck.TourPanel
 import android.content.BroadcastReceiver
 import android.app.KeyguardManager
@@ -650,8 +651,11 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
      */
     private val exitRunnable = object : Runnable {
         override fun run() {
-            if (commManager.connectionState.value !is CommManager.ConnectionState.Disconnected) return
-            if (PhoneLink.problem.value == PhoneLink.Problem.GAVE_UP) return stopWaiting()
+            val state = commManager.connectionState.value
+            // The last dial was refused, or the retries were called off, while this screen was not in front.
+            if (PhoneLink.isOver && (state is CommManager.ConnectionState.Disconnected ||
+                    state is CommManager.ConnectionState.Error)) return stopWaiting()
+            if (state !is CommManager.ConnectionState.Disconnected) return
             noteReconnectProgressIfSwitching()
             val now = SystemClock.elapsedRealtime()
             val sinceProgress =
@@ -1373,7 +1377,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
                         is CommManager.ConnectionState.StartingTransport ->
                             noteReconnectProgress("starting the transport")
                         is CommManager.ConnectionState.Error ->
-                            if (PhoneLink.problem.value == PhoneLink.Problem.SERVER_OFF) stopWaiting()
+                            if (PhoneLink.isOver) stopWaiting()
                         else -> {}
                     }
                 }
@@ -1582,6 +1586,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
     override fun onResume() {
         super.onResume()
         ProjectionRaiseGate.noteOurScreenInFront()
+        SelfAuto.onPicked()
         isForeground = true
         userLeftDeliberately = false
         userMovedToHome = false

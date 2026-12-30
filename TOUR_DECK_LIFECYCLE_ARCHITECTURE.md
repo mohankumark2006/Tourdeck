@@ -35,7 +35,7 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 | Location switched off | shown at once, with a button to the switch |
 | No network | map, search and route say so. The map loads by itself when the network is back; a lost route is tried again every 10 seconds |
 | Speech service ends | connected again once, and the sentence is said |
-| Android Auto drops | dialled again, see "Self Auto comes back". The dashboard is not affected |
+| Android Auto drops | dialled again while the rider is in Self Auto, see "Self Auto comes back". On the dashboard it waits for a tap |
 
 ## What is saved
 
@@ -61,6 +61,7 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 ## Self Auto comes back
 
 Self Auto talks to Android Auto's own head unit server on this phone (port 5277). `AapService` owns the only retry timer.
+This holds while the rider is in Self Auto; for the dashboard see [TOUR_DECK_SELF_AUTO.md](TOUR_DECK_SELF_AUTO.md).
 
 1. A session is lost: "Connection lost, retrying", and a new dial after 3 seconds.
 2. The server refuses, because it went down with Android Auto: again every 3 seconds, 12 more times, about 40 seconds in all.

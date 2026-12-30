@@ -18,6 +18,7 @@ import app.tourdeck.aap.AapService
 import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.main.MainActivity
 import app.tourdeck.os.Destination
+import app.tourdeck.os.SelfAutoState
 import app.tourdeck.utils.AppPermissions
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
@@ -26,7 +27,7 @@ import kotlinx.coroutines.launch
 /** Self Auto. It connects at once when picked on the dashboard, and says plainly what is wrong when it cannot. */
 class HomeActivity : TourScreen() {
 
-    private enum class Screen { SAFETY, READY, CONNECTING, RETRYING, RUNNING, SERVER_OFF, FAILED }
+    private enum class Screen { SAFETY, READY, CONNECTING, RETRYING, RUNNING, SERVER_OFF, FAILED, ENDED }
 
     private val comm by lazy { App.provide(this).commManager }
     private val settings by lazy { App.provide(this).settings }
@@ -84,6 +85,7 @@ class HomeActivity : TourScreen() {
 
     override fun onResume() {
         super.onResume()
+        SelfAuto.onPicked()
         showModes()
         if (autoStartPending && settings.hasAcceptedDisclaimer) askPermissionsThenStart()
     }
@@ -107,14 +109,16 @@ class HomeActivity : TourScreen() {
         val phone = ConnectMode.current(this) == ConnectMode.PHONE
         return when {
             !settings.hasAcceptedDisclaimer -> Screen.SAFETY
-            state is ConnectionState.HandshakeComplete || state is ConnectionState.TransportStarted -> Screen.RUNNING
-            phone && problem == PhoneLink.Problem.RETRYING -> Screen.RETRYING
-            phone && problem == PhoneLink.Problem.SERVER_OFF -> Screen.SERVER_OFF
-            phone && problem == PhoneLink.Problem.GAVE_UP -> Screen.FAILED
-            state is ConnectionState.Connecting || state is ConnectionState.Connected ||
-                state is ConnectionState.StartingTransport -> Screen.CONNECTING
-            phone && askedToStart && state is ConnectionState.Error -> Screen.FAILED
-            else -> Screen.READY
+            else -> when (SelfAuto.stateOf(state, problem, phone)) {
+                SelfAutoState.Connected -> Screen.RUNNING
+                SelfAutoState.Reconnecting -> Screen.RETRYING
+                SelfAutoState.ServerOff -> Screen.SERVER_OFF
+                SelfAutoState.Failed -> Screen.FAILED
+                SelfAutoState.Starting -> Screen.CONNECTING
+                SelfAutoState.Disconnected -> Screen.ENDED
+                SelfAutoState.Off ->
+                    if (phone && askedToStart && state is ConnectionState.Error) Screen.FAILED else Screen.READY
+            }
         }
     }
 
@@ -127,14 +131,14 @@ class HomeActivity : TourScreen() {
             Screen.RUNNING -> Triple(R.string.td_running_title, R.string.td_running_detail, R.string.td_running_action)
             Screen.SERVER_OFF -> Triple(R.string.td_server_title, R.string.td_server_detail, R.string.td_server_action)
             Screen.FAILED -> Triple(R.string.td_failed_title, R.string.td_failed_detail, R.string.td_failed_action)
-            Screen.READY -> when (ConnectMode.current(this)) {
+            Screen.READY, Screen.ENDED -> when (ConnectMode.current(this)) {
                 ConnectMode.PHONE -> Triple(R.string.td_ready_title, R.string.td_ready_detail, R.string.td_ready_action)
                 ConnectMode.USB -> Triple(R.string.td_usb_title, R.string.td_usb_detail, R.string.td_usb_action)
                 ConnectMode.WIRELESS ->
                     Triple(R.string.td_wireless_title, R.string.td_wireless_detail, R.string.td_wireless_action)
             }
         }
-        findViewById<TextView>(R.id.td_status_title).setText(title)
+        findViewById<TextView>(R.id.td_status_title).setText(if (next == Screen.ENDED) R.string.td_ended_title else title)
         findViewById<TextView>(R.id.td_status_detail).setText(detail)
         findViewById<TextView>(R.id.td_main_action).setText(action)
         // After a trip to Android Auto's settings the server is probably on, so offer the start again.
@@ -160,7 +164,7 @@ class HomeActivity : TourScreen() {
             Screen.CONNECTING, Screen.RETRYING -> cancel()
             Screen.RUNNING -> startActivity(AapProjectionActivity.intent(this))
             Screen.SERVER_OFF -> if (!openAndroidAutoSettings()) show(Screen.FAILED)
-            Screen.READY, Screen.FAILED -> start()
+            Screen.READY, Screen.FAILED, Screen.ENDED -> start()
         }
     }
 
@@ -182,7 +186,7 @@ class HomeActivity : TourScreen() {
         askedToStart = true
         when (ConnectMode.current(this)) {
             ConnectMode.PHONE -> {
-                PhoneLink.onStartedByUser()
+                PhoneLink.onPicked()
                 service(AapService.ACTION_START_SELF_MODE)
             }
             ConnectMode.USB -> openConnector(MainActivity.TOURDECK_USB)

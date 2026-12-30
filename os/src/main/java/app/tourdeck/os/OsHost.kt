@@ -4,6 +4,8 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.location.Location
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 
 /** [Ready]: none is open, the next one begins with the first move. [Paused]: the rider stopped the counting. */
 enum class TripState { Ready, Riding, Paused }
@@ -13,6 +15,12 @@ enum class TripState { Ready, Riding, Paused }
  * knows it. [NotSaved]: the value is right, but the phone refuses to store it.
  */
 enum class OdometerState { Ok, Restarted, Unavailable, NotSaved }
+
+/**
+ * What Android Auto is doing. [ServerOff] and [Failed] need the rider. [Disconnected]: it ran and has ended; [Off]: it was
+ * not used yet.
+ */
+enum class SelfAutoState { Off, Starting, Connected, Reconnecting, Disconnected, ServerOff, Failed }
 
 /** Trip numbers as the app keeps them. */
 class TripNumbers(
@@ -32,6 +40,9 @@ interface OsHost {
     /** Android Auto is connected, so the user is coming back to something and not starting up. */
     val selfAutoRunning: Boolean
 
+    /** For the dashboard to show. It never starts or stops anything by it. */
+    val selfAuto: StateFlow<SelfAutoState> get() = NO_SELF_AUTO
+
     fun onDashboardCreated(activity: Activity)
     fun onDashboardResumed()
     /** The dashboard is no longer on screen. What was counted has to survive the end of the process. */
@@ -40,6 +51,8 @@ interface OsHost {
     /** Opens a screen the dashboard does not draw itself. False when that was not possible. */
     fun open(activity: Activity, to: Destination): Boolean
 }
+
+private val NO_SELF_AUTO = MutableStateFlow(SelfAutoState.Off)
 
 /** The door between the app and the dashboard. */
 object TourDeckOs {

@@ -4,7 +4,11 @@ import android.app.Application
 import android.content.Context
 import android.content.Intent
 import android.content.pm.ActivityInfo
+import android.content.pm.ComponentInfo
+import android.content.pm.PackageManager
 import app.tourdeck.aap.AapProjectionActivity
+import app.tourdeck.aap.AapService
+import app.tourdeck.location.GpsLocationService
 import app.tourdeck.os.DashboardActivity
 import app.tourdeck.os.Destination
 import app.tourdeck.os.TourDeckOs
@@ -81,5 +85,15 @@ class LaunchTest {
         TourHost(context).onDashboardStopped()
         assertEquals(Trip.metres, stored.getFloat("metres", -1f), 0f)
         assertTrue(stored.contains("total"))
+    }
+
+    /** Other apps cannot put the picture or the page in front, or hold the connection or the GPS. */
+    @Test fun selfAutoIsClosedToOtherApps() {
+        val all = PackageManager.GET_ACTIVITIES or PackageManager.GET_SERVICES
+        val info = context.packageManager.getPackageInfo(context.packageName, all)
+        fun exported(type: Class<*>) =
+            (info.activities!!.toList<ComponentInfo>() + info.services!!).single { it.name == type.name }.exported
+        listOf(AapProjectionActivity::class.java, HomeActivity::class.java, AapService::class.java, GpsLocationService::class.java)
+            .forEach { assertFalse(it.simpleName, exported(it)) }
     }
 }

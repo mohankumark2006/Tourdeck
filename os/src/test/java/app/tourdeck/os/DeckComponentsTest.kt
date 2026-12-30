@@ -19,12 +19,15 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import org.junit.Before
 import org.junit.Test
 
 class DeckComponentsTest : DrawTest() {
     private val page = Modifier.fillMaxSize().background(Deck.Night).padding(16.dp)
     private val gap = Arrangement.spacedBy(12.dp)
     private val long = "Einstellungen für die Kopfeinheit von Android Auto"
+
+    @Before fun host() = FakeMaps.host()
 
     @Test fun buttonsAnswerOnlyWhenTheyCan() {
         val taps = mutableListOf<String>()

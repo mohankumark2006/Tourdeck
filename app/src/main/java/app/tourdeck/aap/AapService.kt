@@ -1,5 +1,7 @@
 package app.tourdeck.aap
 
+import app.tourdeck.ConnectMode
+import app.tourdeck.SelfAuto
 import app.tourdeck.PhoneLink
 import app.tourdeck.connection.wifi.scan.WifiScanControl
 import app.tourdeck.connection.SettingsRestartRecovery
@@ -1775,6 +1777,7 @@ class AapService : Service() {
                         // The flow is conflated and a synchronous disconnect() follows the emit, so
                         // count failures where they happen (CommManager.onUsbHandshakeEnded).
                         PhoneLink.delayAfterRefusalMs()?.let { redialPhoneLink(state, it) }
+                        stopIfIdle()
                     }
                     is CommManager.ConnectionState.Disconnected -> {
                         CarLink.onSessionEnded()
@@ -2700,6 +2703,14 @@ class AapService : Service() {
             }
         }
 
+    /** Self Auto is over and the rider is on the dashboard: no service and no notification without a job. */
+    private fun stopIfIdle() {
+        val phone = ConnectMode.current(this) == ConnectMode.PHONE
+        if (!SelfAuto.isIdle(commManager.connectionState.value, PhoneLink.problem.value, phone)) return
+        AppLog.i("AapService: Self Auto is over and the dashboard is in front, stopping")
+        stopSelf()
+    }
+
     private fun isOnScreen(): Boolean {
         val me = android.app.ActivityManager.RunningAppProcessInfo()
         android.app.ActivityManager.getMyMemoryState(me)
@@ -2738,11 +2749,16 @@ class AapService : Service() {
             }
             if (stopsWireless) wifiLauncherManager.stop()
             if (state.hadPhysicalConnection && !state.isUserExit && !state.isClean && !state.holdsRecovery) {
-                PhoneLink.nextRetryDelayMs()?.let { delayMs ->
+                if (SelfAuto.onDashboard) {
+                    AppLog.i("AapService: Self Mode link lost behind the dashboard, dialling when Self Auto is picked")
+                    PhoneLink.onLostUnseen()
+                } else PhoneLink.nextRetryDelayMs()?.let { delayMs ->
                     AppLog.i("AapService: Self Mode link lost, dialling again in ${delayMs}ms")
                     redialPhoneLink(state, delayMs)
                 }
             }
+            if (state.holdsRecovery) PhoneLink.onGivenUp()
+            stopIfIdle()
             return
         }
         if (state.holdsRecovery) {
@@ -3968,6 +3984,12 @@ class AapService : Service() {
             super.onTaskRemoved(rootIntent)
             return
         }
+        if (ConnectMode.current(this) == ConnectMode.PHONE && !commManager.isConnected) {
+            AppLog.i("AapService: the app was swiped away without a session, stopping")
+            stopSelf()
+            super.onTaskRemoved(rootIntent)
+            return
+        }
         AppLog.i("AapService: onTaskRemoved — attempting restart")
         try {
             val restartIntent = Intent(this, AapService::class.java)
@@ -3980,6 +4002,8 @@ class AapService : Service() {
 
     @SuppressLint("WrongConstant")
     override fun onDestroy() {
+        // The retry timer ends with this service.
+        PhoneLink.onRetriesCalledOff()
         carKeysManager.onLearnStateChanged = null
         selfLauncherManager.onActiveChanged = null
         if (Build.VERSION.SDK_INT >= 26) keyLearnTrack?.stop()
@@ -4220,6 +4244,14 @@ class AapService : Service() {
             return START_NOT_STICKY
         }
 
+        // Android started this again after ending the process. On this phone only the rider starts Self Auto, so
+        // there is nothing to wait for; with another phone the service goes on waiting for it.
+        if (intent == null && ConnectMode.current(this) == ConnectMode.PHONE && !commManager.isConnected) {
+            AppLog.i("AapService: started again by Android without a session, stopping")
+            stopSelf()
+            return START_NOT_STICKY
+        }
+
         // An automation command may ask for the session without the screen; latch it before any
         // branch below can reach a raise.
         if (intent?.getBooleanExtra(EXTRA_NO_UI, false) == true) {
@@ -4309,6 +4341,7 @@ class AapService : Service() {
 
         when (intent?.action) {
             ACTION_START_SELF_MODE       -> {
+                SelfAuto.onPicked()
                 selfLauncherManager.start(needsDummyVpn = intent.getBooleanExtra(EXTRA_SELF_MODE_VPN, false))
                 safeMediaSessionCall {
                     it.isActive = false
@@ -4705,7 +4738,8 @@ class AapService : Service() {
                 // disconnect() does nothing between two dials, so the waiting one has to be called off here.
                 if (PhoneLink.isRetrying) {
                     automaticReconnect.cancel()
-                    PhoneLink.onStartedByUser()
+                    PhoneLink.onRetriesCalledOff()
+                    stopIfIdle()
                 }
                 userExitedAA = true
                 (wifiLauncherManager.active as? WifiLauncherNative)?.handshakeManager?.noteSessionEnded(false)

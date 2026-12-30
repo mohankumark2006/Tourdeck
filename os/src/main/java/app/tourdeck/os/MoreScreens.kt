@@ -93,6 +93,15 @@ private fun SourceButton() {
     ) { MediaHub.choose(sources[(at + 1) % sources.size]) }
 }
 
+internal val SelfAutoState.said get() = when (this) {
+    SelfAutoState.Off -> "Android Auto on this phone"
+    SelfAutoState.Starting -> "Starting Android Auto"
+    SelfAutoState.Connected -> "Running. Tap to go back"
+    SelfAutoState.Reconnecting -> "Reconnecting"
+    SelfAutoState.Disconnected -> "Disconnected. Tap to start"
+    SelfAutoState.ServerOff, SelfAutoState.Failed -> "Not connected. Tap to try again"
+}
+
 /** The way to everything that is not on the dashboard itself. */
 @Composable
 fun AppsScreen(modifier: Modifier, onOpen: (Destination) -> Unit) {
@@ -108,7 +117,8 @@ fun AppsScreen(modifier: Modifier, onOpen: (Destination) -> Unit) {
     Column(modifier, gap) {
         Row(Modifier.weight(1f), gap) {
             val tile = Modifier.weight(1f).fillMaxHeight()
-            Tile(Destination.SelfAuto, "Android Auto on this phone", tile, onOpen)
+            val selfAuto by TourDeckOs.host.selfAuto.collectAsState()
+            Tile(Destination.SelfAuto, selfAuto.said, tile, onOpen)
             Tile(Destination.Phone, "Contacts and dial pad", tile, onOpen)
         }
         Row(Modifier.weight(1f), gap) {

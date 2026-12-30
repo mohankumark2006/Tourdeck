@@ -4,6 +4,7 @@ import android.app.Activity
 import android.os.Build
 import android.os.SystemClock
 import app.tourdeck.App
+import app.tourdeck.SelfAuto
 import app.tourdeck.app.ProjectionCoverPolicy.CoverVerdict
 import app.tourdeck.app.ProjectionCoverPolicy.Trigger
 import app.tourdeck.device.DeviceProfiles
@@ -57,6 +58,10 @@ object ProjectionRaiseGate {
         if (coveredBy == owner) coveredBy = null
     }
 
+    /** A running Android Auto of this phone comes to the front only when the rider picks it there. */
+    private fun holdsForDashboard(): Boolean = SelfAuto.onDashboard &&
+        SelfAuto.holdsScreenBack(App.instance?.let { App.provide(it).commManager.isLoopbackSession } == true)
+
     fun allows(trigger: Trigger, opensProjection: Boolean): Boolean {
         val now = SystemClock.elapsedRealtime()
         val hold = ReverseCameraHold.process
@@ -76,6 +81,12 @@ object ProjectionRaiseGate {
             covered = coveredBy != null,
             reverseHeld = reverseHeld,
         )
+        // A session that has just formed was picked by the rider moments ago, and it needs its screen.
+        val chosenByUser = trigger == Trigger.AUTOMATION || trigger == Trigger.SSL || trigger == Trigger.RAISE_RETRY
+        if (verdict == CoverVerdict.OPEN && opensProjection && !chosenByUser && holdsForDashboard()) {
+            AppLog.i("ProjectionRaiseGate: not raising the projection ($trigger) - the rider is on the dashboard")
+            return false
+        }
         if (verdict == CoverVerdict.OPEN) {
             if (opensProjection) hold.noteAutoRaise(now)
             return true
