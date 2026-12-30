@@ -73,6 +73,33 @@ object ConscryptInitializer {
         }
     }
 
+    @Volatile private var tls13Factory: SSLSocketFactory? = null
+
+    /** Android has TLS 1.3 since version 10. */
+    internal fun isNeededForTls13(sdk: Int = Build.VERSION.SDK_INT) = sdk < Build.VERSION_CODES.Q
+
+    /**
+     * For the dashboard's own questions on Android 8 and 9, or null where Android can do it. The provider is not
+     * registered, so nothing else in the app changes. Whom to trust is still decided by Android's own certificates.
+     */
+    @Synchronized
+    fun tls13SocketFactory(): SSLSocketFactory? {
+        if (!isNeededForTls13()) return null
+        tls13Factory?.let { return it }
+        return try {
+            newTls13Factory().also { tls13Factory = it }
+        } catch (e: Exception) {
+            AppLog.w("ConscryptInitializer: no TLS 1.3: %s", e.toString())
+            null
+        } catch (e: LinkageError) {
+            AppLog.w("ConscryptInitializer: no TLS 1.3: %s", e.toString())
+            null
+        }
+    }
+
+    internal fun newTls13Factory(): SSLSocketFactory =
+        ModernTlsSocketFactory(SSLContext.getInstance("TLS", newProvider()).apply { init(null, null, null) }.socketFactory)
+
     // The platform okhttp on API 19 may narrow the protocols it is handed, so re-enable 1.2 and 1.3.
     private class ModernTlsSocketFactory(private val delegate: SSLSocketFactory) : SSLSocketFactory() {
         override fun getDefaultCipherSuites(): Array<String> = delegate.defaultCipherSuites

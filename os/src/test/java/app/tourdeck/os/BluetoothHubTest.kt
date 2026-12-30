@@ -46,7 +46,7 @@ internal fun link(id: Any, name: String? = "Helmet", kind: String? = "Headset", 
 
 /** Everything here is simulated. No real Bluetooth device takes part. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 35])
+@Config(sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class BluetoothHubTest {
     private val radio = FakeRadio()
     private val first = Robolectric.buildActivity(Activity::class.java).setup().get()

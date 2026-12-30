@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 import java.time.Duration
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 35])
+@Config(sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class DriveTest {
     private var numbers = TripNumbers(1500f, 120_000, 45, 12_450_000.0)
 

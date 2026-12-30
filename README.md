@@ -26,7 +26,7 @@ Self Auto
 - Settings in eight groups, for the dashboard and for Android Auto, with a reset that keeps trips and odometer
 - Three ways to connect: this phone, another phone by USB cable, another phone wirelessly
 
-Needs Android 8 or newer on a 64-bit phone. Android 8 to 12 are not tested yet. For Self Auto, Android Auto's "head unit
+Needs Android 8 or newer on a 64-bit phone. It has run on Android 13 and 17 emulators; the other versions are only checked in the code and with automated tests. For Self Auto, Android Auto's "head unit
 server" must be on; TOUR DECK shows how.
 
 Maps by OpenFreeMap, data from OpenStreetMap contributors. Search by Photon, routes by OSRM. Weather by

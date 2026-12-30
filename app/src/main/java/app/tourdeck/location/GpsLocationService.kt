@@ -63,7 +63,10 @@ class GpsLocationService : Service() {
 
     override fun onBind(intent: Intent): IBinder? = null
 
-    /** False when the permission was taken back between the start and now; Android 14 throws then. */
+    /**
+     * False when Android does not let it run: the permission was taken back between the start and now (Android 14), or the
+     * app went to the background in that moment (Android 12).
+     */
     private fun goForeground(): Boolean {
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION else 0
         return try {
@@ -71,6 +74,9 @@ class GpsLocationService : Service() {
             true
         } catch (e: SecurityException) {
             AppLog.e("GpsLocationService: not allowed to run", e)
+            false
+        } catch (e: IllegalStateException) {
+            AppLog.e("GpsLocationService: not allowed from the background", e)
             false
         }
     }
@@ -107,13 +113,25 @@ class GpsLocationService : Service() {
                 // Android 14 refuses a location service without the permission.
                 if (ContextCompat.checkSelfPermission(context, Manifest.permission.ACCESS_FINE_LOCATION)
                     != PackageManager.PERMISSION_GRANTED) return
-                users += user
-                ContextCompat.startForegroundService(context, intent.putExtra(EXTRA_FOREGROUND, true))
+                start(user) { ContextCompat.startForegroundService(context, intent.putExtra(EXTRA_FOREGROUND, true)) }
             } else {
-                users += user
-                context.startService(intent)
+                start(user) { context.startService(intent) }
             }
             AppLog.i("GpsLocationService: held by $users")
+        }
+
+        /**
+         * Android 8 refuses a plain start from the background, Android 12 also one for the foreground. The dashboard asks
+         * again when it is next on screen, so a refusal is not worth a crash in the middle of a ride.
+         */
+        private fun start(user: User, ask: () -> Unit) {
+            val held = !users.add(user)
+            try {
+                ask()
+            } catch (e: IllegalStateException) {
+                AppLog.w("GpsLocationService: Android refused the start for $user")
+                if (!held) users -= user
+            }
         }
 
         /** The trip was paused or goes on, and the notification has to say so. */

@@ -6,7 +6,7 @@ Checked on 29 December 2026 on the providers' own pages. Terms can change; check
 
 | Part | Provider | Key | Cost | Used in |
 |---|---|---|---|---|
-| Drawing the map | MapLibre Native for Android 13.8.1, vector map drawn on the phone | none | free, BSD 2-Clause | `MapPane.kt` |
+| Drawing the map | MapLibre Native for Android 13.8.1 (edition with Vulkan and OpenGL ES), vector map drawn on the phone | none | free, BSD 2-Clause | `MapPane.kt` |
 | Map data and style | OpenFreeMap, "dark" style recoloured by TOUR DECK | none | free, no limit on views or requests | `MapPane.kt` |
 | Place search and addresses (geocoding) | Photon, public server run by komoot | none | free, "please be fair", heavy use is slowed down | `MapServices.search` |
 | Routes | OSRM, public demo server `router.project-osrm.org`, car profile | none | free, for light use only | `OsrmRoutes.kt` |

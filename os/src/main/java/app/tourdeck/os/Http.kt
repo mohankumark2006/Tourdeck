@@ -8,6 +8,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.net.HttpURLConnection
 import java.net.URL
+import javax.net.ssl.HttpsURLConnection
 
 /** One question to a server. Android asks for a packed answer and unpacks it by itself. */
 internal object Http {
@@ -20,6 +21,7 @@ internal object Http {
 
     suspend fun get(url: String, headers: Map<String, String> = emptyMap()): Answer = withContext(Dispatchers.IO) {
         val connection = URL(url).openConnection() as HttpURLConnection
+        if (connection is HttpsURLConnection) TourDeckOs.secureSockets()?.let { connection.sslSocketFactory = it }
         connection.setRequestProperty("User-Agent", APP)
         headers.forEach(connection::setRequestProperty)
         connection.connectTimeout = 10_000

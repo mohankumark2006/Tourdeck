@@ -20,7 +20,7 @@ import org.robolectric.annotation.Config
 
 /** The reader against Robolectric's simulated Android. No real phone and no real call. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 31, 35])
+@Config(sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class AndroidCallsTest {
     private val app = RuntimeEnvironment.getApplication()
     private val telephony = shadowOf(app.getSystemService(TelephonyManager::class.java))

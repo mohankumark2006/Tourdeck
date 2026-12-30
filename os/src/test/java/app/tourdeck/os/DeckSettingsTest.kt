@@ -19,7 +19,7 @@ import org.robolectric.annotation.Config
 
 /** The one place where settings are kept: defaults, saving, damage, reset. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 35])
+@Config(sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class DeckSettingsTest {
     private val app = RuntimeEnvironment.getApplication()
     private fun file(name: String) = app.getSharedPreferences(name, Context.MODE_PRIVATE)

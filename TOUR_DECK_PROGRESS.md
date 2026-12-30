@@ -1,6 +1,47 @@
 # TOUR DECK progress
 
-## Batch 15: settings and customization — built and checked on the emulator, waiting for approval
+## Batch 16: Android 8 to the newest — built and checked on the emulator, waiting for approval
+
+30 December 2026, branch `b16/android-compatibility`, made from `b15/settings-customization` at `87aacae`. Batch 17 has not been started.
+Every version, how it was checked, permissions, limits: [TOUR_DECK_ANDROID_COMPATIBILITY.md](TOUR_DECK_ANDROID_COMPATIBILITY.md)
+
+Five faults were found and mended:
+
+| Fault | Who had it |
+|---|---|
+| no route: the route server only speaks TLS 1.3 | Android 8, 8.1, 9 |
+| no map without Vulkan, and stores would have hidden the app | some older phones |
+| a refused start of the GPS service ended the app | Android 8 and newer, in rare moments |
+| an old GPS message without details would have ended the app | Android 8 and 9 |
+| landscape is ignored on tablets and open foldables | Android 16 |
+
+One library was exchanged for its edition with two renderers, same version. No new permission or service. `minSdk` 26. No emulator, system
+image or SDK part was downloaded.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 41,855,021 bytes (30,713,732 before: the second map renderer is 11.1 MB), debug 60,763,823 |
+| Receiver tests | 7,750 run, the same 14 fail as in the untouched original, 2 skipped (7,487 before) |
+| Dashboard tests | 1,286, none fails, 11 skipped because they are about other versions (684 before) |
+| Of these on simulated Android 9, 10, 11, 12, 13, 14, 15 and 16 | GPS, trip, odometer, calls, Bluetooth, settings, start and return; none fails |
+| Calls newer than Android 8 without a check (lint) | none in `os`; none new in the receiver |
+
+Android 13 emulator, release build:
+
+| Check | Result |
+|---|---|
+| Updated over batch 15 | odometer 37.4 km and trip 7.0 km stay |
+| Route, guidance, screen off, a call, process ended, GPS off, no internet, large text | as before; without the answer permission the card offers the phone app |
+| Self Auto: start, back, again, Android Auto crashes | one session, one GPS service, connected again |
+| Test build forced to OpenGL and to the app's own TLS 1.3 | map, search and route came; it looks the same |
+| Memory | 101 to 105 MB on Home without Self Auto |
+
+An Android 17 emulator that was already here ran for a few minutes, read-only: start, map, weather, a planned route, recording with the
+screen off, a call, Back, Settings, only approximate location. No crash.
+
+Not tested: any real phone, Android 8 to 12 and 14 to 16 on an emulator, a tablet or foldable, 16 KB pages while running.
+
+## Batch 15: settings and customization — approved and on GitHub
 
 30 December 2026, branch `b15/settings-customization`, made from `b14/self-auto-integration` at `e34de9e`. Batch 16 has not been started.
 Every setting, its default, what a reset does, what was left out and why: [TOUR_DECK_SETTINGS.md](TOUR_DECK_SETTINGS.md)

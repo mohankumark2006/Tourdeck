@@ -144,7 +144,9 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         toTourDeck(context, location)
     }
 
-    override fun onStatusChanged(provider: String, status: Int, extras: Bundle) {
+    // Android 8 and 9 still call this, and may have no extras. With a type that cannot be null that would be a crash.
+    @Deprecated("Never called since Android 10")
+    override fun onStatusChanged(provider: String, status: Int, extras: Bundle?) {
         AppLog.i("$provider: $status")
     }
 

@@ -14,3 +14,4 @@
 - Tourdeck name, icon, colors and dark look
 - Settings in eight groups: display, dashboard, navigation, audio and Bluetooth, weather, Self Auto, general, about
 - Miles, mph and °F; hide the music or weather card; map with north on top; voice volume; reset of all settings
+- Routes on Android 8 and 9, the map on phones without Vulkan, landscape on Android 16 tablets

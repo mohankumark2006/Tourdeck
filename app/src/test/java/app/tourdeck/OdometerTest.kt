@@ -32,7 +32,7 @@ import org.robolectric.shadows.ShadowSystemClock
 
 /** What is stored, and what is left of it after everything that can go wrong. */
 @RunWith(RobolectricTestRunner::class)
-@Config(application = android.app.Application::class)
+@Config(application = android.app.Application::class, sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class OdometerTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private val store get() = TourStore.get(context)

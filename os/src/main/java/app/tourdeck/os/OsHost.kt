@@ -6,6 +6,7 @@ import android.content.Intent
 import android.location.Location
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import javax.net.ssl.SSLSocketFactory
 
 /** [Ready]: none is open, the next one begins with the first move. [Paused]: the rider stopped the counting. */
 enum class TripState { Ready, Riding, Paused }
@@ -57,6 +58,12 @@ private val NO_SELF_AUTO = MutableStateFlow(SelfAutoState.Off)
 /** The door between the app and the dashboard. */
 object TourDeckOs {
     lateinit var host: OsHost
+
+    /**
+     * Android 8 and 9 do not speak TLS 1.3 by themselves, and the route server speaks nothing else. The app brings the
+     * missing part. Null means that Android's own is good enough.
+     */
+    var secureSockets: () -> SSLSocketFactory? = { null }
 
     /** The screens know no other weather than this. */
     var weather: WeatherSource = WeatherHub

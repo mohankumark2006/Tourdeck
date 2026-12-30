@@ -48,11 +48,17 @@ dependencies {
     implementation(platform("androidx.compose:compose-bom:2025.12.00"))
     implementation("androidx.compose.material3:material3")
     implementation("androidx.activity:activity-compose:1.11.0")
-    implementation("org.maplibre.gl:android-sdk:13.8.1")
+    // The one with both renderers: Vulkan where the phone has it, as before, and OpenGL ES on older phones without it.
+    // The plain "android-sdk" is Vulkan only and cannot draw there at all.
+    implementation("org.maplibre.gl:android-sdk-vulkan-opengl:13.8.1")
 
     testImplementation("junit:junit:4.13.2")
     testImplementation("org.robolectric:robolectric:4.16")
 }
 
-// The whole set draws screens for two Android versions, which needs more than Gradle's default of 512 MB.
-tasks.withType<Test>().configureEach { maxHeapSize = "1024m" }
+// The whole set draws screens for two Android versions, which needs more than Gradle's default of 512 MB. Up to eight
+// versions are loaded and never let go, so a new process takes over after some classes.
+tasks.withType<Test>().configureEach {
+    maxHeapSize = "1024m"
+    setForkEvery(6)
+}

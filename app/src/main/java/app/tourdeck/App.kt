@@ -49,6 +49,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         super.onCreate()
         instance = this
         TourDeckOs.host = TourHost(this)
+        TourDeckOs.secureSockets = ConscryptInitializer::tls13SocketFactory
         DeckSettings.load(this)
         TourStore.get(this).warmUp()
         registerActivityLifecycleCallbacks(this)

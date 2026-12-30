@@ -17,7 +17,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 
 @RunWith(RobolectricTestRunner::class)
-@Config(application = android.app.Application::class)
+@Config(application = android.app.Application::class, sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class TripTest {
     private val context: Context = RuntimeEnvironment.getApplication()
     private var lat = 12.97

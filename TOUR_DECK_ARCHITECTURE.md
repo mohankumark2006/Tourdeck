@@ -167,6 +167,8 @@ Limits that code cannot remove:
 - **Wireless Android Auto** depends on the phone's Wi-Fi hardware, more so on older phones.
 - **Current song** needs notification access on every version. Android has no other way.
 
+Since batch 16 the full list is in [TOUR_DECK_ANDROID_COMPATIBILITY.md](TOUR_DECK_ANDROID_COMPATIBILITY.md).
+
 Plan: (1) minSdk 26 and version checks, done here; (2) an Android 8 emulator run, left out for now on
 Mohan's decision; (3) a real Android 8 phone; (4) decide on 32-bit from the phones people actually have.
 

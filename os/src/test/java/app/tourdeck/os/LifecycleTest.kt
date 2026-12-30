@@ -28,7 +28,7 @@ import java.time.Duration
 
 /** What has to hold when screens come and go around the shared parts. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 35])
+@Config(sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class LifecycleTest {
     private val app = RuntimeEnvironment.getApplication()
     private val first = Robolectric.buildActivity(Activity::class.java).setup().get()

@@ -30,7 +30,7 @@ import org.robolectric.shadows.ShadowBluetoothDevice
 
 /** The reader against Robolectric's simulated Android. No real radio and no real device. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 35])
+@Config(sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class AndroidBluetoothTest {
     private val app = RuntimeEnvironment.getApplication()
     private val manager = app.getSystemService(BluetoothManager::class.java)

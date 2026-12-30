@@ -64,7 +64,7 @@ private fun pass(ms: Long) = shadowOf(Looper.getMainLooper()).idleFor(Duration.o
 
 /** Everything here is simulated. No real call takes place. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [28, 35])
+@Config(sdk = [28, 29, 30, 31, 33, 34, 35, 36])
 class CallHubTest {
     private val line = FakeLine()
     private val first = Robolectric.buildActivity(Activity::class.java).setup().get()

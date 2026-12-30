@@ -127,6 +127,11 @@
         android:supportsRtl="true"
         tools:ignore="GoogleAppIndexingWarning">
 
+        <!-- Android 16 ignores a fixed orientation on tablets and open foldables. The dashboard is made for landscape only. -->
+        <property
+            android:name="android.window.PROPERTY_COMPAT_ALLOW_RESTRICTED_RESIZABILITY"
+            android:value="true" />
+
         <activity
             android:name="app.tourdeck.TripsActivity"
             android:configChanges="uiMode|keyboard|keyboardHidden|navigation"
