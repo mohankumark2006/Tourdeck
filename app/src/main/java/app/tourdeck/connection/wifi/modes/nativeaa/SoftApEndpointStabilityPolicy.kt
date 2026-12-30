@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.nativeaa
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.connection.wifi.direct.GroupIdentityStability
 import java.security.MessageDigest
 
@@ -143,7 +144,7 @@ object SoftApEndpointStabilityPolicy {
     ): String? {
         if (advertised == null) return null
         val moved = buildList {
-            if (advertised.ssid != ssid) add("name ${advertised.ssid} -> $ssid")
+            if (advertised.ssid != ssid) add("name ${advertised.ssid.forLog()} -> ${ssid.forLog()}")
             if (advertised.passphraseDigest != passphraseDigest(passphrase)) add("password")
             if (!advertised.bssid.equals(bssid, ignoreCase = true)) add("BSSID ${advertised.bssid} -> $bssid")
             if (advertised.ip != ip) add("address ${advertised.ip} -> $ip")

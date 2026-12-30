@@ -1,5 +1,6 @@
 package app.tourdeck.connection.carplaynative.wireless
 
+import app.tourdeck.utils.forLog
 import android.annotation.SuppressLint
 import android.bluetooth.BluetoothAdapter
 import android.bluetooth.BluetoothDevice
@@ -237,7 +238,7 @@ class CarPlayWirelessManager(
             )
             airPlayPort = airPlay.start()
             server = airPlay
-            AppLog.i("CarPlayWireless: AirPlay listening on port $airPlayPort (wifi=${wifi.ipv4.hostAddress}, ssid='${wifi.ssid}', wpa=${wifi.passphrase != null}, ch=${wifi.channel}, id=$macText, realBtMac=$hasRealBtMac)")
+            AppLog.i("CarPlayWireless: AirPlay listening on port $airPlayPort (wifi=${wifi.ipv4.hostAddress}, ssid='${wifi.ssid.forLog()}', wpa=${wifi.passphrase != null}, ch=${wifi.channel}, id=$macText, realBtMac=$hasRealBtMac)")
 
             acquireMulticastLock()
             val responder = CarPlayMdnsResponder(
@@ -461,7 +462,7 @@ class CarPlayWirelessManager(
     private fun ensureWifiDirectApReady() {
         if (resolveWifiNetwork() != null) return
         if (refreshExistingP2pGroup() && resolveWifiNetwork() != null) return
-        AppLog.i("CarPlayWireless: Wi-Fi Direct AP missing (ssid='${hotspotSsid ?: "none"}', wpa=${!hotspotPassphrase.isNullOrEmpty()}); ensuring P2P group before dialing")
+        AppLog.i("CarPlayWireless: Wi-Fi Direct AP missing (ssid='${hotspotSsid.forLog()}', wpa=${!hotspotPassphrase.isNullOrEmpty()}); ensuring P2P group before dialing")
         hotspotSsid = null
         hotspotFrequencyMhz = null
         hotspotPassphrase = null
@@ -493,7 +494,7 @@ class CarPlayWirelessManager(
                     hotspotSsid = group.networkName
                     hotspotPassphrase = group.passphrase
                     found = true
-                    AppLog.i("CarPlayWireless: refreshed Wi-Fi Direct AP (ssid='${hotspotSsid}', hasPass=true)")
+                    AppLog.i("CarPlayWireless: refreshed Wi-Fi Direct AP (ssid='${hotspotSsid.forLog()}', hasPass=true)")
                 }
                 latch.countDown()
             }
@@ -533,7 +534,7 @@ class CarPlayWirelessManager(
                     hotspotFrequencyMhz = groupFrequencyOf(group)
                     hotspotSsid = group.networkName
                     hotspotPassphrase = group.passphrase
-                    AppLog.i("CarPlayWireless: Wi-Fi Direct AP ready (ssid='${hotspotSsid}', hasPass=${!hotspotPassphrase.isNullOrEmpty()})")
+                    AppLog.i("CarPlayWireless: Wi-Fi Direct AP ready (ssid='${hotspotSsid.forLog()}', hasPass=${!hotspotPassphrase.isNullOrEmpty()})")
                 }
                 latch.countDown()
             }
@@ -546,7 +547,7 @@ class CarPlayWirelessManager(
                     hotspotSsid = existing.networkName
                     hotspotPassphrase = existing.passphrase
                     ownsP2pGroup = false
-                    AppLog.i("CarPlayWireless: reusing Wi-Fi Direct AP (ssid='${hotspotSsid}')")
+                    AppLog.i("CarPlayWireless: reusing Wi-Fi Direct AP (ssid='${hotspotSsid.forLog()}')")
                     latch.countDown()
                 } else {
                     ownsP2pGroup = true
@@ -563,7 +564,7 @@ class CarPlayWirelessManager(
                                                 hotspotFrequencyMhz = groupFrequencyOf(g)
                                                 hotspotSsid = g.networkName
                                                 hotspotPassphrase = g.passphrase
-                                                AppLog.i("CarPlayWireless: Wi-Fi Direct AP created (ssid='${hotspotSsid}', hasPass=${!hotspotPassphrase.isNullOrEmpty()})")
+                                                AppLog.i("CarPlayWireless: Wi-Fi Direct AP created (ssid='${hotspotSsid.forLog()}', hasPass=${!hotspotPassphrase.isNullOrEmpty()})")
                                                 latch.countDown()
                                             }
                                         }
@@ -661,7 +662,7 @@ class CarPlayWirelessManager(
             val info = runCatching { (appContext.getSystemService(Context.WIFI_SERVICE) as? WifiManager)?.connectionInfo }.getOrNull()
             channelOf(Build.VERSION.SDK_INT) { info?.frequency }
         } else 0
-        AppLog.i("CarPlayWireless: named network '${pick.ssid}' on ${pick.interfaceName} (${pick.ipv4}, ch=$channel)")
+        AppLog.i("CarPlayWireless: named network '${pick.ssid.forLog()}' on ${pick.interfaceName} (${pick.ipv4}, ch=$channel)")
         return WifiNetworkInfo(ipv4, listOf(pick.ipv4), pick.ssid, pick.passphrase, channel)
     }
 
@@ -935,7 +936,7 @@ class CarPlayWirelessManager(
         }
 
         private fun sendWifiInformation() {
-            AppLog.i("CarPlayWireless: sending WiFiInformation (ssid='${wifi.ssid}', ch=${wifi.channel})")
+            AppLog.i("CarPlayWireless: sending WiFiInformation (ssid='${wifi.ssid.forLog()}', ch=${wifi.channel})")
             sendFrame(Iap2Messages.wifiInformation(wifi.ssid, wifi.passphrase, wifi.channel))
         }
 
@@ -956,7 +957,7 @@ class CarPlayWirelessManager(
                 sourceVersion = "320.17",
                 channel = wifi.channel,
             )
-            AppLog.i("CarPlayWireless: sending wireless StartSession (${wifi.addresses.joinToString(",")}:$airPlayPort, ssid='${wifi.ssid}')")
+            AppLog.i("CarPlayWireless: sending wireless StartSession (${wifi.addresses.joinToString(",")}:$airPlayPort, ssid='${wifi.ssid.forLog()}')")
             sendFrame(msg.frame())
         }
 

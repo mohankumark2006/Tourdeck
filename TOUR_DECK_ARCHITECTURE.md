@@ -177,10 +177,10 @@ Mohan's decision; (3) a real Android 8 phone; (4) decide on 32-bit from the phon
 - New in the unified app: contacts, calls, notification access (for the song), location foreground service. Each is asked
   for on the screen that needs it.
 - `HomeActivity` can no longer be opened by other apps. The dashboard can, because it is the launcher.
-- The receiver's automation commands stay open to other apps, as before. They can start a session. Worth a decision.
+- Since batch 17 other apps and links cannot open or steer Self Auto. The whole list: [TOUR_DECK_SECURITY.md](TOUR_DECK_SECURITY.md).
 - Map, search and route requests go to OpenFreeMap, Photon and OSRM. Search sends the position rounded to about 1 km;
   a route needs the exact start.
-- No keys or passwords are in the repository.
+- No key or password of ours is in the repository. The public Android Auto certificate of Open Headunit is.
 
 ## Performance
 

@@ -1,7 +1,6 @@
 package app.tourdeck.main
 
 import android.content.Intent
-import android.net.Uri
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import app.tourdeck.App
@@ -17,9 +16,9 @@ import app.tourdeck.utils.Settings
 import org.json.JSONObject
 
 /**
- * Handles App Shortcuts and `tourdeck://` deep links, sharing every decision and action with
- * `AutomationReceiver`. It exists because those can only target an activity, and because the Self
- * Mode pre-launch below needs a foreground window. Prefer the receiver where either will do.
+ * Handles the shortcuts on the app's icon, sharing every decision and action with `AutomationReceiver`. It exists because
+ * those can only target an activity, and because the Self Mode pre-launch below needs a foreground window. No other app
+ * can open it.
  */
 class AutomationActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -28,39 +27,17 @@ class AutomationActivity : AppCompatActivity() {
         // Invisible activity
         window.setBackgroundDrawableResource(android.R.color.transparent)
 
-        val data = intent.data
-        AppLog.i("AutomationActivity: Received intent. Action: ${intent.action}, Data: $data")
-
-        val action = if (data?.scheme == "tourdeck") actionFor(data.host) else intent.action
-        if (action != null) {
-            runCommand(action, if (data?.scheme == "tourdeck") queryParameters(data) else emptyMap())
-        }
+        val action = intent.action
+        AppLog.i("AutomationActivity: $action")
+        if (action != null) runCommand(action)
 
         finish()
     }
 
-    /** `tourdeck://connect?ip=…`, `disconnect`, `exit`, `nightmode?state=…`. */
-    private fun actionFor(host: String?): String? = when (host) {
-        "connect" -> HeadUnitCommand.ACTION_CONNECT
-        "disconnect" -> HeadUnitCommand.ACTION_DISCONNECT
-        "exit" -> HeadUnitCommand.ACTION_STOP_SERVICE
-        "nightmode" -> HeadUnitCommand.ACTION_SET_NIGHT_MODE
-        else -> null
-    }
-
-    /**
-     * A deep link carries arguments as query parameters, not extras, so they go to [IntentExtras] as
-     * overrides. Passing all of them keeps this door accepting exactly what the receiver does.
-     */
-    private fun queryParameters(data: Uri): Map<String, String> =
-        data.queryParameterNames.mapNotNull { name ->
-            data.getQueryParameter(name)?.let { name to it }
-        }.toMap()
-
-    private fun runCommand(action: String, overrides: Map<String, String>) {
+    private fun runCommand(action: String) {
         val effects = AutomationCommandPolicy.effectsFor(
             action,
-            IntentExtras(intent, overrides),
+            IntentExtras(intent),
             AutomationCommandPolicy.State(
                 externalConfigAllowed = App.provide(this).settings.allowExternalConfiguration,
                 screenOffGranted = ScreenPower.hasLockGrant(this)

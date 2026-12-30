@@ -9,7 +9,7 @@ import android.net.Uri
 import android.provider.Settings
 
 /** What the user allows, and what is left to do after a no. */
-internal object Access {
+object Access {
     private fun prefs(context: Context) = context.getSharedPreferences("access", Context.MODE_PRIVATE)
 
     fun has(context: Context, permission: String) =

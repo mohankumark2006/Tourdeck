@@ -1,5 +1,6 @@
 package app.tourdeck.main
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.utils.bluetooth.BluetoothPeerDiscovery
 import android.content.Context
 import android.content.Intent
@@ -3359,7 +3360,7 @@ class HomeFragment : Fragment() {
             val endpoints = NearbyManager.discoveredEndpoints.value
             if (which < endpoints.size) {
                 val endpoint = endpoints[which]
-                AppLog.i("HomeFragment: Selected Nearby device: ${endpoint.name} (${endpoint.id})")
+                AppLog.i("HomeFragment: Selected Nearby device: ${endpoint.name.forLog()} (${endpoint.id})")
 
                 // Hand off to the auto-connect overlay so the user gets the same
                 // visual treatment as every other connection path. Pass the
@@ -3368,7 +3369,7 @@ class HomeFragment : Fragment() {
                 val statusText = getString(R.string.connecting_to_nearby, endpoint.name)
                 dialog.dismiss()
                 (requireActivity() as? MainActivity)?.beginAutoConnect(
-                    "manual Nearby select ${endpoint.name}",
+                    "manual Nearby select ${endpoint.name.forLog()}",
                     MainActivity.ConnectionUiMode.OVERLAY,
                     statusText
                 )

@@ -305,7 +305,9 @@ class NavTest {
 
     @Test fun theVoiceSaysEachTurnOnceAndIsSilentWhenMuted() {
         val said = mutableListOf<String>()
-        fun heard() = org.robolectric.shadows.ShadowLog.getLogsForTag("TourdeckVoice").map { it.msg }.also { said.clear(); said += it }
+        // What the speech service was given. It is no longer in the log: road names tell where somebody is.
+        fun heard() = shadowOf(org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance()).spokenTextList
+            .toList().also { said.clear(); said += it }
         org.robolectric.shadows.ShadowLog.clear()
         drive()
         org.robolectric.shadows.ShadowTextToSpeech.getLastTextToSpeechInstance()?.let { shadowOf(it).onInitListener.onInit(0) }
@@ -318,6 +320,7 @@ class NavTest {
         ride(12.009 to 77.001, 12.009 to 77.005, 12.009 to 77.0075, 12.009 to 77.0091)
         assertEquals(Nav.Phase.Arrived, Nav.phase)
         assertEquals("muted", 2, heard().size)
+        assertTrue(org.robolectric.shadows.ShadowLog.getLogs().none { "East Road" in it.msg })
         Nav.load(app)
         assertTrue("kept for the next start", Nav.muted)
         Nav.mute(app, false)

@@ -364,7 +364,7 @@ object BluetoothHelper {
             if (state != null) presenceReadable = true
             val classification = classifyDevice(device, pinFor(device, userMacs, provenMacs))
             AppLog.d(
-                "BluetoothHelper: driver candidate ${device.name} (${device.address}) -> " +
+                "BluetoothHelper: driver candidate ${device.name.forLog()} (${device.address}) -> " +
                     "${classification.verdict}, ${DriverCandidatePolicy.reasonText(classification, deviceClassOf(device))}"
             )
             DriverCandidate(device, classification, state == true)
@@ -374,7 +374,7 @@ object BluetoothHelper {
             "${all.count { it.verdict == verdict }} ${verdict.name.lowercase().replace('_', ' ')}"
         }
         val hidden = candidates.hidden.joinToString {
-            "${it.device.name} (${it.classification.reason.name.lowercase().replace('_', ' ')})"
+            "${it.device.name.forLog()} (${it.classification.reason.name.lowercase().replace('_', ' ')})"
         }
         val summary = "BluetoothHelper: driver candidates: $counts" +
             (if (hidden.isEmpty()) "" else " - hidden: $hidden") +

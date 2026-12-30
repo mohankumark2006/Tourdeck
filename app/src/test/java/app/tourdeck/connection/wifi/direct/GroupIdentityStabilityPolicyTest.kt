@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.direct
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.connection.wifi.MacAddressOrigin
 import app.tourdeck.connection.wifi.MacAddressPolicy
 import org.junit.Assert.assertEquals
@@ -114,7 +115,8 @@ class GroupIdentityStabilityPolicyTest {
         val v = assess(ssid = "DIRECT-zz-Android", previous = ObservedP2pGroup(name, a))
         assertEquals(GroupIdentityStability.UNPROVEN, v.stability)
         assertNull(v.remember)
-        assertTrue(v.reason.contains(name))
+        assertTrue(v.reason.contains(name.forLog()))
+        assertFalse("the name itself stays out of the log", v.reason.contains(name))
     }
 
     @Test

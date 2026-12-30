@@ -13,6 +13,7 @@ import app.tourdeck.contract.KeyIntent
 import app.tourdeck.input.LockedInputPolicy
 import app.tourdeck.input.ProjectionKeyPolicy
 import app.tourdeck.utils.AppLog
+import app.tourdeck.utils.CarUnit
 import app.tourdeck.utils.TsMainUiAudioChannel
 
 /**
@@ -90,6 +91,8 @@ class CarKeyBroadcastReceiver : BroadcastReceiver(), CarKeyReceiver {
 
     override val isSupported = true
     override val isSUNeeded = false
+
+    override fun isSupportedOn(context: Context) = CarUnit.isOne(context)
 
     override fun register(context: Context) {
         this.context = context

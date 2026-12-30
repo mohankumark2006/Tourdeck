@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the choices of the settings page go to the cloud. Trips with their routes, the odometer and fuel stay on this phone, as
+     the About page says, and so do hotspot passwords and the names of other phones. Moving straight from one phone
+     to the next takes the trips along; older Android cannot tell the two apart. -->
+<full-backup-content>
+    <include domain="sharedpref" path="tourdeck.xml" />
+    <include domain="sharedpref" path="trip.xml" requireFlags="deviceToDeviceTransfer" />
+    <include domain="database" path="." requireFlags="deviceToDeviceTransfer" />
+</full-backup-content>

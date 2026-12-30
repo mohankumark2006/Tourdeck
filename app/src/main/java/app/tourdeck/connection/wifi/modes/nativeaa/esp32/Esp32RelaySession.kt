@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.nativeaa.esp32
 
+import app.tourdeck.utils.forLog
 import android.content.Context
 import android.os.Build
 import android.os.Handler
@@ -375,7 +376,7 @@ object Esp32RelaySession {
             return@Runnable
         }
         noteWakeAttempt(completeNetwork = true, consumeStartBudget = true)
-        AppLog.i("ESP32 relay: one start for ${info.ssid} ${info.ipAddress}:${info.port}")
+        AppLog.i("ESP32 relay: one start for ${info.ssid.forLog()} ${info.ipAddress}:${info.port}")
         push(app, info, dial = true)
     }
 
@@ -399,7 +400,7 @@ object Esp32RelaySession {
 
     private fun push(app: Context, info: Esp32RelayProtocol.DisplayInfo, dial: Boolean) {
         val address = activeEsp32RelayAddress(app) ?: return
-        AppLog.i("ESP32 relay: sending Wi-Fi snapshot ${info.ssid} ${info.ipAddress}:${info.port} to $address" +
+        AppLog.i("ESP32 relay: sending Wi-Fi snapshot ${info.ssid.forLog()} ${info.ipAddress}:${info.port} to $address" +
             if (dial) "" else " without a new start")
         esp32RelayClient(app)?.prepare(
             address,

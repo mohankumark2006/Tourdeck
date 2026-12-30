@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Only the choices of the settings page go to the cloud. Trips with their routes, the odometer and fuel stay on this phone, as
+     the About page says, and so do hotspot passwords and the names of other phones. -->
+<full-backup-content>
+    <include domain="sharedpref" path="tourdeck.xml" />
+</full-backup-content>

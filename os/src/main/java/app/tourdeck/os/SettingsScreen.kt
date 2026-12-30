@@ -300,6 +300,7 @@ private enum class Allowed(val title: String, val why: String, val permission: S
     Location("Location", "speed, map, trips and weather", Manifest.permission.ACCESS_FINE_LOCATION),
     Notifications("Notifications", "the notice that a ride is recorded", "android.permission.POST_NOTIFICATIONS", Build.VERSION_CODES.TIRAMISU),
     Bluetooth("Nearby devices", "which Bluetooth device is connected", AndroidBluetooth.CONNECT, Build.VERSION_CODES.S),
+    Microphone("Microphone", "voice commands in Self Auto", Manifest.permission.RECORD_AUDIO),
     Calls("Phone", "a call on the dashboard", Manifest.permission.READ_PHONE_STATE),
     Contacts("Contacts", "names on the Phone page", Manifest.permission.READ_CONTACTS)
 }
@@ -321,7 +322,7 @@ private fun GeneralPage(looks: Int, onReset: () -> Unit) {
 @Composable
 private fun AboutPage(host: SettingsHost) {
     DeckInfoRow("TOUR DECK", host.version)
-    Note("No ads, no tracking and no account. Your settings, trips and odometer stay on this phone.")
+    Note("No ads, no tracking and no account. Your trips and odometer stay on this phone. Only these settings go into your own Android backup, if you use it.")
     Note(
         "What leaves the phone: a rounded place to the weather service, what you search for, and the start and end of a route " +
             "to their services, and the part of the map you look at."

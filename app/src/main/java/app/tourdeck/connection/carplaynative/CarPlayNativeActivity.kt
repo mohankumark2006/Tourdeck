@@ -257,7 +257,7 @@ class CarPlayNativeActivity : CarPlayScreenActivity() {
     override fun onResume() {
         super.onResume()
         if (!isKeyEventReceiverRegistered) {
-            ContextCompat.registerReceiver(this, keyEventReceiver, IntentFilters.keyEvent, ContextCompat.RECEIVER_EXPORTED)
+            ContextCompat.registerReceiver(this, keyEventReceiver, IntentFilters.keyEvent, ContextCompat.RECEIVER_NOT_EXPORTED)
             isKeyEventReceiverRegistered = true
         }
     }

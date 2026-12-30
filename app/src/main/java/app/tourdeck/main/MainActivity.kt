@@ -1,5 +1,7 @@
 package app.tourdeck.main
 
+import app.tourdeck.ConnectMode
+import app.tourdeck.os.Access
 import android.Manifest
 import android.animation.ObjectAnimator
 import android.animation.PropertyValuesHolder
@@ -1240,7 +1242,6 @@ class MainActivity : BaseActivity() {
             intent.removeExtra(EXTRA_SHOW_DRIVER_SELECTOR)
         }
 
-        val intentData = intent.data
         val intentAction = intent.action
 
         if (intentAction == "app.tourdeck.ACTION_EXIT") {
@@ -1254,8 +1255,7 @@ class MainActivity : BaseActivity() {
             return
         }
 
-        if (intentAction == AapService.ACTION_START_SELF_MODE ||
-           (intentData?.scheme == "tourdeck" && intentData.host == "selfmode")) {
+        if (intentAction == AapService.ACTION_START_SELF_MODE) {
             AppLog.i("MainActivity: Forced self-mode start requested")
             forceSelfModeLaunch()
         }
@@ -1285,46 +1285,11 @@ class MainActivity : BaseActivity() {
                 AppLog.i("MainActivity: Bluetooth auto-start: leaving Self Mode alone")
             }
         }
-
-        if (intent.action == Intent.ACTION_VIEW) {
-            if (intentData?.scheme == "tourdeck" && intentData.host == "connect") {
-                val ip = intentData.getQueryParameter("ip")
-                if (!ip.isNullOrEmpty()) {
-                    AppLog.i("Received connect intent for IP: $ip")
-                    ContextCompat.startForegroundService(this, Intent(this, AapService::class.java).apply {
-                        action = AapService.ACTION_CONNECT_SOCKET
-                    })
-                    lifecycleScope.launch(Dispatchers.IO) { App.provide(this@MainActivity).commManager.connect(ip, 5277, ConnectionPriorityPolicy.Tier.USER) }
-                } else {
-                    AppLog.i("Received connect intent without IP -> triggering last session auto-connect")
-                    val autoIntent = Intent(this, AapService::class.java).apply {
-                        action = AapService.ACTION_CHECK_USB
-                        putExtra(AapService.EXTRA_USER_REQUESTED, true)
-                    }
-                    ContextCompat.startForegroundService(this, autoIntent)
-                }
-            } else if (intentData?.scheme == "tourdeck" && intentData.host == "disconnect") {
-                AppLog.i("Received disconnect intent")
-                val stopIntent = Intent(this, AapService::class.java).apply {
-                    action = AapService.ACTION_DISCONNECT
-                }
-                ContextCompat.startForegroundService(this, stopIntent)
-            } else if (intentData?.scheme == "tourdeck" && intentData.host == "exit") {
-                AppLog.i("Received full exit intent via deep link")
-                serviceStartPending = false
-                val exitIntent = Intent(this, AapService::class.java).apply {
-                    action = AapService.ACTION_STOP_SERVICE
-                }
-                ContextCompat.startForegroundService(this, exitIntent)
-                finishAffinity()
-            }
-        }
     }
 
     private fun requestPermissions() {
         if (hasRequestedPermissionsThisSession) return
-        // Single source of truth: the same registry the wizard/Settings permissions screen use.
-        val permissionsToRequest = AppPermissions.missingNormalPermissions(this)
+        val permissionsToRequest = AppPermissions.toAsk(this, ConnectMode.current(this))
 
         if (permissionsToRequest.isNotEmpty()) {
             hasRequestedPermissionsThisSession = true
@@ -1347,6 +1312,7 @@ class MainActivity : BaseActivity() {
         super.onRequestPermissionsResult(requestCode, permissions, grantResults)
         if (requestCode == permissionRequestCode) {
             hasRequestedPermissionsThisSession = true
+            Access.onAnswer(this, permissions.indices.associate { permissions[it] to (grantResults[it] == PackageManager.PERMISSION_GRANTED) })
             AppLog.i("MainActivity: Permissions request completed.")
         }
     }

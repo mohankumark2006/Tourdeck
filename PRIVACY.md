@@ -25,7 +25,7 @@ The dashboard's own map, search and routes come from free public services, witho
 
 - **OpenFreeMap** delivers the map, so it sees which area is shown.
 - **Photon** (komoot) gets the words you search for and your position rounded to about 1 km.
-- **OSRM** gets the exact start and destination of a route when you ask for one, or when you leave the route. Then it also gets the direction you are moving in.
+- **OSRM** (a public demonstration server) gets the exact start and destination of a route when you ask for one, or when you leave the route. Then it also gets the direction you are moving in.
 - **MET Norway** (the Norwegian Meteorological Institute) gets your position rounded to about 1 km, for the weather on the dashboard, while the dashboard is on screen. It writes down the internet address (IP) of the phone together with that position and keeps these records in Norway. Photon gets the same rounded position to name the town. An approximate location permission is enough for both.
 - **A motorcycle route server**, only if whoever built the app has set one up, gets the same instead of OSRM for motorcycle routes.
 
@@ -42,7 +42,7 @@ Tourdeck requests specific system permissions exclusively to fulfill its core au
   - **No Recording or Storage:** Voice audio is streamed directly through the local protocol connection. Tourdeck **never** saves, records to disk, analyzes, or transmits audio data to any third-party or remote server.
 - **Location (`ACCESS_FINE_LOCATION`, `ACCESS_COARSE_LOCATION`):**
   - **Purpose:** If the "GPS for Navigation" setting is enabled, Tourdeck reads the vehicle/tablet hardware GPS fix and speed to pass it to Android Auto on your phone, providing more accurate navigation in tunnels or poor reception areas.
-  - **Background location (`ACCESS_BACKGROUND_LOCATION`, GitHub builds only):** Declared so that you can choose "Allow all the time" in the system's permission settings. Android 10 and newer otherwise give no location to a session that starts while Tourdeck is not on screen (auto-start at boot, automation). The app never asks for it by itself, and it is used for the same purpose only: passing the GPS fix to Android Auto during a session.
+  - **No background location:** the app cannot ask for "Allow all the time". A trip or a session goes on with the screen off only after you started it on screen, with Android's notice showing.
   - **Trip history:** While Android Auto is running, Tourdeck saves the route, stops, distance and driving time of your trips on your phone, so you can look at them later. We never receive them. You can delete any past trip in the app.
 - **Phone calls (`READ_PHONE_STATE`, `ANSWER_PHONE_CALLS`, `READ_CALL_LOG` in GitHub builds only, `READ_CONTACTS`, `CALL_PHONE`):**
   - **Purpose:** to show on the dashboard that a call comes in or is on, to answer, reject or end it when you tap the button, and to call a contact or number you choose. Each is asked for only on the Phone page.
@@ -66,7 +66,7 @@ Tourdeck requests specific system permissions exclusively to fulfill its core au
 
 ## 5. Data Security and Storage
 
-All application settings, display configurations, and user preferences are stored strictly locally on your device in private application storage (`SharedPreferences`). Trips and the fuel log are stored there too, in a database. The last weather forecast is kept there with its rounded position, and is left out of backups. Tourdeck never sends them to a server. If Android backup is turned on in your phone's settings, Android may include the app's data in your own Google backup. Uninstalling the app removes all stored configuration data immediately.
+All application settings, display configurations, and user preferences are stored strictly locally on your device in private application storage (`SharedPreferences`). Trips and the fuel log are stored there too, in a database. The last weather forecast is kept there with its rounded position, and is left out of backups. Tourdeck never sends them to a server. If Android backup is turned on in your phone's settings, your own Google backup gets only your choices from the settings page, not trips, routes, the odometer, fuel, hotspot passwords or the names of other devices. If you move straight from one phone to another, Android can take the trips along (Android 9 and newer). Uninstalling the app removes all stored configuration data immediately.
 
 ---
 

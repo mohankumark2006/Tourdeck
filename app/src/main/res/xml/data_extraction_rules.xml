@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- From Android 12 on. See backup_rules.xml. -->
+<data-extraction-rules>
+    <cloud-backup>
+        <include domain="sharedpref" path="tourdeck.xml" />
+    </cloud-backup>
+    <!-- Straight from the old phone to the new one. The answers to permission questions stay: the new phone has to ask itself. -->
+    <device-transfer>
+        <exclude domain="sharedpref" path="access.xml" />
+    </device-transfer>
+</data-extraction-rules>

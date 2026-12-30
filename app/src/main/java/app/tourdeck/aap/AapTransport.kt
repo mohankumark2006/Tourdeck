@@ -1760,7 +1760,7 @@ class AapTransport(
     internal fun videoDecoderHasSurface(): Boolean = videoDecoder.hasSurface()
 
     internal fun gainVideoFocus() {
-        context.sendBroadcast(ProjectionActivityRequest())
+        context.sendBroadcast(ProjectionActivityRequest().setPackage(context.packageName))
     }
 
     internal fun sendUnsolicitedAudioFocusLoss() {

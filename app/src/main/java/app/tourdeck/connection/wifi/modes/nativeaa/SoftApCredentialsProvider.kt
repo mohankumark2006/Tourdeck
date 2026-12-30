@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.nativeaa
 
+import app.tourdeck.utils.forLog
 import android.Manifest
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -479,7 +480,7 @@ class SoftApCredentialsProvider(
         val (ssid, psk) = SoftApCredentialsPolicy.resolve(manualSsid, manualPassphrase, systemConfig)
 
         if (psk.isEmpty()) {
-            AppLog.w("SoftApCredentials: No passphrase for '$ssid'. An open network will be refused by the phone; set one by hand if this fails.")
+            AppLog.w("SoftApCredentials: No passphrase for '${ssid.forLog()}'. An open network will be refused by the phone; set one by hand if this fails.")
         }
 
         val apState = SoftApStateReader.read(context)
@@ -523,7 +524,7 @@ class SoftApCredentialsProvider(
             AppLog.w("SoftApCredentials: no source named an address for ${iface.name} - not sysfs, not the interface itself, and not its IPv6 link-local; the credentials will go out without one.")
         }
 
-        AppLog.i("SoftApCredentials: SUCCESS - Providing credentials from ${iface.name}: SSID=$ssid, IP=$ip, BSSID=${bssid.ifEmpty { "<none>" }}")
+        AppLog.i("SoftApCredentials: SUCCESS - Providing credentials from ${iface.name}: SSID=${ssid.forLog()}, IP=$ip, BSSID=${bssid.ifEmpty { "<none>" }}")
         // Our own listener, not the phone — same reasoning as WifiDirectManager's delivery.
         ConnectionStageTracker.report(ConnectionStage.CREATING_NETWORK)
         // The record is what this hardware did, and only the device naming its own access point

@@ -24,7 +24,7 @@
     <string name="td_exit">Exit</string>
 
     <string name="td_safety_title">Before you drive</string>
-    <string name="td_safety_detail">Set your route and music before you move. While driving, use your voice and keep your eyes on the road. Only touch the screen when you have stopped.</string>
+    <string name="td_safety_detail">Set your route and music before you move. While driving, use your voice and keep your eyes on the road. Only touch the screen when you have stopped.\n\nAndroid may now ask for three things: the microphone for your voice commands, the location for directions, and a notice while Self Auto runs. It also works without them, with less.</string>
     <string name="td_safety_action">I understand</string>
     <string name="td_ready_title">Ready to go</string>
     <string name="td_ready_detail">Android Auto opens on this phone\'s own screen.</string>
@@ -48,7 +48,7 @@
     <string name="td_usb_detail">Plug the other phone into this one with a USB data cable. Its Android Auto shows here.</string>
     <string name="td_usb_action">Connect by USB</string>
     <string name="td_wireless_title">Use another phone wirelessly</string>
-    <string name="td_wireless_detail">Turn on Bluetooth and Wi-Fi on both phones. The other phone\'s Android Auto shows here.</string>
+    <string name="td_wireless_detail">Turn on Bluetooth and Wi-Fi on both phones. The other phone\'s Android Auto shows here. Android asks once for nearby devices, to find that phone.</string>
     <string name="td_wireless_action">Connect wirelessly</string>
 
     <string name="td_modes">Android Auto from</string>

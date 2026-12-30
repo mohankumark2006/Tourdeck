@@ -1,5 +1,6 @@
 package app.tourdeck.app
 
+import app.tourdeck.utils.forLog
 import android.bluetooth.BluetoothDevice
 import android.content.BroadcastReceiver
 import android.content.Context
@@ -66,7 +67,7 @@ class AutoStartReceiver : BroadcastReceiver() {
                 intent.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE)
             }
 
-            AppLog.i("BT Device connected: ${device?.name} (${device?.address})")
+            AppLog.i("BT Device connected: ${device?.name.forLog()} (${device?.address})")
 
             if (device != null && targetMacs.contains(device.address)) {
                 AppLog.i("MATCH! Starting AapService via Bluetooth Auto-start...")

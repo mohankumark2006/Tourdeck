@@ -1,5 +1,6 @@
 package app.tourdeck.app
 
+import app.tourdeck.utils.forLog
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -65,7 +66,7 @@ class WifiAutoStartReceiver : BroadcastReceiver() {
                 return
             }
 
-            AppLog.d("WifiAutoStartReceiver: Checking WiFi: $currentSsid (Target: $targetSsid)")
+            AppLog.d("WifiAutoStartReceiver: Checking WiFi: ${currentSsid.forLog()} (Target: ${targetSsid.forLog()})")
 
             if (currentSsid.equals(targetSsid, ignoreCase = true)) {
                 AppLog.i("WifiAutoStartReceiver: MATCH! Starting AapService via WiFi Auto-start...")

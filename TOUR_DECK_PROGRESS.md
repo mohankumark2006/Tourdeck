@@ -1,8 +1,32 @@
 # TOUR DECK progress
 
-## Batch 16: Android 8 to the newest — built and checked on the emulator, waiting for approval
+## Batch 17: permissions and security — built and checked on the emulator, waiting for approval
 
-30 December 2026, branch `b16/android-compatibility`, made from `b15/settings-customization` at `87aacae`. Batch 17 has not been started.
+30 December 2026, branch `b17/permissions-security`, made from `b16/android-compatibility` at `551bbbd`. Batch 18 has not been started.
+Findings, changes, permissions, open doors, remaining risks: [TOUR_DECK_SECURITY.md](TOUR_DECK_SECURITY.md)
+
+No critical finding, one high, eight medium, five low. The high one: a web page or another app could choose whom Self Auto connects to.
+Closed. Seven permissions are gone, the questions come one by one where they are needed, the log no longer holds names, addresses,
+street names or positions, and trips no longer go to the cloud backup. The connection code for USB and wireless was not changed.
+No new library.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 41,844,694 bytes (41,855,021 before), debug 60,763,598 |
+| Receiver tests | 7,772 run, the same 14 fail as in the untouched original, 2 skipped (7,750 before) |
+| Dashboard tests | 1,298, none fails, 11 skipped (1,286 before) |
+| Lint | no new issue |
+| Android 13 emulator, release build | outside starts, links and commands refused; Self Auto, screen-off trip, shortcut and lost permissions work; no crash |
+
+In the last full run a fifteenth receiver test failed, because it wanted a network name in the log text. Only that test was changed
+afterwards, and its class passes. Three more tests were changed for the same kind of reason: they had checked the open doors and the
+private log lines.
+
+Not tested: any real phone, USB, wireless, car units, a real cloud backup. This was no professional penetration test.
+
+## Batch 16: Android 8 to the newest — approved and on GitHub
+
+30 December 2026, branch `b16/android-compatibility`, made from `b15/settings-customization` at `87aacae`.
 Every version, how it was checked, permissions, limits: [TOUR_DECK_ANDROID_COMPATIBILITY.md](TOUR_DECK_ANDROID_COMPATIBILITY.md)
 
 Five faults were found and mended:

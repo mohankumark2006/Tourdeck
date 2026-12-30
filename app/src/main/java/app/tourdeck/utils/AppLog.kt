@@ -270,7 +270,8 @@ object AppLog {
         }
     }
 
-    private fun log(priority: Int, msg: String) {
+    private fun log(priority: Int, line: String) {
+        val msg = LogPrivacy.hideAddresses(line)
         ringBuffer.record(priorityChar(priority), TAG, msg)
         LOGGER.println(priority, TAG, msg)
     }
@@ -297,7 +298,7 @@ object AppLog {
      */
     private fun loge(message: String, tr: Throwable?) {
         val trace = if (tr != null) Log.getStackTraceString(tr) else ""
-        val full = if (trace.isEmpty()) message else "$message\n$trace"
+        val full = LogPrivacy.hideAddresses(if (trace.isEmpty()) message else "$message\n$trace")
         ringBuffer.record("E", TAG, full)
         LOGGER.println(Log.ERROR, TAG, full)
     }

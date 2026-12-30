@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.direct
 
+import app.tourdeck.utils.forLog
 import android.annotation.SuppressLint
 import android.content.BroadcastReceiver
 import android.content.ComponentName
@@ -1428,7 +1429,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
             // for 5180 is the whole failure this setting exists for, and one line has to answer it.
             val requestedLabel =
                 if (nativeRequestedFrequency > 0) ", $nativeRequestedFrequency MHz was asked for" else ""
-            AppLog.i("WifiDirectManager: onGroupInfoAvailable: SSID: $ssid, BSSID: $bssid (source=$bssidSource), GO: $isOwner, IFACE: ${iface ?: "null"}, Freq: $frequency MHz ($band$channelLabel)$requestedLabel")
+            AppLog.i("WifiDirectManager: onGroupInfoAvailable: SSID: ${ssid.forLog()}, BSSID: $bssid (source=$bssidSource), GO: $isOwner, IFACE: ${iface ?: "null"}, Freq: $frequency MHz ($band$channelLabel)$requestedLabel")
 
             if (isNativeAaMode() && isOwner) {
                 // The group answered, so a refresh landing now may hand it out rather than wait.
@@ -1454,7 +1455,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                     if (ssid != lastIdentityReportSsid) {
                         lastIdentityReportSsid = ssid
                         AppLog.i(
-                            "WifiDirectManager: group identity ssid=$ssid bssid=$bssid is being retired: " +
+                            "WifiDirectManager: group identity ssid=${ssid.forLog()} bssid=$bssid is being retired: " +
                                 "the WPP endpoint is withheld, and a phone that dials the one it stored is rejected."
                         )
                     }
@@ -1591,7 +1592,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                         val finalIp = GroupIpResolutionPolicy.resolve(ip, isOwner)
                         if (deliveryEpoch != credentialsEpoch) {
                             AppLog.i(
-                                "WifiDirectManager: not delivering credentials for $ssid - that group was " +
+                                "WifiDirectManager: not delivering credentials for ${ssid.forLog()} - that group was " +
                                     "replaced while this was waiting for an IP, and the phone must not be " +
                                     "sent a network that no longer exists."
                             )
@@ -1600,7 +1601,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                                 if (isNativeAaMode() && isOwner) {
                                     gradeGroupAddress(ssid, psk, ip, deliveryEpoch, deliveryStability, deliveryOrigin)
                                 } else deliveryStability
-                            AppLog.i("WifiDirectManager: SUCCESS - Providing credentials to listener. SSID=$ssid, IP=$finalIp, BSSID=$bssid, identity stable=${GroupIdentityStabilityPolicy.label(deliveredStability)}")
+                            AppLog.i("WifiDirectManager: SUCCESS - Providing credentials to listener. SSID=${ssid.forLog()}, IP=$finalIp, BSSID=$bssid, identity stable=${GroupIdentityStabilityPolicy.label(deliveredStability)}")
                             // Our own listener, not the phone, and it fires three or four times
                             // per group — so it stays on the network step and re-reports as a no-op.
                             ConnectionStageTracker.report(ConnectionStage.CREATING_NETWORK)
@@ -1785,7 +1786,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
                 if (iface.isNullOrEmpty()) continue
                 val mac = InterfaceMacReader.fromIpv6LinkLocal(iface, P2pInterfaceNamePolicy::canCarryGroupAddress)
                 if (mac != null) {
-                    AppLog.i("WifiDirectManager: the address of $ssid became readable on $iface after ${second}s ($mac); asking for group info again so it is graded and sent.")
+                    AppLog.i("WifiDirectManager: the address of ${ssid.forLog()} became readable on $iface after ${second}s ($mac); asking for group info again so it is graded and sent.")
                     handler.post {
                         if (epoch != credentialsEpoch) return@post
                         channel?.let { ch -> manager?.requestGroupInfo(ch, this) }
@@ -1795,7 +1796,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
             }
             if (epoch == credentialsEpoch) {
                 AppLog.w(
-                    "WifiDirectManager: could not recover the address of $ssid: " +
+                    "WifiDirectManager: could not recover the address of ${ssid.forLog()}: " +
                         "${InterfaceMacReader.describeIpv6LinkLocal(iface)}. " +
                         "Set the static BSSID under Wireless connection in Settings on this firmware."
                 )
@@ -3176,7 +3177,7 @@ class WifiDirectManager(private val context: Context) : WifiP2pManager.Connectio
         if (message == lastNativeGroupStatusMessage) return
 
         lastNativeGroupStatusMessage = message
-        AppLog.i("WifiDirectManager: $message, SSID=$ssid")
+        AppLog.i("WifiDirectManager: $message, SSID=${ssid.forLog()}")
         // The pill's third line, in place of a toast that covered the pill on every bring-up.
         val note =
             if (WifiP2pChannelPolicy.isClientUnfriendly(frequency)) ConnectionNetworkDetail.Note.CLIENT_UNFRIENDLY_CHANNEL

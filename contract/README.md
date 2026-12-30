@@ -1,5 +1,10 @@
 # Automating Tourdeck
 
+> **Closed since batch 17.** Other apps, `adb` without root and `tourdeck://` links can no longer send these commands, and
+> the session broadcast is not sent. Whoever could send `ACTION_CONNECT` also chose who gets the position and the microphone
+> of the phone. The commands still work from inside the app, and the shortcuts on its icon use them. This page describes what
+> is there, should the owner decide to open it again behind a switch. See `TOUR_DECK_SECURITY.md`.
+
 Tourdeck can be driven from Tasker, MacroDroid, a launcher shortcut or `adb`, and it reports
 what the projection session is doing so a macro can react to it.
 

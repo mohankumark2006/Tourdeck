@@ -10,7 +10,6 @@ import android.os.Bundle
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
-import android.util.Log
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableDoubleStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -358,7 +357,6 @@ private object Voice {
             return
         }
         if (Nav.muted) return
-        Log.d("TourdeckVoice", text)
         // During a call Android says no. The next turn is on the screen all the same.
         val wish = ask(DeckSettings.voiceOverMusic.value)
         if (audio?.requestAudioFocus(wish) != AudioManager.AUDIOFOCUS_REQUEST_GRANTED) return

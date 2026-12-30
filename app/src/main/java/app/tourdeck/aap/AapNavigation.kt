@@ -60,7 +60,7 @@ internal class AapNavigation(
                     snapshot.nextTurnDetail = AapNavigationHelper.TimedMessage(detail, helper.nowElapsedRealtimeMs())
                     AppLog.d(
                         "Nav: NextTurnDetail " +
-                            "road='${detail.road}' " +
+                            "hasRoad=${detail.road.isNotEmpty()} " +
                             "hasNextTurn=${detail.hasNextTurn()} nextTurn=${if (detail.hasNextTurn()) detail.nextTurn else "(none)"} " +
                             "hasSide=${detail.hasSide()} side=${if (detail.hasSide()) detail.side else "(none)"} " +
                             "hasTurnNumber=${detail.hasTurnNumber()} turnNumber=${if (detail.hasTurnNumber()) detail.turnNumber else "(none)"} " +
@@ -108,7 +108,7 @@ internal class AapNavigation(
                     AppLog.d(
                         "Nav: NavigationState " +
                             "steps=${state.stepsCount} destinations=${state.destinationsCount} " +
-                            "maneuverRoad=${NavigationRoadPolicy.maneuverRoad(state, null) ?: "(none)"} " +
+                            "hasRoad=${NavigationRoadPolicy.maneuverRoad(state, null) != null} " +
                             "hasFirstManeuver=${firstManeuver != null} " +
                             "firstManeuverType=${firstManeuver?.takeIf { it.hasType() }?.type ?: "(none)"} " +
                             "hasRoundaboutExitNumber=${firstManeuver?.hasRoundaboutExitNumber() == true} " +

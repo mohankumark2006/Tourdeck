@@ -76,6 +76,7 @@ import app.tourdeck.connection.wifi.modes.nativeaa.zbt.ZbtDaemonReachability
 import app.tourdeck.connection.wifi.modes.nativeaa.suding.SudingProbe
 import app.tourdeck.connection.wifi.modes.nativeaa.zjsocket.ZjSocketProbe
 import app.tourdeck.utils.AppLog
+import app.tourdeck.utils.CarUnit
 import app.tourdeck.utils.AppPermissions
 import app.tourdeck.utils.BluetoothAddressSeedPolicy
 import app.tourdeck.utils.CarLauncherManager
@@ -1668,7 +1669,8 @@ class AapService : Service() {
             if (projectingSinceMs == 0L) 0L else SystemClock.elapsedRealtime() - projectingSinceMs
         AppLog.i("AapService: session state $state${if (reason.isEmpty()) "" else " ($reason)"}")
         try {
-            sendBroadcast(SessionStateIntent(state, transport, reason, uptime))
+            // Only for tools the owner has let in; nobody else needs to know when this phone is on a ride.
+            if (App.provide(this).settings.allowExternalConfiguration) sendBroadcast(SessionStateIntent(state, transport, reason, uptime))
         } catch (e: Exception) {
             AppLog.w("AapService: could not broadcast session state: ${e.message}")
         }
@@ -2906,12 +2908,16 @@ class AapService : Service() {
         // Unlike manifest-registered receivers, runtime receivers bypass the
         // Android 8+ implicit broadcast restriction. This is the primary mechanism
         // that makes steering wheel media buttons work on China headunits.
-        ContextCompat.registerReceiver(
-            this, mediaButtonReceiver,
-            IntentFilter(Intent.ACTION_MEDIA_BUTTON),
-            ContextCompat.RECEIVER_EXPORTED
-        )
-        AppLog.i("Registered runtime MEDIA_BUTTON receiver")
+        // On a phone the media session gets them, and only another app could send this.
+        val carUnit = CarUnit.isOne(this)
+        if (carUnit) {
+            ContextCompat.registerReceiver(
+                this, mediaButtonReceiver,
+                IntentFilter(Intent.ACTION_MEDIA_BUTTON),
+                ContextCompat.RECEIVER_EXPORTED
+            )
+            AppLog.i("Registered runtime MEDIA_BUTTON receiver")
+        }
 
         // WiFi Auto-start: Dynamic registration for reliability on Android 8+
         wifiAutoStartReceiver = WifiAutoStartReceiver()
@@ -2952,28 +2958,31 @@ class AapService : Service() {
             // Standard boot (dynamic duplicate — BootCompleteReceiver handles manifest side)
             addAction(Intent.ACTION_BOOT_COMPLETED)
             addAction(Intent.ACTION_LOCKED_BOOT_COMPLETED)
-            // Quick boot variants
-            addAction("android.intent.action.QUICKBOOT_POWERON")
-            addAction("com.htc.intent.action.QUICKBOOT_POWERON")
-            // MediaTek IPO (Instant Power On)
-            addAction("com.mediatek.intent.action.QUICKBOOT_POWERON")
-            addAction("com.mediatek.intent.action.BOOT_IPO")
-            // FYT / GLSX head units (ACC ignition wake)
-            addAction("com.fyt.boot.ACCON")
-            addAction("com.glsx.boot.ACCON")
-            addAction("android.intent.action.ACTION_MT_COMMAND_SLEEP_OUT")
-            // Microntek / MTCD / PX3 head units (ACC wake)
-            addAction("com.cayboy.action.ACC_ON")
-            addAction("com.carboy.action.ACC_ON")
-            // XYAuto head units (ACC wake). Sent without the background flag, so only this
-            // runtime receiver can hear it, and only in a process that survived the sleep.
-            addAction("xy.android.acc.on")
-            // Autochips / MediaTek QuickBoot units (ACC wake)
-            addAction("autochips.intent.action.QB_POWERON")
-            // The counterparts: the car being switched off. On FYT units Android then deep-sleeps,
-            // which is exactly when a session would otherwise vanish without closing. See
-            // LinkLossTeardownPolicy.
-            ACC_OFF_ACTIONS.forEach { addAction(it) }
+            // From here on only car units: any app can send these, and they can end a session.
+            if (carUnit) {
+                // Quick boot variants
+                addAction("android.intent.action.QUICKBOOT_POWERON")
+                addAction("com.htc.intent.action.QUICKBOOT_POWERON")
+                // MediaTek IPO (Instant Power On)
+                addAction("com.mediatek.intent.action.QUICKBOOT_POWERON")
+                addAction("com.mediatek.intent.action.BOOT_IPO")
+                // FYT / GLSX head units (ACC ignition wake)
+                addAction("com.fyt.boot.ACCON")
+                addAction("com.glsx.boot.ACCON")
+                addAction("android.intent.action.ACTION_MT_COMMAND_SLEEP_OUT")
+                // Microntek / MTCD / PX3 head units (ACC wake)
+                addAction("com.cayboy.action.ACC_ON")
+                addAction("com.carboy.action.ACC_ON")
+                // XYAuto head units (ACC wake). Sent without the background flag, so only this
+                // runtime receiver can hear it, and only in a process that survived the sleep.
+                addAction("xy.android.acc.on")
+                // Autochips / MediaTek QuickBoot units (ACC wake)
+                addAction("autochips.intent.action.QB_POWERON")
+                // The counterparts: the car being switched off. On FYT units Android then deep-sleeps,
+                // which is exactly when a session would otherwise vanish without closing. See
+                // LinkLossTeardownPolicy.
+                ACC_OFF_ACTIONS.forEach { addAction(it) }
+            }
         }
         ContextCompat.registerReceiver(
             this, wakeDetectReceiver,

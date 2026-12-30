@@ -57,9 +57,8 @@ Self Auto needs Google's Android Auto app, so its connection is only known from 
 | Call log | 9+, only in the GitHub edition | the number of a caller; before 9 the phone permission is enough | "Incoming call" without a number |
 | Contacts | all | names | numbers only |
 | Notification access | all | song and music buttons | no song |
-| Background location | 10+, only in the GitHub edition, never asked for | a Self Auto session that starts without a screen | GPS in that session only |
 
-Batch 16 added no permission.
+Batch 16 added no permission. Batch 17 removed seven: [TOUR_DECK_SECURITY.md](TOUR_DECK_SECURITY.md).
 
 ## What Android does differently
 

@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.nativeaa
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.R
 import app.tourdeck.app.BtAutoDisconnectPolicy
 import app.tourdeck.connection.wifi.modes.nativeaa.hct.HctWppOwner
@@ -1114,7 +1115,7 @@ class NativeAaHandshakeManager(
         bssid: String,
         identity: GroupIdentityStability,
     ) {
-        AppLog.i("NativeAA: Credentials updated. SSID=$ssid, IP=$ip, BSSID=$bssid, identity stable=${GroupIdentityStabilityPolicy.label(identity)}")
+        AppLog.i("NativeAA: Credentials updated. SSID=${ssid.forLog()}, IP=$ip, BSSID=$bssid, identity stable=${GroupIdentityStabilityPolicy.label(identity)}")
         credentialStore.publish(NativeNetworkCredentials(ssid, psk, ip, bssid, identity))
         earlyWakeSpent = false
     }
@@ -1573,9 +1574,9 @@ class NativeAaHandshakeManager(
                         // first attempt is announced; refuseAtGate counts and restates the repeats.
                         if (!remoteAddress.equals(lastRefusedMac, ignoreCase = true) && !listHold.get().waits(remoteAddress)) {
                             if (serviceName == null) {
-                                AppLog.i("NativeAA: Connection accepted from ${socket.remoteDevice.name} ($remoteAddress) on local radio [$radioName]")
+                                AppLog.i("NativeAA: Connection accepted from ${socket.remoteDevice.name.forLog()} ($remoteAddress) on local radio [$radioName]")
                             } else {
-                                AppLog.i("NativeAA: Connection accepted (secondary radio '$serviceName' [$radioName]) from ${socket.remoteDevice.name} ($remoteAddress)")
+                                AppLog.i("NativeAA: Connection accepted (secondary radio '$serviceName' [$radioName]) from ${socket.remoteDevice.name.forLog()} ($remoteAddress)")
                             }
                         }
                         if (admissionFor(remoteAddress, SystemClock.elapsedRealtime()) == NativeDriverSelectionPolicy.Admission.HOLD) {
@@ -2000,7 +2001,7 @@ class NativeAaHandshakeManager(
      */
     private fun logHfpAccept(socket: BluetoothSocket, radio: String) {
         val device = socket.remoteDevice
-        AppLog.i("NativeAA: HFP connection accepted from ${device.name ?: "unnamed"} (${device.address}) " +
+        AppLog.i("NativeAA: HFP connection accepted from ${device.name.forLog()} (${device.address}) " +
             "on radio [$radio] — the phone's hands-free link now terminates in this app, " +
             "which cannot carry call audio. If calls are not heard on this unit, look here first.")
     }
@@ -2176,7 +2177,7 @@ class NativeAaHandshakeManager(
     /** "name (mac)" for a log line; the name is blank when the adapter does not know the address. */
     private fun deviceLabel(mac: String): String {
         val name = try { BluetoothHelper.getBluetoothAdapter(context)?.getRemoteDevice(mac)?.name } catch (_: Exception) { null }
-        return "${name ?: "unnamed"} ($mac)"
+        return "${name.forLog()} ($mac)"
     }
 
     /** The wake plan for this moment; an explicit pick heads it while it stands. */
@@ -2240,7 +2241,7 @@ class NativeAaHandshakeManager(
             "this head unit already holds a Bluetooth hands-free link to it, which a poke would take " +
                 "over and leave disconnected. Waiting for the phone to start Android Auto itself."
         }
-        val message = "NativeAA: Not poking ${device.name ?: "unnamed"} (${device.address}) — $why"
+        val message = "NativeAA: Not poking ${device.name.forLog()} (${device.address}) — $why"
         if (!device.address.equals(handsFreeSkipLoggedFor, ignoreCase = true)) {
             handsFreeSkipLoggedFor = device.address
             AppLog.i(message)
@@ -2289,7 +2290,7 @@ class NativeAaHandshakeManager(
         escalatedWakes++
         lastEscalatedWakeAt = now
         AppLog.i(
-            "NativeAA: waking ${device.name ?: "unnamed"} (${device.address}) despite the hands-free " +
+            "NativeAA: waking ${device.name.forLog()} (${device.address}) despite the hands-free " +
                 "link — it has not started Android Auto in ${(now - standDownSince) / 1000}s, and a " +
                 "link that never changes raises no event for the phone to notice. Wake " +
                 "$escalatedWakes of ${HandsFreeWakeEscalationPolicy.MAX_ESCALATED_WAKES}; " +
@@ -2387,7 +2388,7 @@ class NativeAaHandshakeManager(
         settings.nativeAaLastRadioCycleAtMs = System.currentTimeMillis()
         val verdict = BluetoothRadioCyclePolicy.Verdict.of(settings.nativeAaRadioCycleVerdict)
         AppLog.i(
-            "NativeAA: cycling this unit's Bluetooth to wake ${device.name ?: "unnamed"} " +
+            "NativeAA: cycling this unit's Bluetooth to wake ${device.name.forLog()} " +
                 "(${device.address}) — it has not started Android Auto in " +
                 "${(now - standDownSince) / 1000}s, and a hands-free link that never changes raises " +
                 "no event for the phone to notice. A poke would take that link and keep it; this " +
@@ -2594,13 +2595,13 @@ class NativeAaHandshakeManager(
             when (PokeOverlapPolicy.step(pokeConnectingTo, device.address, waitedMs)) {
                 PokeOverlapPolicy.Step.PROCEED -> return true
                 PokeOverlapPolicy.Step.ABANDON -> {
-                    AppLog.i("NativeAA: another poke has been connecting to ${device.name} for " +
+                    AppLog.i("NativeAA: another poke has been connecting to ${device.name.forLog()} for " +
                         "${waitedMs}ms — not opening a second socket to it.")
                     return false
                 }
                 PokeOverlapPolicy.Step.WAIT -> {
                     if (waitedMs == 0L) {
-                        AppLog.i("NativeAA: another poke is already connecting to ${device.name} — " +
+                        AppLog.i("NativeAA: another poke is already connecting to ${device.name.forLog()} — " +
                             "waiting for it rather than opening a second socket.")
                     }
                     delay(PokeOverlapPolicy.POLL_MS)
@@ -2611,7 +2612,7 @@ class NativeAaHandshakeManager(
         // Falling out of the loop means isRunning went false, which used to return here in silence -
         // so a "Wake this device" a user pressed left no line at all saying why nothing happened.
         AppLog.i(
-            "NativeAA: not waking ${device.name} — " +
+            "NativeAA: not waking ${device.name.forLog()} — " +
                 (pokeNotReadyReason() ?: "the handshake servers stopped while the poke was waiting")
         )
         return false
@@ -2701,7 +2702,7 @@ class NativeAaHandshakeManager(
                     deadLinkBlockedLoggedFor = device.address
                     AppLog.i(
                         "NativeAA: ${deadLinkFailures[device.address] ?: 0} failed pokes at " +
-                            "${device.name ?: "unnamed"} (${device.address}) over " +
+                            "${device.name.forLog()} (${device.address}) over " +
                             "${(now - firstFailure) / 1000}s earn a radio cycle, but " +
                             "${radioCycleBlocker(device, decision.reason, firstFailure, now)} " +
                             "refuses it."
@@ -2727,7 +2728,7 @@ class NativeAaHandshakeManager(
             } else {
                 ""
             }
-            AppLog.i("NativeAA: poking ${device.name ?: "unnamed"} (${device.address}) " +
+            AppLog.i("NativeAA: poking ${device.name.forLog()} (${device.address}) " +
                 "with a hands-free link up: $why.$cost")
         }
         handsFreeSkipLoggedFor = null
@@ -2735,7 +2736,7 @@ class NativeAaHandshakeManager(
         // connect() against an unpaired device makes the OS solicit pairing as a side effect, and
         // the user meant "wake my phone", not "ask to pair with it again".
         if (!BluetoothWakePolicy.mayPoke(bondReadingFor(device))) {
-            AppLog.w("NativeAA: Not poking ${device.name ?: "unnamed"} (${device.address}) — it is not " +
+            AppLog.w("NativeAA: Not poking ${device.name.forLog()} (${device.address}) — it is not " +
                 "currently paired with this head unit, and connecting to an unpaired device would " +
                 "ask the user to pair rather than wake anything.")
             return BluetoothWakePolicy.WakeOutcome.NOT_PAIRED
@@ -2757,7 +2758,7 @@ class NativeAaHandshakeManager(
                     socket = device.createRfcommSocketToServiceRecord(uuid)
                     pokeSocketInFlight.set(socket)
                     currentCoroutineContext().ensureActive()
-                    AppLog.i("NativeAA: Calling socket.connect() for ${device.name} via $profile ($uuid)...")
+                    AppLog.i("NativeAA: Calling socket.connect() for ${device.name.forLog()} via $profile ($uuid)...")
                     pokeConnectingTo = device.address
                     socket.connect()
                     // A cancel that closed the socket can still let connect() return: stop before the hold.
@@ -2771,7 +2772,7 @@ class NativeAaHandshakeManager(
                     clearDeadLinkRecord(device.address)
                     // Named, not just the UUID: which record we ended up on is the first thing to
                     // check when a reporter's calls come out of the phone instead of the car.
-                    AppLog.i("NativeAA: Successfully poked ${device.name} via $profile. Holding ${holdMs}ms...")
+                    AppLog.i("NativeAA: Successfully poked ${device.name.forLog()} via $profile. Holding ${holdMs}ms...")
                     // Counted before the hold, so a poke that is cancelled mid-hold still counts:
                     // the phone answered, which is the whole point of the count.
                     pokesSinceLastAccept++
@@ -2794,7 +2795,7 @@ class NativeAaHandshakeManager(
                     if (cancelled) {
                         logCancelled()
                     } else {
-                        AppLog.i("NativeAA: Poke via $profile to ${device.name ?: "unnamed"} (${device.address}) failed: ${e.message}")
+                        AppLog.i("NativeAA: Poke via $profile to ${device.name.forLog()} (${device.address}) failed: ${e.message}")
                     }
                     if (DeadLinkRecoveryPolicy.countsPokeFailure(cancelled)) noteDeadLinkFailure(device.address)
                     if (cancelled) throw CancellationException("the wake was cancelled")
@@ -2898,7 +2899,7 @@ class NativeAaHandshakeManager(
         }
         if (HandsFreeRefusalPolicy.refused(stage, linkAfterProbe)) {
             AppLog.w(
-                "NativeAA: ${device.name ?: "unnamed"} (${device.address}) took the hands-free " +
+                "NativeAA: ${device.name.forLog()} (${device.address}) took the hands-free " +
                     "connection and dropped its whole link at once, so it is refusing another Bluetooth " +
                     "audio device. Phones hold two at a time, and the car's own Bluetooth plus earbuds " +
                     "or a headset fill them: disconnect one and this unit connects by itself."
@@ -2909,7 +2910,7 @@ class NativeAaHandshakeManager(
         }
         HfpServiceRecordPolicy.standInRefusalReason(initiated = true, stage = stage)?.let { why ->
             AppLog.i(
-                "NativeAA: the hands-free connection to ${device.name ?: "unnamed"} " +
+                "NativeAA: the hands-free connection to ${device.name.forLog()} " +
                     "(${device.address}) did not complete in ${holdMs}ms: $why. Android Auto will " +
                     "not start wireless setup without one."
             )
@@ -3245,7 +3246,7 @@ class NativeAaHandshakeManager(
                     val cycleQuietUntil = radioCycleQuietUntil[device.address] ?: 0L
                     if (cycleQuietUntil > SystemClock.elapsedRealtime()) {
                         val leftMs = cycleQuietUntil - SystemClock.elapsedRealtime()
-                        AppLog.i("NativeAA: leaving ${device.name ?: "unnamed"} (${device.address}) " +
+                        AppLog.i("NativeAA: leaving ${device.name.forLog()} (${device.address}) " +
                             "unpoked for another ${leftMs / 1000}s after cycling this unit's " +
                             "Bluetooth, so the phone can act on the connection it just saw.")
                         continue
@@ -3255,7 +3256,7 @@ class NativeAaHandshakeManager(
                     val probeUntil = escalationProbeUntil[device.address] ?: 0L
                     if (probeUntil > SystemClock.elapsedRealtime()) {
                         val leftMs = probeUntil - SystemClock.elapsedRealtime()
-                        AppLog.i("NativeAA: leaving ${device.name ?: "unnamed"} (${device.address}) " +
+                        AppLog.i("NativeAA: leaving ${device.name.forLog()} (${device.address}) " +
                             "unpoked for another ${leftMs / 1000}s so the hands-free link this unit " +
                             "took from it has a chance to come back.")
                         continue
@@ -3269,7 +3270,7 @@ class NativeAaHandshakeManager(
                         HandsFreeWakeEscalationPolicy.escalationSpent(escalatedWakes, pokesSinceLastAccept)) {
                         if (escalationSpentLoggedFor != device.address) {
                             escalationSpentLoggedFor = device.address
-                            AppLog.i("NativeAA: Leaving ${device.name ?: "unnamed"} (${device.address}) " +
+                            AppLog.i("NativeAA: Leaving ${device.name.forLog()} (${device.address}) " +
                                 "alone for now: this unit woke it over its hands-free link and it has " +
                                 "ignored $pokesSinceLastAccept pokes since, so the link is given back " +
                                 "rather than taken again. It is poked again on the next arming.")
@@ -3279,7 +3280,7 @@ class NativeAaHandshakeManager(
 
                     // Recheck after credential/listener waits, including jobs queued before Save.
                     if (!wakesPhone()) break
-                    AppLog.i("NativeAA: Attempting active poke to device: ${device.name} (${device.address})...")
+                    AppLog.i("NativeAA: Attempting active poke to device: ${device.name.forLog()} (${device.address})...")
                     ConnectionStageTracker.report(ConnectionStage.WAKING_PHONE)
                     noteWakeOutcome(device.address, pokeDevice(device, holdMs = 15000))
                     if (refusing == null) {
@@ -3398,7 +3399,7 @@ class NativeAaHandshakeManager(
         val adapter = BluetoothHelper.getBluetoothAdapter(context) ?: return
         try {
             val device = adapter.getRemoteDevice(address)
-            AppLog.i("NativeAA: Manual poke requested for ${device.name} ($address)")
+            AppLog.i("NativeAA: Manual poke requested for ${device.name.forLog()} ($address)")
             // The user asking to try again is the way out of a handshake backoff — it is the only
             // gesture the UI offers, and it means they want another attempt whatever we concluded.
             resetHandshakeBackoff()
@@ -3434,7 +3435,7 @@ class NativeAaHandshakeManager(
                         }
                         val whyNotWaited =
                             if (waitedMs == 0) pokeNotReadyReason()?.let { ", because $it" }.orEmpty() else ""
-                        AppLog.i("NativeAA: Pre-poke credential wait completed. SSID=${credentials?.ssid}, IP=${credentials?.ip} (waited ${waitedMs}ms$whyNotWaited)")
+                        AppLog.i("NativeAA: Pre-poke credential wait completed. SSID=${credentials?.ssid.forLog()}, IP=${credentials?.ip} (waited ${waitedMs}ms$whyNotWaited)")
                     }
 
                     // pokeJob.cancel() above cannot interrupt a blocking connect(), so the
@@ -3472,14 +3473,14 @@ class NativeAaHandshakeManager(
                         // here as well: re-poking inside the window is what it exists to prevent.
                         val probeLeftMs = (escalationProbeUntil[device.address] ?: 0L) - SystemClock.elapsedRealtime()
                         if (probeLeftMs > 0) {
-                            AppLog.i("NativeAA: leaving ${device.name ?: "unnamed"} (${device.address}) " +
+                            AppLog.i("NativeAA: leaving ${device.name.forLog()} (${device.address}) " +
                                 "unpoked for another ${probeLeftMs / 1000}s so the hands-free link this " +
                                 "unit took from it has a chance to come back.")
                             delay(POKE_RETRY_GAP_MS)
                             continue
                         }
                         escalationProbeUntil.remove(device.address)
-                        AppLog.i("NativeAA: Attempting manual poke to ${device.name}...")
+                        AppLog.i("NativeAA: Attempting manual poke to ${device.name.forLog()}...")
                         // The pill shows this wake like the retry loop's: waking while a round
                         // runs, back to waiting after one the phone did not answer.
                         ConnectionStageTracker.report(ConnectionStage.WAKING_PHONE)
@@ -3489,7 +3490,7 @@ class NativeAaHandshakeManager(
                         if (firstRefusalAt == 0L && lastPokeRefusedMac.equals(device.address, ignoreCase = true)) {
                             firstRefusalAt = SystemClock.elapsedRealtime()
                         }
-                        AppLog.i("NativeAA: Manual poke to ${device.name} finished.")
+                        AppLog.i("NativeAA: Manual poke to ${device.name.forLog()} finished.")
                         noteWakeOutcome(device.address, outcome)
                         // A cancelled job's blocking connect can return after a newer pick.
                         if (selectionTargetSetAt == pickStamp &&
@@ -3500,13 +3501,13 @@ class NativeAaHandshakeManager(
                             if (chosenExplicit && lapsed != chosenWakeUnanswered) {
                                 chosenWakeUnanswered = lapsed
                                 if (lapsed && outcome == BluetoothWakePolicy.WakeOutcome.HELD_LINK) {
-                                    AppLog.i("NativeAA: ${device.name ?: "unnamed"} (${device.address}) " +
+                                    AppLog.i("NativeAA: ${device.name.forLog()} (${device.address}) " +
                                         "holds a hands-free link and was not woken, so other phones are let in once the first 30s pass.")
                                 } else if (lapsed) {
-                                    AppLog.i("NativeAA: ${device.name ?: "unnamed"} (${device.address}) did not answer a whole " +
+                                    AppLog.i("NativeAA: ${device.name.forLog()} (${device.address}) did not answer a whole " +
                                         "wake round, so other phones are let in once the first 30s pass.")
                                 } else {
-                                    AppLog.i("NativeAA: ${device.name ?: "unnamed"} (${device.address}) answered a " +
+                                    AppLog.i("NativeAA: ${device.name.forLog()} (${device.address}) answered a " +
                                         "wake round, so other phones wait for it again.")
                                 }
                             }
@@ -3544,7 +3545,7 @@ class NativeAaHandshakeManager(
                             val gap = HandsFreeRefusalPolicy.gapMs(firstRefusalAt, SystemClock.elapsedRealtime(), POKE_RETRY_GAP_MS)
                             // Only when that ask will happen: the window can close during the gap.
                             if (HandsFreeRefusalPolicy.keepsAsking(firstRefusalAt, SystemClock.elapsedRealtime() + gap)) {
-                                AppLog.i("NativeAA: asking ${device.name ?: "unnamed"} again in ${gap / 1000}s, " +
+                                AppLog.i("NativeAA: asking ${device.name.forLog()} again in ${gap / 1000}s, " +
                                     "until it has a free Bluetooth audio place for this unit.")
                             }
                             delay(gap)
@@ -4305,7 +4306,7 @@ class NativeAaHandshakeManager(
                                     AppLog.e("NativeAA: the group changed while Type 3 was pending and the new one has no readable address yet, so nothing is sent; the phone retries once a group is up.")
                                     credentialsWentStale = true
                                 } else {
-                                    AppLog.w("NativeAA: the group changed while Type 3 was pending (was $credSsid/$credBssid, now ${live.ssid}/$freshBssid); sending the live credentials instead.")
+                                    AppLog.w("NativeAA: the group changed while Type 3 was pending (was ${credSsid.forLog()}/$credBssid, now ${live.ssid.forLog()}/$freshBssid); sending the live credentials instead.")
                                     credSsid = live.ssid
                                     credPsk = live.psk
                                     credBssid = if (usable) freshBssid else ""
@@ -4595,7 +4596,7 @@ class NativeAaHandshakeManager(
             // buys the whole bring-up window.
             feed(WppEvent.SocketReady)
 
-            AppLog.i("NativeAA: Phone connected. Current credentials state: SSID=${credentials?.ssid ?: "<null>"}, IP=${credentials?.ip ?: "<null>"}")
+            AppLog.i("NativeAA: Phone connected. Current credentials state: SSID=${credentials?.ssid.forLog()}, IP=${credentials?.ip ?: "<null>"}")
             AppLog.i("NativeAA: Waiting for WiFi credentials to be ready (Max ${CREDENTIALS_WAIT_MS / 1000}s)...")
 
             // A message the daemon dropped before the phone's channel existed is invisible to
@@ -4673,7 +4674,7 @@ class NativeAaHandshakeManager(
             // one opens with a Type 4 that matches. A cold start whose Type 4 carried no endpoint
             // has nothing to keep, and carries on.
             if (!CredentialFreshnessPolicy.keepsEndpoint(advertisedNetwork, snapshot)) {
-                AppLog.w("NativeAA: the WPP endpoint went out for ${advertisedNetwork?.ssid}, and the network now is ${snapshot.ssid} (identity stable=${GroupIdentityStabilityPolicy.label(snapshot.identity)}); ending this exchange rather than send Type 1 and Type 3 for a network the endpoint does not describe.")
+                AppLog.w("NativeAA: the WPP endpoint went out for ${advertisedNetwork?.ssid.forLog()}, and the network now is ${snapshot.ssid.forLog()} (identity stable=${GroupIdentityStabilityPolicy.label(snapshot.identity)}); ending this exchange rather than send Type 1 and Type 3 for a network the endpoint does not describe.")
                 abortedLocally = true
                 return@withContext
             }
@@ -4692,7 +4693,7 @@ class NativeAaHandshakeManager(
             ) {
                 val localHotspot = launcher.hotspotSource == LocalHotspotPolicy.Source.LOCAL_ONLY
                 AppLog.e(
-                    "NativeAA: these credentials for '$credSsid' carry no passphrase, and the phone " +
+                    "NativeAA: these credentials for '${credSsid.forLog()}' carry no passphrase, and the phone " +
                         "refuses an open network. Not sending them. " +
                         if (transport == NativeTransport.HOTSPOT && localHotspot)
                             "Turn on 'Use the system hotspot' under Wireless connection."
@@ -4785,7 +4786,7 @@ class NativeAaHandshakeManager(
             }
 
             AppLog.i("NativeAA: Starting Handshake Exchange:")
-            AppLog.i("  > Target SSID: $credSsid")
+            AppLog.i("  > Target SSID: ${credSsid.forLog()}")
             AppLog.i("  > Target IP:   $credIp:5288")
             AppLog.i("  > BSSID:       $credBssid")
 
@@ -5018,7 +5019,7 @@ class NativeAaHandshakeManager(
                 null
             }
             rebases -> {
-                AppLog.w("NativeAA: repeating Type 4 without an endpoint; the one already sent was for ${alreadyAdvertised?.ssid}, not ${snapshot?.ssid}.")
+                AppLog.w("NativeAA: repeating Type 4 without an endpoint; the one already sent was for ${alreadyAdvertised?.ssid.forLog()}, not ${snapshot?.ssid.forLog()}.")
                 null
             }
             snapshot != null && decision is WppEndpointDecision.Advertise ->

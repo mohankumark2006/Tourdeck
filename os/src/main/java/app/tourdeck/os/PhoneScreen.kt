@@ -75,7 +75,7 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
     val activity = LocalActivity.current
     fun ask(permission: String) {
         if (activity != null && Access.onlyInSettings(activity, permission)) Access.openSettings(context)
-        else launcher.launch(needed)
+        else launcher.launch(arrayOf(permission))
     }
     LaunchedEffect(contactsAllowed) {
         if (contactsAllowed) people = withContext(Dispatchers.IO) { loadPeople(context) }.also { if (it == null) check() }
@@ -112,8 +112,8 @@ fun PhoneScreen(modifier: Modifier = Modifier) {
                     val middle = Modifier.align(Alignment.Center)
                     when {
                         !contactsAllowed -> DeckMessage(
-                            "Contacts are not allowed", middle, "Needed to show and call them from here.", R.drawable.os_ic_phone,
-                            action = "Allow contacts and calls"
+                            "Contacts are not allowed", middle, "Needed to show them here. They stay on this phone.", R.drawable.os_ic_phone,
+                            action = "Allow contacts"
                         ) { ask(needed[0]) }
                         list == null -> DeckMessage("Loading contacts", middle, loading = true)
                         list.isEmpty() -> DeckMessage("No contacts with numbers", middle, icon = R.drawable.os_ic_phone)

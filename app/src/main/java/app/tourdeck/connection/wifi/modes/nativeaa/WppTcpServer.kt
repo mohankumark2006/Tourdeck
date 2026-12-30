@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.nativeaa
 
+import app.tourdeck.utils.forLog
 import android.content.Context
 import android.os.SystemClock
 import app.tourdeck.App
@@ -477,7 +478,7 @@ class WppTcpServer(
             if (live != null && CredentialFreshnessPolicy.isJoinable(live) &&
                 CredentialFreshnessPolicy.keepsEndpoint(admitted, live)
             ) return live
-            abortReason = "the network this dial was admitted on (${admitted.ssid}) is no longer the one to send before $what"
+            abortReason = "the network this dial was admitted on (${admitted.ssid.forLog()}) is no longer the one to send before $what"
             return null
         }
 
@@ -516,7 +517,7 @@ class WppTcpServer(
                     val network = admittedNetworkOrAbort("Type 1") ?: return
                     val endpoint = callbacks.projectionEndpoint(network)
                     if (endpoint == null) {
-                        abortReason = "no projection endpoint for ${network.ssid}; cannot send WifiStartRequest"
+                        abortReason = "no projection endpoint for ${network.ssid.forLog()}; cannot send WifiStartRequest"
                         return
                     }
                     startedOn = network

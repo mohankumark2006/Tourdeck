@@ -25,6 +25,7 @@ import app.tourdeck.aap.AapNavigation
 import app.tourdeck.connection.usb.UsbPermissionAsks
 import app.tourdeck.ssl.ConscryptInitializer
 import app.tourdeck.utils.AppLog
+import app.tourdeck.utils.CarUnit
 import app.tourdeck.utils.AppThemeManager
 import app.tourdeck.utils.Settings
 import android.os.SystemClock
@@ -72,6 +73,12 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         }
 
 
+
+        try {
+            CarUnit.openButtons(this)
+        } catch (e: Exception) {
+            AppLog.w("App", "Failed to set up the car unit buttons", e)
+        }
 
         try {
             UsbPermissionAsks.observeDetaches(this)

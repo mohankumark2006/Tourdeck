@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.helper
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.connection.SettingsRestartRecovery
 import android.Manifest
 import android.content.Context
@@ -274,7 +275,7 @@ class NearbyManager(
     private fun endpointDiscoveryCallback(generation: Any) = object : EndpointDiscoveryCallback() {
         override fun onEndpointFound(endpointId: String, info: DiscoveredEndpointInfo) = attempts.locked {
             if (discoveryGeneration !== generation || !isRunning) return@locked
-            AppLog.i("NearbyManager: Endpoint FOUND: ${info.endpointName} ($endpointId)")
+            AppLog.i("NearbyManager: Endpoint FOUND: ${info.endpointName.forLog()} ($endpointId)")
             ConnectionStageTracker.report(ConnectionStage.PHONE_ANSWERED)
             val current = _discoveredEndpoints.value.toMutableList()
             if (current.none { it.id == endpointId }) {
@@ -300,7 +301,7 @@ class NearbyManager(
 
             if (autoConnectMode && !isConnecting && activeEndpointId == null) {
                 val lastDevice = settings.lastNearbyDeviceName
-                AppLog.i("NearbyManager: Comparing found '${info.endpointName}' with last known '$lastDevice'")
+                AppLog.i("NearbyManager: Comparing found '${info.endpointName.forLog()}' with last known '${lastDevice.forLog()}'")
                 if (lastDevice.isNotEmpty() && lastDevice == info.endpointName) {
                     AppLog.i("NearbyManager: MATCH! Auto-connecting to known device '$lastDevice'...")
                     connectToEndpoint(endpointId)
@@ -320,11 +321,11 @@ class NearbyManager(
     private fun connectionLifecycleCallback(attempt: NearbyAttemptGuard.Attempt) = object : ConnectionLifecycleCallback() {
         override fun onConnectionInitiated(endpointId: String, info: ConnectionInfo) {
             attempts.run(attempt, endpointId) {
-                AppLog.i("NearbyManager: Connection INITIATED with $endpointId (${info.endpointName}). Token: ${info.authenticationToken}")
+                AppLog.i("NearbyManager: Connection INITIATED with $endpointId (${info.endpointName.forLog()}).")
                 AppLog.i("NearbyManager: Automatically ACCEPTING connection...")
 
                 // Save last connected device name for auto-reconnect
-                AppLog.i("NearbyManager: Saving '${info.endpointName}' as last connected device candidate.")
+                AppLog.i("NearbyManager: Saving '${info.endpointName.forLog()}' as last connected device candidate.")
                 settings.lastNearbyDeviceName = info.endpointName
 
                 // Stop discovery as soon as it finds the target.

@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.direct
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.connection.wifi.MacAddressOrigin
 import app.tourdeck.connection.wifi.MacAddressPolicy
 
@@ -90,7 +91,7 @@ object GroupIdentityStabilityPolicy {
         if (requestedName != null && requestedName != ssid) {
             return Verdict(
                 GroupIdentityStability.UNPROVEN, null,
-                "the platform named the group $ssid instead of the $requestedName asked for",
+                "the platform named the group ${ssid.forLog()} instead of the ${requestedName.forLog()} asked for",
                 nameChanges = nameChangesSoFar,
             )
         }
@@ -223,7 +224,7 @@ object GroupIdentityStabilityPolicy {
         if (appNamesGroup) {
             return Verdict(
                 GroupIdentityStability.UNPROVEN, observed,
-                "the name changed since the last group (${previous.ssid}), so the address cannot be compared yet",
+                "the name changed since the last group (${previous.ssid.forLog()}), so the address cannot be compared yet",
                 nameChanges = 0,
             )
         }
@@ -231,7 +232,7 @@ object GroupIdentityStabilityPolicy {
         if (changes < NAME_CHANGES_BEFORE_MEASURED) {
             return Verdict(
                 GroupIdentityStability.UNPROVEN, observed,
-                "the name changed since the last group (${previous.ssid}), so the address cannot be compared yet",
+                "the name changed since the last group (${previous.ssid.forLog()}), so the address cannot be compared yet",
                 nameChanges = changes,
             )
         }

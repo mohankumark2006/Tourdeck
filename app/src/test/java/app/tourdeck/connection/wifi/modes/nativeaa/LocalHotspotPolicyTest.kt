@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.nativeaa
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.aap.NarrowBandProfilePolicy
 import app.tourdeck.connection.wifi.WifiLauncherMode
 import app.tourdeck.connection.wifi.direct.P2pChannelClosePolicy
@@ -574,7 +575,7 @@ class LocalHotspotPolicyTest {
     @Test
     fun `the log lines keep the prefixes the rig greps`() {
         assertEquals(
-            "LocalHotspot: started ssid=AndroidShare_1 security=2 bssid=aa:bb iface=wlan2 ip=192.168.254.140",
+            "LocalHotspot: started ssid=${"AndroidShare_1".forLog()} security=2 bssid=aa:bb iface=wlan2 ip=192.168.254.140",
             LocalHotspotPolicy.startedLine("AndroidShare_1", 2, "aa:bb", "wlan2", "192.168.254.140"),
         )
         assertEquals(

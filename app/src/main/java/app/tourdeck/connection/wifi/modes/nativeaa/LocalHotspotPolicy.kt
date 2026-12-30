@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes.nativeaa
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.aap.NarrowBandProfilePolicy
 import app.tourdeck.connection.wifi.WifiLauncherMode
 import app.tourdeck.connection.wifi.direct.P2pChannelClosePolicy
@@ -344,7 +345,7 @@ object LocalHotspotPolicy {
     // The rig greps these prefixes. LocalHotspotPolicyTest pins them.
 
     fun startedLine(ssid: String, security: Int, bssid: String, iface: String, ip: String) =
-        "LocalHotspot: started ssid=$ssid security=$security bssid=$bssid iface=$iface ip=$ip"
+        "LocalHotspot: started ssid=${ssid.forLog()} security=$security bssid=$bssid iface=$iface ip=$ip"
 
     fun bandLine(band: LocalBand, mask: Int, liveMhz: Int = 0) =
         "LocalHotspot: band ${band.label} (mask=$mask), channel list 0, 2.4 GHz cap " + capWord(capsVideo(band, liveMhz))

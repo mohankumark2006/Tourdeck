@@ -17,6 +17,7 @@ import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.aap.AapService
 import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.main.MainActivity
+import app.tourdeck.os.Access
 import app.tourdeck.os.Destination
 import app.tourdeck.os.SelfAutoState
 import app.tourdeck.utils.AppPermissions
@@ -36,6 +37,7 @@ class HomeActivity : TourScreen() {
     private var askedToStart = false
 
     private val permissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) {
+        Access.onAnswer(this, it)
         autoStart()
     }
 
@@ -169,7 +171,7 @@ class HomeActivity : TourScreen() {
     }
 
     private fun askPermissionsThenStart() {
-        val missing = AppPermissions.missingNormalPermissions(this)
+        val missing = AppPermissions.toAsk(this, ConnectMode.current(this))
         if (missing.isEmpty()) autoStart() else permissions.launch(missing.toTypedArray())
     }
 

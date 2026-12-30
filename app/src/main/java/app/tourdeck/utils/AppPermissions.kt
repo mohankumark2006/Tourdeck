@@ -7,7 +7,9 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.provider.Settings
 import androidx.core.content.ContextCompat
+import app.tourdeck.ConnectMode
 import app.tourdeck.R
+import app.tourdeck.os.Access
 
 /**
  * Central, declarative registry of the runtime and special permissions the app surfaces to the
@@ -105,40 +107,20 @@ object AppPermissions {
             helpRes = R.string.perm_overlay_help,
             kind = Kind.OVERLAY,
         ),
-        Entry(
-            id = "write_settings",
-            titleRes = R.string.perm_write_settings_title,
-            helpRes = R.string.perm_write_settings_help,
-            kind = Kind.WRITE_SETTINGS,
-            optional = true,
-        ),
-        Entry(
-            id = "storage",
-            titleRes = R.string.perm_storage_title,
-            helpRes = R.string.perm_storage_help,
-            kind = Kind.NORMAL,
-            permissions = listOf(Manifest.permission.WRITE_EXTERNAL_STORAGE),
-            // Legacy storage is a no-op under scoped storage (API 30+); only show it where it matters.
-            maxSdk = Build.VERSION_CODES.Q,
-            optional = true,
-        ),
     )
 
     /** Registry entries relevant on the current device. */
     fun visible(): List<Entry> = ALL.filter { it.applies() }
 
     /**
-     * Every not-yet-granted normal permission across the visible entries, de-duplicated, so they
-     * can be requested together in a single system dialog ("Enable all").
+     * What to ask before Self Auto starts with [mode]: only what that connection uses, and each thing once. After a refusal
+     * the settings page of the dashboard leads to Android's own page.
      */
-    fun missingNormalPermissions(context: Context): List<String> =
-        visible().filter { it.kind == Kind.NORMAL }
+    fun toAsk(context: Context, mode: ConnectMode): List<String> =
+        visible().filter { it.kind == Kind.NORMAL && (it.id != "nearby" || mode == ConnectMode.WIRELESS) }
             .flatMap { it.requestablePermissions() }
             .distinct()
-            .filter { ContextCompat.checkSelfPermission(context, it) != PackageManager.PERMISSION_GRANTED }
-
-    /** Count of visible entries already granted (for the wizard summary). */
-    fun grantedCount(context: Context): Int = visible().count { it.isGranted(context) }
+            .filterNot { Access.has(context, it) || Access.wasAnswered(context, it) }
 
     /** Robust check for "Display over other apps" permission. */
     fun isOverlayGranted(context: Context): Boolean {

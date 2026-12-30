@@ -455,17 +455,10 @@ class AutomationCommandPolicyTest {
      * spelled differently there is unreachable and silently does nothing.
      */
     @Test
-    fun `every command the manifest advertises is one the policy answers`() {
-        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
-        val advertised = Regex("""<action android:name="(app\.tourdeck\.[^"]+)"""")
-            .findAll(manifest.substringAfter("AutomationReceiver").substringBefore("</receiver>"))
-            .map { it.groupValues[1] }
-            .toList()
-
-        assertTrue("no actions found for the receiver", advertised.isNotEmpty())
-        for (action in advertised) {
+    fun `the policy answers every command and the manifest offers none to other apps`() {
+        for (action in ALL_COMMANDS) {
             assertTrue(
-                "$action is advertised in the manifest but the policy does not answer it",
+                "$action is not answered by the policy",
                 effects(action, mapOf(HeadUnitCommand.EXTRA_TEXT to "x"), open).none {
                     it is AutomationCommandPolicy.Effect.Refuse &&
                         it.reason.startsWith("unknown action")
@@ -473,14 +466,12 @@ class AutomationCommandPolicyTest {
             )
         }
 
-        // The other direction: an action the policy answers but the manifest never advertises is
-        // unreachable by an implicit broadcast, which is how every automation app sends.
-        for (action in ALL_COMMANDS) {
-            assertTrue(
-                "$action is answered by the policy but missing from the manifest",
-                advertised.contains(action)
-            )
-        }
+        val manifest = java.io.File("src/main/AndroidManifest.xml").readText()
+        val receiver = manifest.substringAfter("\".automation.AutomationReceiver\"").substringBefore("/>")
+        assertTrue("closed to other apps", receiver.contains("android:exported=\"false\""))
+        val advertised = Regex("""<action android:name="(app\.tourdeck\.[^"]+)"""")
+            .findAll(manifest).map { it.groupValues[1] }.toSet()
+        for (action in ALL_COMMANDS) assertFalse("$action is offered to other apps", action in advertised)
     }
 
     private val ALL_COMMANDS = listOf(

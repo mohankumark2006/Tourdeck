@@ -1,5 +1,6 @@
 package app.tourdeck.connection.wifi.modes
 
+import app.tourdeck.utils.forLog
 import app.tourdeck.connection.wifi.modes.nativeaa.hct.HctServiceObserver
 import android.os.Build
 import android.os.Handler
@@ -299,7 +300,7 @@ class WifiLauncherNative : WifiLauncher {
         softApIdentityAssessedKey = key
         softApIdentityStability = address.stability
         AppLog.i(
-            "WifiLauncherNative: access point identity ssid=$ssid bssid=$bssid ip=$ip " +
+            "WifiLauncherNative: access point identity ssid=${ssid.forLog()} bssid=$bssid ip=$ip " +
                 "address=${MacAddressPolicy.label(bssid)} " +
                 "stable=${GroupIdentityStabilityPolicy.label(address.stability)} " +
                 "(${address.reason ?: verdict.reason})"
@@ -499,7 +500,7 @@ class WifiLauncherNative : WifiLauncher {
             return
         }
 
-        AppLog.i("AapService: Received WiFi credentials from manager (SSID=$ssid, IP=$ip). Updating and Triggering Poke.")
+        AppLog.i("AapService: Received WiFi credentials from manager (SSID=${ssid.forLog()}, IP=$ip). Updating and Triggering Poke.")
         handshakeManager?.updateWifiCredentials(ssid, psk, ip, bssid, identity)
 
         if (commManager.isConnected ||
@@ -508,7 +509,7 @@ class WifiLauncherNative : WifiLauncher {
         } else if (!NativeCredentialsPolicy.isUsablePassphrase(psk)) {
             // A poke takes the phone's hands-free link and nothing gives it back, so it is not
             // spent on a network the phone will refuse. The handshake says what to set.
-            AppLog.w("AapService: not waking the phone for '$ssid', which has no passphrase to join with.")
+            AppLog.w("AapService: not waking the phone for '${ssid.forLog()}', which has no passphrase to join with.")
         } else if (handshakeManager?.wakesPhone() == false) {
             // The pill is reported here as well as poked, so both stand down together or it claims
             // a wake that will not run.

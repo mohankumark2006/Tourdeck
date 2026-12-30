@@ -65,8 +65,8 @@ waiting for the other phone, as before.
 ## Security
 
 - The Android Auto screen can no longer be opened by other apps. The page, the connection service and the GPS service never could.
-- Open to other apps, as before: the automation commands, shortcuts and `tourdeck://` links of the receiver. A web page's link can end or
-  start a connection after a tap. Closing them would break automation, so this is left as a decision for the owner.
+- Closed since batch 17: the automation commands and the `tourdeck://` links. The shortcuts on the icon still work. See
+  `TOUR_DECK_SECURITY.md`.
 - No new permission, no new network use, nothing about callers or places in the new log lines.
 
 ## Limits

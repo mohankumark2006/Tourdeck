@@ -15,3 +15,4 @@
 - Settings in eight groups: display, dashboard, navigation, audio and Bluetooth, weather, Self Auto, general, about
 - Miles, mph and °F; hide the music or weather card; map with north on top; voice volume; reset of all settings
 - Routes on Android 8 and 9, the map on phones without Vulkan, landscape on Android 16 tablets
+- Safer: other apps and web links can no longer start or steer Self Auto, seven permissions fewer, only your settings go to the cloud backup
