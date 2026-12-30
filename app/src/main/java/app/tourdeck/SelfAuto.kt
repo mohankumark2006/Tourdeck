@@ -43,6 +43,10 @@ object SelfAuto {
      */
     fun holdsScreenBack(loopback: Boolean) = onDashboard && loopback
 
+    /** Android started the connection service again by itself, after the end of the process. */
+    fun endsAfterRestart(mode: ConnectMode, carUnit: Boolean, connected: Boolean) =
+        !connected && (mode == ConnectMode.PHONE || !carUnit)
+
     /**
      * Whether the connection service has nothing left to do. With another phone it goes on waiting for that phone, which
      * is what the rider chose there.

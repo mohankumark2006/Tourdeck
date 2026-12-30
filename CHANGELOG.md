@@ -16,3 +16,5 @@
 - Miles, mph and °F; hide the music or weather card; map with north on top; voice volume; reset of all settings
 - Routes on Android 8 and 9, the map on phones without Vulkan, landscape on Android 16 tablets
 - Safer: other apps and web links can no longer start or steer Self Auto, seven permissions fewer, only your settings go to the cloud backup
+- A trip that Android cuts off in the background goes on by itself where Android allows it, and a missing part is shown
+- The recording notice says when location is off or GPS has no signal; a paused trip no longer uses GPS in the background

@@ -7,6 +7,8 @@ import android.media.AudioFocusRequest
 import android.media.AudioManager
 import android.net.ConnectivityManager
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.os.SystemClock
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
@@ -60,6 +62,8 @@ object Nav {
     private val offRoute = OffRoute()
     private val announcer = Announcer { Voice.say(it) }
     private var app: Context? = null
+
+    val guiding get() = phase == Phase.Driving || guide != null
 
     /** What routes are made for. The rider's choice, kept for the next time. */
     val profile: TravelProfile get() {
@@ -297,6 +301,7 @@ object Nav {
 
 /** Speaks directions and lowers the music while talking. */
 private object Voice {
+    private val main = Handler(Looper.getMainLooper())
     private var speech: TextToSpeech? = null
     private var ready = false
     private var waiting: String? = null
@@ -332,7 +337,11 @@ private object Voice {
                 speech?.setAudioAttributes(attributes)
                 speech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
                     override fun onStart(id: String?) = Unit
-                    override fun onDone(id: String?) = release()
+                    override fun onDone(id: String?) {
+                        release()
+                        // That was the last sentence of this route.
+                        main.post { if (Nav.phase == Nav.Phase.Arrived) stop() }
+                    }
                     @Deprecated("Deprecated in Java")
                     override fun onError(id: String?) = release()
                 })

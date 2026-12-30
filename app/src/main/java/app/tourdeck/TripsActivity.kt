@@ -107,7 +107,9 @@ class TripsActivity : TourScreen() {
             else -> R.string.td_odometer_line
         }, rideDistance(Trip.totalMetres))
         val view = findViewById<TextView>(R.id.td_odometer_line)
-        val text = if (store.damaged) line + "\n" + getString(R.string.td_history_damaged) else line
+        val gap = Recording.gap(this)?.let { getString(R.string.td_trip_gap, day(it.from), day(it.to)) }
+        val text = listOfNotNull(line, gap, if (store.damaged) getString(R.string.td_history_damaged) else null).joinToString("\n")
+        Recording.onSeen(this)
         if (view.text.toString() != text) view.text = text
     }
 
@@ -144,7 +146,7 @@ class TripsActivity : TourScreen() {
             TripState.Riding -> Trip.pause(this)
             TripState.Paused -> Trip.resume(this)
         }
-        GpsLocationService.onTripChanged()
+        GpsLocationService.onTripChanged(this)
         lifecycleScope.launch { load() }
     }
 
@@ -194,7 +196,7 @@ class TripsActivity : TourScreen() {
                 if (!(if (keep) Trip.reset(this) else Trip.discard(this)))
                     ToastUtils.showToast(this, R.string.td_trip_not_saved, Toast.LENGTH_LONG, force = true)
                 else if (keep) chosen = id
-                GpsLocationService.onTripChanged()
+                GpsLocationService.onTripChanged(this)
                 lifecycleScope.launch { load() }
             }
             .show()

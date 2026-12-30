@@ -1444,6 +1444,7 @@ class AapService : Service() {
         super.onCreate()
         AppLog.i("AapService creating...")
         instance = this
+        endsWithProcess = SelfAuto.endsAfterRestart(ConnectMode.current(this), CarUnit.isOne(this), connected = false)
         UsbLauncherManager.boxPhoneLeftPlugged = false
         callControl = CallControl(
             this, serviceScope, App.provide(this).settings,
@@ -4244,6 +4245,13 @@ class AapService : Service() {
         ConnectByNameGate.Refusal.NOT_PAIRED -> getString(R.string.automation_connect_not_paired)
     }
 
+    /**
+     * Only a built-in car unit comes back by itself after the end of the process, see [onCreate]. On a phone this service
+     * would only end itself again, and meanwhile Android calls off the restart of the trip recording ("app idle").
+     */
+    private var endsWithProcess = false
+    private val restartMode get() = if (endsWithProcess) START_NOT_STICKY else START_STICKY
+
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         try {
             startForegroundWithCurrentTypes()
@@ -4253,9 +4261,9 @@ class AapService : Service() {
             return START_NOT_STICKY
         }
 
-        // Android started this again after ending the process. On this phone only the rider starts Self Auto, so
-        // there is nothing to wait for; with another phone the service goes on waiting for it.
-        if (intent == null && ConnectMode.current(this) == ConnectMode.PHONE && !commManager.isConnected) {
+        // Android started this again after ending the process. Only the rider starts Self Auto. A built-in car unit goes
+        // on waiting for the phone in the car.
+        if (intent == null && SelfAuto.endsAfterRestart(ConnectMode.current(this), CarUnit.isOne(this), commManager.isConnected)) {
             AppLog.i("AapService: started again by Android without a session, stopping")
             stopSelf()
             return START_NOT_STICKY
@@ -4404,7 +4412,7 @@ class AapService : Service() {
                     usbLauncherManager.stopForUser()
                     commManager.disconnect()
                     ConnectionStageTracker.clear()
-                    return START_STICKY
+                    return restartMode
                 }
                 AppLog.i("AapService: the status pill's X stopped the wireless bring-up. It stays " +
                     "down until the WiFi button or a wireless setting asks for it.")
@@ -4430,7 +4438,7 @@ class AapService : Service() {
             ACTION_NATIVE_AA_POKE        -> {
                 val byCommand = intent?.getBooleanExtra(EXTRA_BY_COMMAND, false) == true
                 val mac = if (byCommand) commandPokeTarget(intent) else intent?.getStringExtra(EXTRA_MAC)
-                if (byCommand && mac == null) return START_STICKY
+                if (byCommand && mac == null) return restartMode
                 if (mac != null) {
                     AppLog.i("AapService: Received manual Native-AA poke request for $mac")
                     // [FIX] Reset exit flags so the subsequent connection is accepted
@@ -4565,7 +4573,7 @@ class AapService : Service() {
             ACTION_NATIVE_AA_SWITCH_DEVICE -> {
                 if (ExternalBtTransportPolicy.usesExternalModule(NativeAaHandshakeManager.transportRoute(this))) {
                     AppLog.w("AapService: ignoring Android Bluetooth driver switch on the external-module route")
-                    return START_STICKY
+                    return restartMode
                 }
                 val targetMac = intent?.getStringExtra(EXTRA_MAC)
                 AppLog.i("AapService: ACTION_NATIVE_AA_SWITCH_DEVICE received (targetMac=$targetMac)")
@@ -4774,7 +4782,7 @@ class AapService : Service() {
                 }
             }
         }
-        return START_STICKY
+        return restartMode
     }
 
     /**

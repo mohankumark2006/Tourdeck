@@ -109,7 +109,14 @@
     <string name="td_odometer_not_saved">Software odometer %1$s. It can\'t be saved right now. Is the phone full?</string>
     <string name="td_history_damaged">Older trips were damaged and can\'t be shown. The damaged file is kept on this phone.</string>
     <string name="td_recording_paused">Trip paused</string>
-    <string name="td_recording_paused_detail">GPS stays on for speed and map. Nothing is counted.</string>
+    <string name="td_recording_paused_detail">Nothing is counted until you resume it.</string>
+    <string name="td_recording_off">Not recording: location is off</string>
+    <string name="td_recording_off_detail">It goes on when you switch location on.</string>
+    <string name="td_recording_no_gps">Not recording: no GPS signal</string>
+    <string name="td_recording_no_gps_detail">It goes on when the signal is back.</string>
+    <string name="td_recording_stopped">Trip recording was interrupted</string>
+    <string name="td_recording_stopped_detail">Open TOUR DECK to go on. What you have ridden is saved.</string>
+    <string name="td_trip_gap">Not recorded: %1$s to %2$s. TOUR DECK was not running, so that way is missing here and in the odometer.</string>
     <string name="td_stop_row" translatable="false">%1$d · %2$s · %3$s</string>
     <string name="td_stop_at">%1$s into the trip</string>
     <string name="td_no_stops">No stops over 5 minutes</string>

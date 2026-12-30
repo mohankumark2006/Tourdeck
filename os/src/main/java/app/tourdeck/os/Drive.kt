@@ -56,6 +56,9 @@ internal object Drive {
         private set
     var odometer by mutableStateOf(OdometerState.Ok)
         private set
+    /** A part of the trip is missing. */
+    var gap by mutableStateOf(false)
+        private set
     var location by mutableStateOf<Location?>(null)
         private set
 
@@ -208,5 +211,6 @@ internal object Drive {
         totalMetres = now.totalMetres
         trip = now.state
         odometer = now.odometer
+        gap = now.gap
     }
 }

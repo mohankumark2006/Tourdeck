@@ -27,6 +27,8 @@ enum class SelfAutoState { Off, Starting, Connected, Reconnecting, Disconnected,
 class TripNumbers(
     val metres: Float, val movingMs: Long, val averageKmh: Int, val totalMetres: Double,
     val state: TripState = TripState.Riding, val odometer: OdometerState = OdometerState.Ok,
+    /** A part of this trip was not recorded, and the rider has not been told yet. */
+    val gap: Boolean = false,
 )
 
 /** Everything the dashboard needs from the app around it. The app owns GPS, the trip and Android Auto. */
@@ -80,6 +82,9 @@ object TourDeckOs {
 
     /** False while a ride cannot be measured, whatever the reason. */
     val gpsLive: Boolean get() = Drive.gps == Drive.Gps.Live
+
+    /** A route is being driven, or will be as soon as it is worked out. That needs GPS with the screen off too. */
+    val guiding: Boolean get() = Nav.guiding
 
     fun onAppSwipedAway() = Nav.stop()
 }

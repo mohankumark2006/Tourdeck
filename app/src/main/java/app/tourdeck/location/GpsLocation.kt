@@ -19,7 +19,10 @@ import app.tourdeck.contract.LocationUpdateIntent
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.AppLog
 
-class GpsLocation constructor(private val context: Context): LocationListener {
+/** [onPlace]: a fix good enough for the trip came. [onSwitch]: the rider switched location on or off. */
+class GpsLocation(
+    private val context: Context, private val onPlace: () -> Unit = {}, private val onSwitch: () -> Unit = {}
+) : LocationListener {
     private val locationManager = context.getSystemService(Context.LOCATION_SERVICE) as LocationManager
     private val settings by lazy { App.provide(context).settings }
     private var requested: Boolean = false
@@ -38,6 +41,7 @@ class GpsLocation constructor(private val context: Context): LocationListener {
     private var subscribedAtMs: Long = 0L
 
     private var staleFixReported = false
+    private var resending = false
 
     // Android Auto is reported to prefer the car's GPS but fall back to the phone's own once the
     // car's signal looks interrupted, so a head unit that stops emitting looks like a head unit
@@ -105,10 +109,16 @@ class GpsLocation constructor(private val context: Context): LocationListener {
             AppLog.i("Last known location: ${if (location == null) "none" else "there is one"}")
             requested = true
             subscribedAtMs = SystemClock.elapsedRealtime()
-            handler.postDelayed(periodicResend, RESEND_INTERVAL_MS)
         } else {
             AppLog.i("GpsLocation: not requesting updates, ACCESS_FINE_LOCATION granted=$hasPermission GPS_PROVIDER exists=$hasGps")
         }
+    }
+
+    /** Only Android Auto needs old places again; the dashboard says that the signal is gone. */
+    fun resend(on: Boolean) {
+        if (on == resending) return
+        resending = on
+        if (on) handler.postDelayed(periodicResend, RESEND_INTERVAL_MS) else handler.removeCallbacks(periodicResend)
     }
 
     override fun onLocationChanged(location: Location) {
@@ -142,6 +152,7 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         // Real fixes only: a resend repeats an old speed, and the volume should follow the car.
         speedVolume.onFix(location)
         toTourDeck(context, location)
+        if (location.hasAccuracy() && location.accuracy <= USABLE_M) onPlace()
     }
 
     // Android 8 and 9 still call this, and may have no extras. With a type that cannot be null that would be a crash.
@@ -152,10 +163,12 @@ class GpsLocation constructor(private val context: Context): LocationListener {
 
     override fun onProviderEnabled(provider: String) {
         AppLog.i(provider)
+        onSwitch()
     }
 
     override fun onProviderDisabled(provider: String) {
         AppLog.i(provider)
+        onSwitch()
     }
 
     fun stop() {
@@ -169,7 +182,7 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         staleFixReported = false
         speedVolume.reset()
         locationManager.removeUpdates(this)
-        handler.removeCallbacks(periodicResend)
+        resend(false)
     }
 
     internal companion object {
@@ -182,6 +195,8 @@ class GpsLocation constructor(private val context: Context): LocationListener {
         }
 
         private const val UPDATE_INTERVAL_MS = 1000L
+        /** As for the trip: a rougher place counts nothing. */
+        private const val USABLE_M = 30f
         private const val RESEND_INTERVAL_MS = 3000L
 
         /** How stale the last real fix may be before a resend stops standing in for it. */

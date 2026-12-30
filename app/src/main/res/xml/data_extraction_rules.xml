@@ -7,5 +7,6 @@
     <!-- Straight from the old phone to the new one. The answers to permission questions stay: the new phone has to ask itself. -->
     <device-transfer>
         <exclude domain="sharedpref" path="access.xml" />
+        <exclude domain="sharedpref" path="recording.xml" />
     </device-transfer>
 </data-extraction-rules>

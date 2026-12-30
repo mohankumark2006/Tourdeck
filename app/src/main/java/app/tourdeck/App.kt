@@ -29,6 +29,7 @@ import app.tourdeck.utils.CarUnit
 import app.tourdeck.utils.AppThemeManager
 import app.tourdeck.utils.Settings
 import android.os.SystemClock
+import app.tourdeck.location.GpsLocationService
 import app.tourdeck.main.AppDrawerFragment
 import app.tourdeck.main.FloatingButtonManager
 import java.io.File
@@ -177,6 +178,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         // Apply app theme (runs the live manager when dynamic, or when a saved place
         // can force the app theme even over a static base).
         AppThemeManager.reapply(this, settings)
+        GpsLocationService.onProcessStart(this)
 
         if (settings.autoKillOemApps) {
             CoroutineScope(Dispatchers.IO).launch {
@@ -213,6 +215,7 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
         if (startedActivityCount == 1) {
             hasStartedActivity = true
             FloatingButtonManager.onAppForegroundChanged(this, isForeground = true)
+            GpsLocationService.onAppShown(this)
         }
     }
     override fun onActivityResumed(activity: Activity) {}
@@ -223,6 +226,8 @@ class App : Application(), Application.ActivityLifecycleCallbacks {
             startedActivityCount = 0
             hasStartedActivity = false
             FloatingButtonManager.onAppForegroundChanged(this, isForeground = false)
+            // A rotation also stops the screen for a moment, but that is no goodbye.
+            if (!activity.isChangingConfigurations) GpsLocationService.onAppHidden(this)
         }
     }
     override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) {}

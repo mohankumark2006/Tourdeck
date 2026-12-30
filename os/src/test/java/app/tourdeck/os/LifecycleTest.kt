@@ -153,4 +153,25 @@ class LifecycleTest {
         shadowOf(app).grantPermissions(gps)
         assertFalse(Access.onlyInSettings(first, gps))
     }
+
+    @Test fun aPauseOfTheScreenKeepsThePlaceAndOnlyARouteNeedsGps() {
+        assertFalse(TourDeckOs.guiding)
+        val to = Place("Mall", "", Point(12.99, 77.60))
+        Nav.restore(app, Bundle().apply {
+            putString("name", to.name); putDouble("lat", to.point.lat); putDouble("lng", to.point.lng); putBoolean("driving", true)
+        })
+        assertTrue("guidance is on its way", TourDeckOs.guiding)
+        // Home and back: the header, the music and the rest stop and start, the route does not notice.
+        SystemStatus.start(first); SystemStatus.stop(first); SystemStatus.start(first)
+        assertEquals("Mall", Nav.place?.name)
+        assertTrue(Nav.save()!!.getBoolean("driving"))
+        Nav.stop()
+        assertFalse("nothing goes on after the end", TourDeckOs.guiding)
+    }
+
+    @Test fun aGapInTheTripIsToldInTheRideBar() {
+        assertEquals("Trip\nhas a gap", tripLabel(TripState.Riding, Drive.Gps.Live, 600_000, gap = true))
+        assertEquals("Trip\nno GPS", tripLabel(TripState.Riding, Drive.Gps.Lost, 600_000, gap = true))
+        assertEquals("Trip\n10 min", tripLabel(TripState.Riding, Drive.Gps.Live, 600_000))
+    }
 }

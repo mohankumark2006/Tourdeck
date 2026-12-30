@@ -84,4 +84,12 @@ class SelfAutoTest {
         listOf(ConnectionState.Connecting, ConnectionState.Connected, ConnectionState.StartingTransport,
             ConnectionState.HandshakeComplete, ConnectionState.TransportStarted).forEach { assertFalse("$it", idle(it)) }
     }
+
+    @Test fun afterTheEndOfTheProcessOnlyTheRiderStartsIt() {
+        for (mode in ConnectMode.values()) {
+            assertTrue("$mode", SelfAuto.endsAfterRestart(mode, carUnit = false, connected = false))
+            assertFalse("$mode", SelfAuto.endsAfterRestart(mode, carUnit = false, connected = true))
+        }
+        assertFalse("a car unit waits for its phone", SelfAuto.endsAfterRestart(ConnectMode.WIRELESS, carUnit = true, connected = false))
+    }
 }

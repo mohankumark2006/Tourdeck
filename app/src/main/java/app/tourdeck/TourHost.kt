@@ -25,7 +25,7 @@ class TourHost(private val context: Context) : OsHost {
     override fun trip(): TripNumbers {
         Trip.load(context)
         return TripNumbers(Trip.metres, Trip.movingMs, Trip.averageKmh, Trip.totalMetres, Trip.state,
-            Trip.odometer(context))
+            Trip.odometer(context), Recording.unseen(context))
     }
 
     override fun resetTrip() {

@@ -1,9 +1,27 @@
 # TOUR DECK progress
 
-## Batch 17: permissions and security — built and checked on the emulator, waiting for approval
+## Batch 18: background work and lifecycle — built and checked on the emulator, waiting for approval
 
-30 December 2026, branch `b17/permissions-security`, made from `b16/android-compatibility` at `551bbbd`. Batch 18 has not been started.
-Findings, changes, permissions, open doors, remaining risks: [TOUR_DECK_SECURITY.md](TOUR_DECK_SECURITY.md)
+30 December 2026, branch `b18/background-services-lifecycle`, made from `b17/permissions-security` at `c52e433`. Batch 19 has not been started.
+Audit, owners, rules of each Android version, measurements, limits: [TOUR_DECK_LIFECYCLE_ARCHITECTURE.md](TOUR_DECK_LIFECYCLE_ARCHITECTURE.md)
+
+There was one owner per job already. Mended: a recording that Android cut off never came back and nobody was told; the notice said
+"Recording" without GPS; a paused trip used GPS in the background; Self Auto could be started again without the rider.
+No new permission, no new library, no change to the connection code.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 41,857,518 bytes (41,844,694 before), debug 63,773,836 (60,763,598 before) |
+| Receiver tests | 7,845 run, the same 14 fail as in the untouched original, 2 skipped (7,772 before) |
+| Dashboard tests | 1,314, none fails, 11 skipped (1,298 before) |
+| Lint | no new issue |
+| Android 13 emulator, release build | process ended while hidden, during guidance and with Self Auto; Android Auto crash; restart of the device; location, network and Bluetooth off; permission taken away; swiped away; no crash |
+
+Not tested: any real phone, background rules of phone makers, long rides, battery life, Android versions other than 13 at run time.
+
+## Batch 17: permissions and security — approved and on GitHub
+
+30 December 2026, branch `b17/permissions-security`, made from `b16/android-compatibility` at `551bbbd`. Findings, changes, permissions, open doors, remaining risks: [TOUR_DECK_SECURITY.md](TOUR_DECK_SECURITY.md)
 
 No critical finding, one high, eight medium, five low. The high one: a web page or another app could choose whom Self Auto connects to.
 Closed. Seven permissions are gone, the questions come one by one where they are needed, the log no longer holds names, addresses,
@@ -18,8 +36,8 @@ No new library.
 | Lint | no new issue |
 | Android 13 emulator, release build | outside starts, links and commands refused; Self Auto, screen-off trip, shortcut and lost permissions work; no crash |
 
-In the last full run a fifteenth receiver test failed, because it wanted a network name in the log text. Only that test was changed
-afterwards, and its class passes. Three more tests were changed for the same kind of reason: they had checked the open doors and the
+One receiver test wanted a network name in the log text and was changed; the full run after that has only the 14 old failures. Three
+more tests were changed for the same kind of reason: they had checked the open doors and the
 private log lines.
 
 Not tested: any real phone, USB, wireless, car units, a real cloud backup. This was no professional penetration test.

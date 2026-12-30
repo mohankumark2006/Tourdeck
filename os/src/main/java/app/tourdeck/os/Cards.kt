@@ -263,12 +263,14 @@ internal fun odometerLabel(state: OdometerState) = when (state) {
 }
 
 /** The second line is the moving time, or why nothing is being counted. */
-internal fun tripLabel(state: TripState, gps: Drive.Gps, movingMs: Long): String {
+internal fun tripLabel(state: TripState, gps: Drive.Gps, movingMs: Long, gap: Boolean = false): String {
     val minutes = movingMs / 60_000
     return when {
         state == TripState.Ready -> "Trip"
         state == TripState.Paused -> "Trip\npaused"
         gps != Drive.Gps.Live -> "Trip\nno GPS"
+        // Until the trips page, one tap away, has told more.
+        gap -> "Trip\nhas a gap"
         minutes < 60 -> "Trip\n$minutes min"
         else -> "Trip\n${minutes / 60} h ${"%02d".format(Locale.US, minutes % 60)}"
     }
@@ -281,7 +283,7 @@ fun RideBar(modifier: Modifier, onTrip: () -> Unit) {
         derivedStateOf { if (Drive.odometer == OdometerState.Unavailable) "--" else rideDistance(Drive.totalMetres) }
     }
     val trip by remember { derivedStateOf { rideDistance(Drive.metres.toDouble()) } }
-    val tripLabel by remember { derivedStateOf { tripLabel(Drive.trip, Drive.gps, Drive.movingMs) } }
+    val tripLabel by remember { derivedStateOf { tripLabel(Drive.trip, Drive.gps, Drive.movingMs, Drive.gap) } }
     val inside = Modifier.padding(horizontal = DeckSpace.XL.u)
     Row(modifier.deckPanel(DeckRadius.BAR.u), verticalAlignment = Alignment.CenterVertically) {
         DeckInfoRow(odometerLabel(Drive.odometer), total, Modifier.weight(1.12f).fillMaxHeight().then(inside), R.drawable.os_ic_road)

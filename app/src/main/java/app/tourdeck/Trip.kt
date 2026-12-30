@@ -103,6 +103,7 @@ object Trip {
             movingMs = found.movingMs + before.movingMs, movedAt = before.movedAt,
             fastest = if (found.id == 0L) before.fastest else found.fastest?.let { maxOf(it, before.fastest ?: 0f) },
         )
+        if (ride.id == 0L || ride.paused) Recording.missesNothing()
         AppLog.i("Trip: loaded, state $state")
     }
 
@@ -117,7 +118,7 @@ object Trip {
         save(context)
     }
 
-    /** Paused: GPS goes on for the dial and the map, but neither the trip nor the odometer counts until [resume]. */
+    /** Paused: GPS goes on for the dial and the map while they can be seen, but neither the trip nor the odometer counts until [resume]. */
     fun pause(context: Context) = setPaused(context, true)
     fun resume(context: Context) = setPaused(context, false)
 
@@ -125,6 +126,7 @@ object Trip {
         load(context)
         if (ride.id == 0L || ride.paused == paused) return
         ride = ride.copy(paused = paused)
+        Recording.missesNothing()
         // The way from where it was paused was not ridden on this trip.
         distance = RideDistance()
         if (!paused && lastMovedAt != 0L && SystemClock.elapsedRealtime() - lastMovedAt >= REST_MS) sinceBreakMs = 0L
@@ -169,6 +171,7 @@ object Trip {
         if (ride.paused) return false
         val now = SystemClock.elapsedRealtime()
         val step = distance.next(here, now) ?: return false
+        if (loaded) Recording.onPlace(context, ride, here)
         speed = if (here.hasSpeed()) (here.speed * 3.6f).roundToInt() else 0
         lastFixAt = now
         if (step.metres <= 0f) {
@@ -234,5 +237,6 @@ object Trip {
         steps = 0
         unsaved = false
         lastFix = null
+        Recording.forget()
     }
 }
