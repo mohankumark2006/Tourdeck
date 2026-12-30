@@ -11,5 +11,6 @@ Original project: https://github.com/andreknieriem/open-headunit
 
 The dashboard map uses MapLibre Native for Android (BSD 2-Clause License, https://github.com/maplibre/maplibre-native).
 Map tiles: OpenFreeMap. Map data: OpenStreetMap contributors, Open Database License. Search: Photon. Routes: OSRM.
+Weather: based on data from MET Norway (https://api.met.no), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Rounded, and given in our own words.
 
 Android Auto and Google Maps are trademarks of Google LLC. Tourdeck is not affiliated with Google.

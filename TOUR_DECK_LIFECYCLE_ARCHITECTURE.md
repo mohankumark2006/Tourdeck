@@ -11,6 +11,7 @@ What runs when, who owns it, and what survives. Batch 5, 29 December 2026.
 | Route and voice | `Nav`, fed by the same fixes | a place is picked | End, Cancel, Done, app swiped away |
 | Song and player | `MediaHub` | dashboard visible | dashboard hidden |
 | Clock, Bluetooth, network | `SystemStatus` | dashboard visible | dashboard hidden |
+| Weather, one look a minute, a question to the service about every half hour | `WeatherHub` | dashboard visible | dashboard hidden |
 | Map | `MapPane`, follows the activity | dashboard created | dashboard destroyed |
 | Android Auto session | `AapService` with `CommManager` | user picks Self Auto | user stops it, or the link ends |
 

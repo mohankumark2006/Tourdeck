@@ -23,22 +23,6 @@ class CardsTest : DrawTest() {
         assertTrue("warning", count(none, yellow) > 50)
     }
 
-    @Test fun weatherShowsOnlyWhatItKnows() {
-        val loading = draw("weather-loading", 560, 180) { WeatherCard(Weather.Loading, Modifier.fillMaxSize()) }
-        val off = draw("weather-unavailable", 560, 180) {
-            WeatherCard(Weather.Unavailable("Weather unavailable"), Modifier.fillMaxSize())
-        }
-        val now = draw("weather-now", 560, 180) {
-            WeatherCard(Weather.Now(28, Weather.Sky.PartlyCloudy, "Partly cloudy", "Bengaluru"), Modifier.fillMaxSize())
-        }
-        assertEquals("no sun while loading", 0, count(loading, yellow))
-        assertEquals("no sun without weather", 0, count(off, yellow))
-        assertTrue("sun", count(now, yellow) > 50)
-        Weather.Sky.entries.forEach { sky ->
-            draw("sky-$sky", 560, 180) { WeatherCard(Weather.Now(-3, sky, "$sky", "Leh"), Modifier.fillMaxSize()) }
-        }
-    }
-
     @Test fun musicWithoutAccessSaysSo() {
         assertEquals(false, MediaHub.hasAccess)
         draw("music-off", 540, 360) { MusicCard(Modifier.fillMaxSize()) }

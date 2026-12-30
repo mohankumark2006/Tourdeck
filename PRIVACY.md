@@ -1,6 +1,6 @@
 # Privacy Policy for Tourdeck
 
-**Last updated:** December 29, 2026
+**Last updated:** December 30, 2026
 
 This Privacy Policy applies to the mobile application **Tourdeck** (package name: `app.tourdeck.auto`), developed and published by **Mohan** ("we", "our", or "us").
 
@@ -19,13 +19,14 @@ We are committed to protecting your privacy. This document outlines how Tourdeck
 
 ## 2. No Collection of Personal Data
 
-**Tourdeck does NOT send your data to us, and does not sell it.** Only the dashboard's own map uses outside services, as described below. Your trips and fuel log are kept only on your phone, as described in section 5.
+**Tourdeck does NOT send your data to us, and does not sell it.** Only the dashboard's own map and weather use outside services, as described below. Your trips and fuel log are kept only on your phone, as described in section 5.
 
 The dashboard's own map, search and routes come from free public services, without an account or an identifier of yours:
 
 - **OpenFreeMap** delivers the map, so it sees which area is shown.
 - **Photon** (komoot) gets the words you search for and your position rounded to about 1 km.
 - **OSRM** gets the exact start and destination of a route when you ask for one, or when you leave the route. Then it also gets the direction you are moving in.
+- **MET Norway** (the Norwegian Meteorological Institute) gets your position rounded to about 1 km, for the weather on the dashboard, while the dashboard is on screen. It writes down the internet address (IP) of the phone together with that position and keeps these records in Norway. Photon gets the same rounded position to name the town. An approximate location permission is enough for both.
 - **A motorcycle route server**, only if whoever built the app has set one up, gets the same instead of OSRM for motorcycle routes.
 
 For Android Auto, the application functions strictly as a display and input receiver for your Android smartphone using the Android Auto Protocol (AAP). All data displayed on that screen (such as navigation maps, music metadata, messages, and contacts) remains on your connected phone and is processed directly by the official Android Auto application installed on that phone, subject to Google's Privacy Policy.
@@ -60,7 +61,7 @@ Tourdeck requests specific system permissions exclusively to fulfill its core au
 
 ## 5. Data Security and Storage
 
-All application settings, display configurations, and user preferences are stored strictly locally on your device in private application storage (`SharedPreferences`). Trips and the fuel log are stored there too, in a database. Tourdeck never sends them to a server. If Android backup is turned on in your phone's settings, Android may include the app's data in your own Google backup. Uninstalling the app removes all stored configuration data immediately.
+All application settings, display configurations, and user preferences are stored strictly locally on your device in private application storage (`SharedPreferences`). Trips and the fuel log are stored there too, in a database. The last weather forecast is kept there with its rounded position, and is left out of backups. Tourdeck never sends them to a server. If Android backup is turned on in your phone's settings, Android may include the app's data in your own Google backup. Uninstalling the app removes all stored configuration data immediately.
 
 ---
 

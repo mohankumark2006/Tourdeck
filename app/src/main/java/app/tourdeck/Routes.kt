@@ -20,7 +20,8 @@ object Routes {
         Destination.About -> page(context, AboutActivity::class.java)
         Destination.SelfAuto -> selfAuto(context)
         // The dashboard draws these itself. There is only ever one dashboard, so it comes forward as it was left.
-        Destination.Home, Destination.Navigation, Destination.Music, Destination.Apps, Destination.Phone ->
+        Destination.Home, Destination.Navigation, Destination.Music, Destination.Apps, Destination.Phone,
+        Destination.Weather ->
             TourDeckOs.intent(context).addFlags(Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     }
 

@@ -4,9 +4,6 @@ import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.location.Location
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
 
 /** [Ready]: none is open, the next one begins with the first move. [Paused]: the rider stopped the counting. */
 enum class TripState { Ready, Riding, Paused }
@@ -48,8 +45,8 @@ interface OsHost {
 object TourDeckOs {
     lateinit var host: OsHost
 
-    /** Null until the weather module exists. */
-    var weather: WeatherSource? by mutableStateOf(null)
+    /** The screens know no other weather than this. */
+    var weather: WeatherSource = WeatherHub
 
     fun intent(context: Context) = Intent(context, DashboardActivity::class.java)
 

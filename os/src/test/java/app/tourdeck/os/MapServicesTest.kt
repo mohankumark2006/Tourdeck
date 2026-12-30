@@ -41,6 +41,19 @@ class MapServicesTest {
     private fun search(text: String = "fuel") = runBlocking { MapServices.search(text, start) }
     private fun routes(to: Point = FakeMaps.END.point) = runBlocking { ask(start, to) }
 
+    @Test fun aTownOrElseItsAreaIsNamed() {
+        val asked = mutableListOf<String>()
+        fun town(city: String, near: String) = runBlocking {
+            asked.clear()
+            MapServices.fetch = { asked += it; MapServices.Answer(200, """{"features":[${if ("layer=city" in it) city else near}]}""") }
+            MapServices.town(Point(13.0812, 80.2745))
+        }
+        assertEquals("Testville", town("""{"properties":{"name":"Testville"}}""", ""))
+        assertEquals("rough, and once", listOf("https://photon.komoot.io/reverse?lat=13.08&lon=80.27&lang=en&layer=city&radius=30"), asked)
+        assertEquals("Test Taluk", town("", """{"properties":{"name":"A Bridge","county":"Test Taluk","state":"Teststate"}}"""))
+        assertEquals("the sea", null, town("", ""))
+    }
+
     @Test fun readsPlaces() {
         answer(FakeMaps.places(FakeMaps.place("Pump", 77.1, 12.1, ""","housenumber":"4","street":"Main Road","city":"Testville","country":"Testland"""")))
         val place = search("a b&c").single()

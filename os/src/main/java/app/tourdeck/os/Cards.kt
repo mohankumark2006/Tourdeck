@@ -1,5 +1,7 @@
 package app.tourdeck.os
 
+import android.content.Context
+import android.text.format.DateFormat
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
@@ -24,6 +26,7 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import app.tourdeck.os.design.*
 import kotlinx.coroutines.delay
+import java.util.Date
 import java.util.Locale
 import kotlin.math.floor
 
@@ -151,30 +154,63 @@ fun PlayerButtons(size: Dp, modifier: Modifier) {
 
 // ---- Weather ----
 
+/** At a glance: how warm, what sky, where, rain and wind. The last line warns, or says how new all this is. */
 @Composable
-fun WeatherCard(weather: Weather, modifier: Modifier) {
-    val now = weather as? Weather.Now
+fun WeatherCard(weather: Weather, modifier: Modifier, onOpen: () -> Unit) {
+    val report = weather as? Weather.Report
     Row(
-        modifier.deckPanel().padding(horizontal = DeckSpace.CARD.u), Arrangement.spacedBy(DeckSpace.L.u),
-        Alignment.CenterVertically
+        modifier.deckPanel().deckTap(deckShape(DeckRadius.PANEL), label = "Open the weather", onTap = onOpen)
+            .padding(horizontal = DeckSpace.CARD.u), Arrangement.spacedBy(DeckSpace.M.u), Alignment.CenterVertically
     ) {
-        Canvas(Modifier.size(108.u)) { drawSky(now?.sky) }
+        SkyIcon(report?.now?.sky, 84.u)
         Column(Modifier.weight(1f)) {
-            if (now != null) {
-                DeckText("${now.celsius}°C", DeckType.Display)
-                DeckText(now.description, DeckType.Label, color = Deck.Text, lines = 2)
+            if (report != null) {
+                DeckText("${degrees(report.now.celsius)}C", DeckType.Display)
+                if (report.now.words.isNotEmpty()) DeckText(report.now.words, DeckType.Label, color = Deck.Text, lines = 2)
+                WeatherNote(report, short = true)
             } else {
                 DeckText("--°C", DeckType.Heading, color = Deck.Off)
-                DeckText(if (weather is Weather.Unavailable) weather.reason else "Loading weather", DeckType.Label, lines = 2)
+                DeckText(if (weather is Weather.Unavailable) weather.problem.title else "Loading weather", DeckType.Label, lines = 2)
             }
         }
-        if (now != null) {
-            Spacer(Modifier.size(DeckSize.Line, 82.u).background(Deck.Edge))
-            Icon(painterResource(R.drawable.os_ic_pin), null, Modifier.size(DeckSize.ICON_SMALL.u), Deck.Cyan)
-            DeckText(now.place, DeckType.Label, Modifier.widthIn(max = 140.u), Deck.Text, 2)
+        // On the narrowest card this leaves room for a temperature of two digits below zero.
+        if (report != null) Column(Modifier.widthIn(max = 176.u), Arrangement.spacedBy(DeckSpace.XS.u)) {
+            WeatherFact(R.drawable.os_ic_pin, "Weather for", report.place ?: "Near you", 2)
+            WeatherFact(R.drawable.os_ic_drop, "Rain forecast for this hour", rainText(report.now) ?: "Not known")
+            WeatherFact(R.drawable.os_ic_wind, "Wind", windText(report.now) ?: "Not known")
         }
     }
 }
+
+@Composable
+private fun WeatherFact(icon: Int, label: String, value: String, lines: Int = 1) =
+    Row(horizontalArrangement = Arrangement.spacedBy(DeckSpace.XS.u), verticalAlignment = Alignment.CenterVertically) {
+        Icon(painterResource(icon), label, Modifier.size(28.u), Deck.Cyan)
+        DeckText(value, DeckType.Label, color = Deck.Text, lines = lines)
+    }
+
+/** Rain on the way, or that the forecast is a kept one, or since when it is so. */
+@Composable
+fun WeatherNote(report: Weather.Report, modifier: Modifier = Modifier, short: Boolean = false) {
+    val context = LocalContext.current
+    val rain = Rain.ahead(report)
+    val style = if (short) DeckType.Small else DeckType.Label
+    val since = clockTime(context, report.updatedAt)
+    when {
+        !report.live && short -> DeckText("Cached $since", style, modifier, Deck.Warning)
+        rain != null -> DeckText(
+            rain.what + if (rain.now) (if (short) " forecast" else " in the forecast for this hour")
+                else (if (short) " " else " in the forecast from ") + clockTime(context, rain.at), style, modifier, Deck.Warning, 2
+        )
+        short -> DeckText("Live $since", style, modifier, Deck.TextSoft)
+    }
+}
+
+internal fun clockTime(context: Context, at: Long): String =
+    DateFormat.getTimeFormat(context).format(Date(at)).replace('\u202f', ' ')
+
+@Composable
+fun SkyIcon(sky: Weather.Sky?, size: Dp) = Canvas(Modifier.size(size)) { drawSky(sky) }
 
 /** Null draws an empty cloud: nothing is known. */
 private fun DrawScope.drawSky(sky: Weather.Sky?) {

@@ -57,7 +57,7 @@ before; there are no view models and no second copy of any number.
                                              `-> Nav (turn, arrival)                -> cards on the map
  music app -> MediaHub                                                              -> music card and page
  Android's broadcasts and callbacks -> SystemStatus (clock, Bluetooth, network)     -> header
- TourDeckOs.weather (WeatherSource, null until that module exists)                  -> weather card
+ MetNorway -> WeatherRepository (with WeatherFile) -> WeatherHub (WeatherSource)     -> weather card and page
 ```
 
 | File in `:os` | Holds |
@@ -73,9 +73,10 @@ before; there are no view models and no second copy of any number.
 | `MoreScreens` | music page and the Apps page: Self Auto, Phone, Trips, Fuel, New trip |
 | `SpeedFilter` | drops impossible GPS speeds |
 
-There is one map. Home shows it small and Navigation large; behind Music, Apps and Phone it stays loaded.
+There is one map. Home shows it small and Navigation large; behind Music, Apps, Phone and Weather it stays loaded.
 
-A weather module sets `TourDeckOs.weather` to a `WeatherSource`. Nothing else on the dashboard has to change.
+The weather has its own document: `TOUR_DECK_WEATHER.md`. Screens only know `WeatherSource`; another service is one new
+`WeatherProvider`.
 
 ### Who owns what
 
@@ -84,7 +85,8 @@ A weather module sets `TourDeckOs.weather` to a `WeatherSource`. Nothing else on
 | GPS subscription | `GpsLocationService` | dashboard, navigation, trip, Self Auto |
 | Trip meter and software odometer | `Trip` with `RideDistance`, stored by `TourStore`; see `TOUR_DECK_ODOMETER.md` | dashboard, panel beside Android Auto, trip history |
 | Speed, everywhere in the app | `Drive` with `SpeedFilter`, unit from `SpeedUnit`; see `TOUR_DECK_SPEEDOMETER.md` | gauge, map, panel beside Android Auto, speed alert |
-| Clock, Bluetooth and network state | `SystemStatus` in `:os` | header |
+| Clock, Bluetooth and network state | `SystemStatus` in `:os` | header, weather |
+| Weather | `WeatherHub` in `:os` | weather card and page |
 | Trips and fuel database | `TourStore` | Trips and Fuel pages |
 | Music control | `MediaHub` in `:os`; see `TOUR_DECK_MEDIA_ARCHITECTURE.md` | dashboard |
 | Session audio, its media session | `AapService` | Self Auto |

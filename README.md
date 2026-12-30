@@ -11,6 +11,7 @@ TOUR DECK OS
 
 - Live map that turns with you, place search and spoken directions
 - Speed and trip meter, also counted with the screen off
+- Weather where you are: temperature, rain, wind and the next hours
 - Player for any music app running in the background
 - Contacts and dial pad
 
@@ -28,7 +29,8 @@ Self Auto
 Needs Android 8 or newer on a 64-bit phone. Android 8 to 12 are not tested yet. For Self Auto, Android Auto's "head unit
 server" must be on; TOUR DECK shows how.
 
-Maps by OpenFreeMap, data from OpenStreetMap contributors. Search by Photon, routes by OSRM.
+Maps by OpenFreeMap, data from OpenStreetMap contributors. Search by Photon, routes by OSRM. Weather by
+[MET Norway](https://api.met.no) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
 
 How it is built: [TOUR_DECK_ARCHITECTURE.md](TOUR_DECK_ARCHITECTURE.md). Progress: [TOUR_DECK_PROGRESS.md](TOUR_DECK_PROGRESS.md).
 

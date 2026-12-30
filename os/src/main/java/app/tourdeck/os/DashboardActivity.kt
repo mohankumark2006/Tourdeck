@@ -62,6 +62,7 @@ class DashboardActivity : ComponentActivity() {
                     Access.onAnswer(this, it)
                     host.startDrive()
                     Drive.check(this)
+                    WeatherHub.refresh()
                 }
                 // Asks by itself until there was an answer. After a no, only a tap on the map asks again.
                 LaunchedEffect(booting) {
@@ -116,6 +117,7 @@ class DashboardActivity : ComponentActivity() {
         if (canUseGps()) host.startDrive()
         SystemStatus.start(this)
         MediaHub.start(this)
+        WeatherHub.start(this)
     }
 
     override fun onResume() {
@@ -125,6 +127,7 @@ class DashboardActivity : ComponentActivity() {
 
     override fun onStop() {
         boot?.remove()
+        WeatherHub.stop(this)
         MediaHub.stop(this)
         SystemStatus.stop(this)
         host.onDashboardStopped()
@@ -183,9 +186,7 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
                 if (screen == Destination.Home) {
                     Speed(Modifier.at(layout.gauge))
                     MusicCard(Modifier.at(layout.music), layout.music.width >= ROOM_FOR_ART)
-                    WeatherCard(
-                        TourDeckOs.weather?.now ?: Weather.Unavailable("Weather unavailable"), Modifier.at(layout.weather)
-                    )
+                    WeatherCard(TourDeckOs.weather.now, Modifier.at(layout.weather)) { nav.open(Destination.Weather) }
                     RideBar(Modifier.at(layout.ride)) { nav.open(Destination.Trips) }
                 }
                 // The empty pointerInput stops touches from reaching the map underneath.
@@ -195,6 +196,7 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
                         Destination.Music -> MusicScreen(cover)
                         Destination.Apps -> AppsScreen(cover) { nav.open(it) }
                         Destination.Phone -> PhoneScreen(cover)
+                        Destination.Weather -> WeatherScreen(TourDeckOs.weather, cover, onAllow)
                         else -> Unit
                     } }
                 }

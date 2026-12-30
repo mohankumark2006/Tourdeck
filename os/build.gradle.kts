@@ -10,9 +10,14 @@ plugins {
 
 // The address of a Valhalla server for motorcycle routes, for example "tourdeck.motorcycle.server=https://routes.example.org"
 // in local.properties, which is not in Git, or with -P for one build. Without it the app offers car routes only.
-val motorcycleServer = Properties().apply {
+fun local(name: String) = Properties().apply {
     rootProject.file("local.properties").takeIf { it.exists() }?.inputStream()?.use(::load)
-}.getProperty("tourdeck.motorcycle.server") ?: findProperty("tourdeck.motorcycle.server") as String? ?: ""
+}.getProperty(name) ?: findProperty(name) as String? ?: ""
+
+val motorcycleServer = local("tourdeck.motorcycle.server")
+// A public page or address where the weather service can reach whoever publishes the app, for example
+// "tourdeck.contact=https://example.org/tourdeck". It is sent with every weather question; MET Norway wants one.
+val contact = local("tourdeck.contact")
 
 android {
     namespace = "app.tourdeck.os"
@@ -23,6 +28,7 @@ android {
     defaultConfig {
         minSdk = (findProperty("testMinSdk") as String?)?.toInt() ?: 26
         buildConfigField("String", "MOTORCYCLE_SERVER", "\"$motorcycleServer\"")
+        buildConfigField("String", "CONTACT", "\"$contact\"")
     }
     buildFeatures {
         compose = true

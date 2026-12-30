@@ -13,6 +13,7 @@ enum class Destination(val label: String, val icon: Int, val page: Boolean = tru
     Apps("Apps", R.drawable.os_ic_apps, inRail = true),
     Settings("Settings", R.drawable.os_ic_settings, page = false, inRail = true),
     Phone("Phone", R.drawable.os_ic_phone),
+    Weather("Weather", R.drawable.os_ic_cloud),
     Trips("Trips", R.drawable.os_ic_route, page = false),
     Fuel("Fuel", R.drawable.os_ic_fuel, page = false),
     About("About", R.drawable.os_ic_info, page = false),
@@ -22,7 +23,7 @@ enum class Destination(val label: String, val icon: Int, val page: Boolean = tru
     val parent: Destination?
         get() = when (this) {
             Phone -> Apps
-            Navigation, Music, Apps -> Home
+            Navigation, Music, Apps, Weather -> Home
             else -> null
         }
 

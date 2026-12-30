@@ -21,7 +21,7 @@ No provider was changed in batch 6, and no paid service or key was added. The re
 | OpenMapTiles | Name it on the map | Line on the full map page |
 | OpenFreeMap | Optional, nice to have | Line on the full map page |
 | OSRM | Show the data licence and OSRM as the source of the routes; identify the app; no excessive use | "Route: OSRM" on the map while there is a route; User-Agent `TourDeck (Android)` |
-| Photon | Fair use | At most one request per pause in typing, answers remembered |
+| Photon | Fair use | At most one request per pause in typing, answers remembered; the name of the town at most once per weather question |
 | MapLibre | Keep the licence notice | `NOTICE.txt`, About |
 
 The small map on the dashboard names OpenStreetMap and OSRM. The full list is one tap away on the map page.
@@ -41,7 +41,8 @@ The small map on the dashboard names OpenStreetMap and OSRM. The full list is on
 
 - Map, search and routes need internet. The map library keeps what it has shown in its cache, so known areas can still
   appear without it. There is no offline download. OpenFreeMap would allow one (at most 3,000 tiles and 50 MB each).
-- Sent to Photon: the typed words, and the position rounded to about 1 km.
+- Sent to Photon: the typed words, and the position rounded to about 1 km. Since batch 11 also that position alone, to name the
+  town on the weather card. The weather itself: [TOUR_DECK_WEATHER.md](TOUR_DECK_WEATHER.md).
 - Sent to OSRM: the exact start and destination. A route is not possible without them.
 - Sent to OpenFreeMap: which map tiles are needed, so roughly the area shown.
 - Nothing is sent to TOUR DECK. We have no server.

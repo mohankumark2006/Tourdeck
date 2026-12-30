@@ -1,17 +1,9 @@
 package app.tourdeck.os
 
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.awaitCancellation
-import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.json.JSONException
 import org.json.JSONObject
 import java.io.IOException
-import java.net.HttpURLConnection
-import java.net.URL
 import java.net.URLEncoder
 import java.util.Locale
 
@@ -38,26 +30,7 @@ object MapServices {
     /** Tests put their own answers here. */
     internal var fetch: suspend (String) -> Answer = ::download
 
-    internal suspend fun download(url: String): Answer = withContext(Dispatchers.IO) {
-        val connection = URL(url).openConnection() as HttpURLConnection
-        // The services only answer apps that identify themselves.
-        connection.setRequestProperty("User-Agent", "TourDeck (Android)")
-        connection.connectTimeout = 10_000
-        connection.readTimeout = 15_000
-        coroutineScope {
-            // Reading does not notice a cancelled request by itself. Closing the connection ends it.
-            val closer = launch(start = CoroutineStart.UNDISPATCHED) {
-                try { awaitCancellation() } finally { connection.disconnect() }
-            }
-            try {
-                val code = connection.responseCode
-                val stream = if (code < 400) connection.inputStream else connection.errorStream
-                Answer(code, stream?.bufferedReader()?.use { it.readText() }.orEmpty())
-            } finally {
-                closer.cancel()
-            }
-        }
-    }
+    internal suspend fun download(url: String) = Http.get(url).let { Answer(it.code, it.body) }
 
     internal suspend fun ask(url: String): Reply {
         val answer = try {
@@ -87,6 +60,20 @@ object MapServices {
                 it.name == place.name && it.detail == place.detail && Route.distance(it.point, place.point) < 500
             }
         }
+    }
+
+    /**
+     * The town or village at a place. The map data lacks a few, even Chennai; then the area it belongs to. Null where
+     * there is neither. The place is rounded to about 1 km, which no town minds.
+     */
+    suspend fun town(at: Point): String? {
+        suspend fun nearest(more: String) =
+            ask("https://photon.komoot.io/reverse?lat=%.2f&lon=%.2f&lang=en".format(Locale.US, at.lat, at.lng) + more)
+                .json.optJSONArray("features")?.optJSONObject(0)?.optJSONObject("properties")
+        fun JSONObject.part(key: String) = optString(key).trim().ifEmpty { null }
+        nearest("&layer=city&radius=30")?.part("name")?.let { return it }
+        val area = nearest("&limit=1") ?: return null
+        return area.part("city") ?: area.part("county") ?: area.part("state")
     }
 
     /** Null for anything without a name or a real position. */

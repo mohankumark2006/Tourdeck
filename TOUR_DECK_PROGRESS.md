@@ -1,6 +1,43 @@
 # TOUR DECK progress
 
-## Batch 10: software odometer and trip meter — built and checked on the emulator, waiting for approval
+## Batch 11: live weather — built and checked on the emulator, waiting for approval
+
+30 December 2026, branch `b11/live-weather`, made from `b10/odometer-trip-meter` at `548f975`. Batch 12 has not been started.
+Providers and their terms, rules for asking and keeping, limits: [TOUR_DECK_WEATHER.md](TOUR_DECK_WEATHER.md)
+
+New: real weather on the dashboard card and on a page of its own with the next 48 hours, from MET Norway. No key, no cost, no new
+permission, no new dependency, no second GPS request. The card keeps its place and size. `minSdk` 26.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,660,588 bytes (30,625,787 before), debug 52,028,459 |
+| Receiver tests | 7,466 run, the same 14 fail as in the untouched original, 1 skipped |
+| Dashboard tests, with made-up answers | 419 run, all pass (326 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+With the **real service**, Android 13 emulator, release build, places set by hand:
+
+| Check | Result |
+|---|---|
+| Bengaluru | 21 °C, 81 % humidity, 14 km/h from the east, no rain: the service said 21.3, 80.9, 3.9 m/s from 86°, 0.0 mm |
+| Chennai | its own weather, named "Chennai District" because the map data has no town there |
+| Restart of the app | the kept forecast, no new question |
+| Internet off and on | "Cached" with its time, then live again without a new question |
+| 300 km away without internet | the old city's weather is not shown |
+| Location off, not allowed, allowed again | "Cached" and the reason; "Allow location" on the page |
+| Only approximate location | live weather, no GPS request |
+| Guided ride with music, Self Auto | speed, trip, odometer, route, music and Android Auto work; one GPS request; no crash |
+
+The emulator found four faults, all mended: GPS had a place but the weather waited 15 seconds for the network's; the page offered "Try
+again" where only a permission helps; humidity was cut and not rounded; Chennai had no name.
+
+Batch 10 and 11 in turn, the same guided ride: processor 39, 57, 56 against 60, 55, 55 % of a core; memory 134 against 141 MB; start 2.5
+against 2.2 s. No clear difference beyond the noise. Battery use was not measured.
+
+Not tested: a real phone, real rain on the real service, a real refusal (429) or slow answer of the service (made-up answers only),
+Android 8. Open before a release: a contact address for the service, and a person who accepts its terms.
+
+## Batch 10: software odometer and trip meter — approved and on GitHub
 
 29 December 2026, branch `b10/odometer-trip-meter`, made from `b9/gps-speedometer` at `45abb20`. Batch 11 has not been started.
 Rules for distance, states of a trip, storage, limits: [TOUR_DECK_ODOMETER.md](TOUR_DECK_ODOMETER.md)
