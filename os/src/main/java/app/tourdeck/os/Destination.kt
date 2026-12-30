@@ -14,6 +14,7 @@ enum class Destination(val label: String, val icon: Int, val page: Boolean = tru
     Settings("Settings", R.drawable.os_ic_settings, page = false, inRail = true),
     Phone("Phone", R.drawable.os_ic_phone),
     Weather("Weather", R.drawable.os_ic_cloud),
+    Bluetooth("Bluetooth", R.drawable.os_ic_bluetooth),
     Trips("Trips", R.drawable.os_ic_route, page = false),
     Fuel("Fuel", R.drawable.os_ic_fuel, page = false),
     About("About", R.drawable.os_ic_info, page = false),
@@ -23,12 +24,12 @@ enum class Destination(val label: String, val icon: Int, val page: Boolean = tru
     val parent: Destination?
         get() = when (this) {
             Phone -> Apps
-            Navigation, Music, Apps, Weather -> Home
+            Navigation, Music, Apps, Weather, Bluetooth -> Home
             else -> null
         }
 
     /** The button of the rail that is lit. */
-    val railItem: Destination get() = if (inRail) this else parent ?: Home
+    val railItem: Destination get() = if (inRail) this else if (this == Bluetooth) Settings else parent ?: Home
 
     companion object {
         /** The page with this name. Home for a name nobody knows, such as one saved by an older version. */

@@ -39,9 +39,12 @@ class DashboardActivity : ComponentActivity() {
     private val host get() = TourDeckOs.host
     private var boot: BootView? = null
     private var booting by mutableStateOf(false)
+    /** Another screen of the app sent the rider to this page. */
+    private var wanted by mutableStateOf<Destination?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) wanted = pageIn(intent)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         // Only for a start from the launcher: not after a recreation, and not on the way back from Self Auto.
@@ -64,13 +67,25 @@ class DashboardActivity : ComponentActivity() {
                     Drive.check(this)
                     WeatherHub.refresh()
                 }
+                // A question of its own, only after a tap, and nothing about the location comes with it.
+                val askBluetooth = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
+                    Access.onAnswer(this, mapOf(AndroidBluetooth.CONNECT to it))
+                    BluetoothHub.check()
+                }
                 // Asks by itself until there was an answer. After a no, only a tap on the map asks again.
                 LaunchedEffect(booting) {
                     if (!booting && savedInstanceState == null && !canUseGps() && !Access.wasAnswered(this@DashboardActivity, GPS)) {
                         ask.launch(needed())
                     }
                 }
-                Dashboard({ if (Access.onlyInSettings(this, GPS)) Access.openSettings(this) else ask.launch(needed()) }, ::onMapReady)
+                Dashboard(
+                    { if (Access.onlyInSettings(this, GPS)) Access.openSettings(this) else ask.launch(needed()) },
+                    {
+                        if (Access.onlyInSettings(this, AndroidBluetooth.CONNECT)) Access.openSettings(this)
+                        else askBluetooth.launch(AndroidBluetooth.CONNECT)
+                    },
+                    ::onMapReady, wanted
+                ) { wanted = null }
             }
         }
         WindowInsetsControllerCompat(window, window.decorView).apply {
@@ -88,6 +103,13 @@ class DashboardActivity : ComponentActivity() {
             it.doOnPreDraw { boot?.done(BootStep.DashboardDrawn) }
         }
     }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        pageIn(intent)?.let { wanted = it }
+    }
+
+    private fun pageIn(intent: Intent) = intent.getStringExtra(PAGE)?.let(Destination::pageOf)
 
     private fun onMapReady() {
         boot?.done(BootStep.MapReady)
@@ -116,6 +138,7 @@ class DashboardActivity : ComponentActivity() {
         Drive.refreshTrip()
         if (canUseGps()) host.startDrive()
         SystemStatus.start(this)
+        BluetoothHub.start(this)
         MediaHub.start(this)
         WeatherHub.start(this)
     }
@@ -129,19 +152,23 @@ class DashboardActivity : ComponentActivity() {
         boot?.remove()
         WeatherHub.stop(this)
         MediaHub.stop(this)
+        BluetoothHub.stop(this)
         SystemStatus.stop(this)
         host.onDashboardStopped()
         super.onStop()
     }
 
-    private companion object {
-        const val GPS = Manifest.permission.ACCESS_FINE_LOCATION
-        const val ROUTE = "route"
+    companion object {
+        internal const val PAGE = "app.tourdeck.os.PAGE"
+        private const val GPS = Manifest.permission.ACCESS_FINE_LOCATION
+        private const val ROUTE = "route"
     }
 }
 
 @Composable
-private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
+private fun Dashboard(
+    onAllow: () -> Unit, onAllowBluetooth: () -> Unit, onMapReady: () -> Unit, wanted: Destination?, onWantedOpen: () -> Unit
+) {
     val activity = LocalActivity.current ?: return
     val host = TourDeckOs.host
     val outside: (Destination) -> Boolean = remember(activity) { { host.open(activity, it) } }
@@ -151,6 +178,13 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
     LifecycleResumeEffect(nav) {
         nav.onShown()
         onPauseOrDispose {}
+    }
+    LaunchedEffect(wanted) {
+        if (wanted != null) {
+            nav.onShown()
+            nav.open(wanted)
+            onWantedOpen()
+        }
     }
     // Self Auto may be underneath; Back must leave the app, not uncover it.
     BackHandler { if (!nav.back()) activity.moveTaskToBack(true) }
@@ -170,7 +204,7 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
         DeckTheme(layout.unit) {
             Spacer(Modifier.fillMaxSize().deckBackground())
             Box(Modifier.fillMaxSize().deckBehind(searching).windowInsetsPadding(sides)) {
-                Header(Modifier.at(layout.header))
+                Header(Modifier.at(layout.header)) { nav.open(Destination.Bluetooth) }
                 Rail(screen, Modifier.at(layout.rail)) { nav.open(it) }
                 // One map for both sizes. It stays loaded behind the other screens, so returning to it is instant.
                 val full = screen != Destination.Home
@@ -197,6 +231,7 @@ private fun Dashboard(onAllow: () -> Unit, onMapReady: () -> Unit) {
                         Destination.Apps -> AppsScreen(cover) { nav.open(it) }
                         Destination.Phone -> PhoneScreen(cover)
                         Destination.Weather -> WeatherScreen(TourDeckOs.weather, cover, onAllow)
+                        Destination.Bluetooth -> BluetoothScreen(BluetoothHub.now.collectAsState().value, cover, onAllowBluetooth)
                         else -> Unit
                     } }
                 }

@@ -67,6 +67,8 @@ These belong to the music app: Android tells it to pause, and it decides whether
 music and never sends a command by itself, so it cannot start music after an interruption. It shows what the app reports.
 If the music app goes on by itself after a call, that is its own choice.
 
+The Music page names the output in use. That comes from `BluetoothHub`, which never talks to a player; see `TOUR_DECK_BLUETOOTH.md`.
+
 ## Tested
 
 Kept apart on purpose. **A test player is not Spotify.**

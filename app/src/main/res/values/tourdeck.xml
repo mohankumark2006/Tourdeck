@@ -58,6 +58,8 @@
     <string name="td_home_trip_detail">%1$s driving · %2$s average</string>
     <string name="td_settings">Settings</string>
     <string name="td_set_speed">Speed in</string>
+    <string name="td_set_bluetooth">Bluetooth</string>
+    <string name="td_set_bluetooth_android">Android settings</string>
     <string name="td_set_size">Text and button size</string>
     <string name="td_set_small">Small</string>
     <string name="td_set_normal">Normal</string>

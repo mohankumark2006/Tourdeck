@@ -48,7 +48,9 @@ object TourDeckOs {
     /** The screens know no other weather than this. */
     var weather: WeatherSource = WeatherHub
 
-    fun intent(context: Context) = Intent(context, DashboardActivity::class.java)
+    /** With a [page], the dashboard comes to the front with that one. Without, as it was left. */
+    fun intent(context: Context, page: Destination? = null): Intent = Intent(context, DashboardActivity::class.java)
+        .apply { if (page != null) putExtra(DashboardActivity.PAGE, page.name) }
 
     /** One GPS fix, from the only GPS subscription in the app. Main thread. */
     fun onFix(fix: Location) = Drive.onFix(fix)

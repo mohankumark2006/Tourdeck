@@ -56,7 +56,8 @@ before; there are no view models and no second copy of any number.
  GpsLocationService -> TourDeckOs.onFix -> Drive (speed, GPS state, trip, odometer) -> gauge, ride bar, map
                                              `-> Nav (turn, arrival)                -> cards on the map
  music app -> MediaHub                                                              -> music card and page
- Android's broadcasts and callbacks -> SystemStatus (clock, Bluetooth, network)     -> header
+ Android's broadcasts and callbacks -> SystemStatus (clock, network)                -> header
+ Android's Bluetooth and sound outputs -> BluetoothHub                              -> header, Settings, Bluetooth and Music page
  MetNorway -> WeatherRepository (with WeatherFile) -> WeatherHub (WeatherSource)     -> weather card and page
 ```
 
@@ -73,7 +74,7 @@ before; there are no view models and no second copy of any number.
 | `MoreScreens` | music page and the Apps page: Self Auto, Phone, Trips, Fuel, New trip |
 | `SpeedFilter` | drops impossible GPS speeds |
 
-There is one map. Home shows it small and Navigation large; behind Music, Apps, Phone and Weather it stays loaded.
+There is one map. Home shows it small and Navigation large; behind Music, Apps, Phone, Weather and Bluetooth it stays loaded.
 
 The weather has its own document: `TOUR_DECK_WEATHER.md`. Screens only know `WeatherSource`; another service is one new
 `WeatherProvider`.
@@ -85,7 +86,8 @@ The weather has its own document: `TOUR_DECK_WEATHER.md`. Screens only know `Wea
 | GPS subscription | `GpsLocationService` | dashboard, navigation, trip, Self Auto |
 | Trip meter and software odometer | `Trip` with `RideDistance`, stored by `TourStore`; see `TOUR_DECK_ODOMETER.md` | dashboard, panel beside Android Auto, trip history |
 | Speed, everywhere in the app | `Drive` with `SpeedFilter`, unit from `SpeedUnit`; see `TOUR_DECK_SPEEDOMETER.md` | gauge, map, panel beside Android Auto, speed alert |
-| Clock, Bluetooth and network state | `SystemStatus` in `:os` | header, weather |
+| Clock and network state | `SystemStatus` in `:os` | header, weather |
+| What the phone's Bluetooth is doing | `BluetoothHub` in `:os`; see `TOUR_DECK_BLUETOOTH.md` | header, Settings, Bluetooth and Music page |
 | Weather | `WeatherHub` in `:os` | weather card and page |
 | Trips and fuel database | `TourStore` | Trips and Fuel pages |
 | Music control | `MediaHub` in `:os`; see `TOUR_DECK_MEDIA_ARCHITECTURE.md` | dashboard |
@@ -94,7 +96,7 @@ The weather has its own document: `TOUR_DECK_WEATHER.md`. Screens only know `Wea
 | Android Auto connection, USB, Wi-Fi, Bluetooth | `AapService`, `CommManager` | Self Auto |
 | Receiver settings | `utils/Settings` | Self Auto |
 | Tourdeck's own choices | preferences `tourdeck` | connection mode, panel, speed alert |
-| Permissions | `DashboardActivity` asks for location and notifications; `PhoneScreen` for contacts and calls; `HomeActivity` for the rest | |
+| Permissions | `DashboardActivity` asks for location and notifications, and for nearby devices after a tap; `PhoneScreen` for contacts and calls; `HomeActivity` for the rest | |
 | Logs | `AppLog` | `:app` |
 
 ### GPS

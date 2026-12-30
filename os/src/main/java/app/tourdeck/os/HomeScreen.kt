@@ -3,17 +3,21 @@ package app.tourdeck.os
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.unit.dp
 import app.tourdeck.os.design.*
 
 /** Logo on the left, the state of the phone on the right. */
 @Composable
-fun Header(modifier: Modifier) {
+fun Header(modifier: Modifier, onBluetooth: () -> Unit) {
     Row(modifier.padding(start = 72.u, end = 44.u), verticalAlignment = Alignment.CenterVertically) {
         Image(painterResource(R.drawable.os_mark), null, Modifier.height(58.u))
         Spacer(
@@ -23,30 +27,17 @@ fun Header(modifier: Modifier) {
         )
         Image(painterResource(R.drawable.os_wordmark), "TOUR DECK OS", Modifier.height(32.u))
         Spacer(Modifier.weight(1f))
-        StatusIcons()
+        StatusIcons(onBluetooth)
         Spacer(Modifier.padding(horizontal = 30.u).size(DeckSize.Line, DeckSpace.XL.u).background(Deck.Off))
         Clock()
     }
 }
 
 @Composable
-private fun StatusIcons() {
-    val bluetooth = SystemStatus.bluetooth
+private fun StatusIcons(onBluetooth: () -> Unit) {
     val gps = Drive.gps
     Row(horizontalArrangement = Arrangement.spacedBy(DeckSpace.XL.u)) {
-        DeckStatusIcon(
-            R.drawable.os_ic_bluetooth,
-            when (bluetooth) {
-                SystemStatus.Bluetooth.Off -> "Bluetooth off"
-                SystemStatus.Bluetooth.On -> "Bluetooth on, no sound device"
-                SystemStatus.Bluetooth.Connected -> "Bluetooth sound device connected"
-            },
-            when (bluetooth) {
-                SystemStatus.Bluetooth.Off -> Deck.Off
-                SystemStatus.Bluetooth.On -> Deck.Text
-                SystemStatus.Bluetooth.Connected -> Deck.Cyan
-            }, bluetooth == SystemStatus.Bluetooth.Off
-        )
+        BluetoothIcon(onBluetooth)
         val net = SystemStatus.net
         val online = SystemStatus.online
         DeckStatusIcon(
@@ -81,6 +72,33 @@ private fun StatusIcons() {
             }, gps == Drive.Gps.NotAllowed || gps == Drive.Gps.Off
         )
     }
+}
+
+/** White: on. Cyan with a dot on each side: a device is connected. Crossed out: off or not there. */
+@Composable
+private fun BluetoothIcon(onTap: () -> Unit) {
+    val now by BluetoothHub.now.collectAsState()
+    val state = now.state
+    // The icon keeps its place and size. Only the part that takes the tap is as large as a glove needs.
+    Box(Modifier.size(46.u), Alignment.Center) {
+        Box(
+            Modifier.requiredSize(DeckSize.TOUCH.dp).deckTap(CircleShape, label = "Bluetooth details", onTap = onTap), Alignment.Center
+        ) {
+            DeckStatusIcon(
+                R.drawable.os_ic_bluetooth, now.summary, bluetoothColor(state),
+                state == BluetoothState.Off || state == BluetoothState.Unavailable,
+                if (state != BluetoothState.Connected) Modifier else Modifier.drawBehind {
+                    listOf(0.06f, 0.94f).forEach { drawCircle(Deck.Cyan, size.width * 0.065f, Offset(size.width * it, size.height / 2)) }
+                }
+            )
+        }
+    }
+}
+
+internal fun bluetoothColor(state: BluetoothState) = when (state) {
+    BluetoothState.Connected -> Deck.Cyan
+    BluetoothState.Off, BluetoothState.Unavailable, BluetoothState.Unknown -> Deck.Off
+    BluetoothState.NotAllowed, BluetoothState.NoDevice -> Deck.Text
 }
 
 @Composable

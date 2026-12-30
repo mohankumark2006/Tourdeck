@@ -5,6 +5,7 @@
 - Reconnects by itself after a cut-off session
 - This phone, USB cable and wireless modes
 - Weather on the dashboard, with rain and wind for the next hours
+- Bluetooth: shows which device is connected and where the music plays
 - Trip history with route, stops, distance and driving time
 - Fuel log with mileage and cost per km
 - Speed alert: tap the speed to choose a limit

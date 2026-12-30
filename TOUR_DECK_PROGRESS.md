@@ -1,6 +1,45 @@
 # TOUR DECK progress
 
-## Batch 11: live weather — built and checked on the emulator, waiting for approval
+## Batch 12: Bluetooth connectivity — built and checked on the emulator, waiting for approval
+
+30 December 2026, branch `b12/bluetooth-connectivity`, made from `b11/live-weather` at `cc81859`. Batch 13 has not been started.
+States, permission, limits: [TOUR_DECK_BLUETOOTH.md](TOUR_DECK_BLUETOOTH.md)
+
+New: one owner for the Bluetooth state. The header shows whether a device is connected and opens a page with its name and use; Settings
+has a Bluetooth row; the Music page names the output. TOUR DECK looks only: it does not search, pair or connect. No new dependency, no
+polling, nothing in the background. The Bluetooth code of Android Auto was not changed. `minSdk` 26.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 30,661,472 bytes (30,660,588 before), debug 52,029,303 |
+| Receiver tests | 7,467 run: the same 14 fail as in the untouched original, 1 skipped, and the Settings test, which expected one row less. It was corrected and a test for the new row added; both pass |
+| Dashboard tests, simulated Bluetooth | 495, none fails, 3 skipped (419 before) |
+| Calls newer than Android 8 without a check (lint of `os`) | none |
+
+Android 13 emulator, release build, with a **virtual** headset and speaker that paired with Android's real Bluetooth software:
+
+| Check | Result |
+|---|---|
+| Paired but not connected | "No device connected" |
+| Connect, lose the link, connect again | name, dots and output follow; the time of the loss is shown |
+| Two devices, one leaves | "2 devices connected", then the name of the other |
+| Radio off and on, in the dashboard and in Settings | shown at once |
+| Permission refused, given, taken back | no names without it, no crash, no question by itself |
+| Device leaves while the app is in the background, process ended | read anew, nothing old is shown |
+| Music when the headset leaves | the session stays; the output changes to "Phone speaker" |
+| Self Auto with a headset connected | connects, stays, and is still there after a visit to the dashboard |
+| Guided ride with music | speed, trip, odometer, route, weather and music work; one GPS request |
+
+Found and mended on the emulator: with nothing connected the state stayed "not known", because this Android offers hearing aids and LE
+Audio and never answers for them.
+
+Guided ride, processor in % of a core: batch 11 54, 64, 25; batch 12 43, 47, 58. Memory 130 and 140 MB, start 2.4 and 1.8 s. Too noisy
+to show a difference. Battery use was not measured. The emulator's own Android restarted twice in one long run; its GPS driver had
+hung, as it did three times the day before this batch.
+
+Not tested: a real Bluetooth device or phone, calls, hearing aids, LE Audio, watches, sound that really arrives, Android 8.
+
+## Batch 11: live weather — approved and on GitHub
 
 30 December 2026, branch `b11/live-weather`, made from `b10/odometer-trip-meter` at `548f975`. Batch 12 has not been started.
 Providers and their terms, rules for asking and keeping, limits: [TOUR_DECK_WEATHER.md](TOUR_DECK_WEATHER.md)

@@ -48,6 +48,7 @@ Tourdeck requests specific system permissions exclusively to fulfill its core au
   - Required by Android to maintain the active projection session, audio playback, and temporary microphone capture in the background while in use.
 - **USB / Bluetooth / Wi-Fi (`BLUETOOTH_CONNECT`, `NEARBY_WIFI_DEVICES`, `CHANGE_NETWORK_STATE`):**
   - Used strictly to discover, pair, and maintain the local hardware connection (USB-OTG, Wi-Fi Direct, or Hotspot) between the head unit and your phone.
+  - **Bluetooth on the dashboard:** shows the names of connected devices, only after you allow it. The names are not stored, not logged and not sent anywhere. The dashboard does not search for devices, and does not use Bluetooth to find out where you are.
 
 ---
 

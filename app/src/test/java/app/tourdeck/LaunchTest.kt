@@ -55,6 +55,12 @@ class LaunchTest {
         }
     }
 
+    /** Every other way back finds the dashboard as it was left. */
+    @Test fun onlyTheBluetoothPageIsAskedForByName() {
+        val named = Destination.entries.filter { it.page && Routes.intent(context, it).extras?.isEmpty == false }
+        assertEquals(listOf(Destination.Bluetooth), named)
+    }
+
     /** Otherwise the dashboard is destroyed, or a second Self Auto lies on the first. */
     @Test fun selfAutoAndTheDashboardChangePlacesAndStayAlive() {
         val front = Intent.FLAG_ACTIVITY_REORDER_TO_FRONT or Intent.FLAG_ACTIVITY_SINGLE_TOP

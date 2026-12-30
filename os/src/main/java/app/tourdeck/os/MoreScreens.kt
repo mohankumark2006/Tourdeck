@@ -69,6 +69,11 @@ fun MusicScreen(modifier: Modifier) {
                         volume, "Volume", Modifier.weight(1f), said = "${(volume * 100).roundToInt()} percent", onMove = ::set,
                         onDone = ::set
                     )
+                    // Follows the sound itself, not the list of connected devices.
+                    val bluetooth by BluetoothHub.now.collectAsState()
+                    if (bluetooth.output != SoundOutput.Unknown) DeckText(
+                        bluetooth.outputName, DeckType.Label, Modifier.widthIn(max = 260.u).padding(start = DeckSpace.CARD.u), lines = 2
+                    )
                 }
             }
         }
