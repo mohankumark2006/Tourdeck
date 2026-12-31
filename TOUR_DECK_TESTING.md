@@ -75,5 +75,5 @@ a pull request or a push to `main`. Because of the fourteen known failures the r
 
 ## Nobody has tested
 
-Any real phone; the road, rain, gloves and helmet; real satellites and tunnels; real helmets and headsets, real calls (WhatsApp calls are not visible to TOUR DECK at all); Spotify and YouTube
+(As of batch 22. What a real phone has shown since is in [TOUR_DECK_REAL_DEVICE.md](TOUR_DECK_REAL_DEVICE.md).) Any real phone; the road, rain, gloves and helmet; real satellites and tunnels; real helmets and headsets, real calls (WhatsApp calls are not visible to TOUR DECK at all); Spotify and YouTube
 Music signed in; USB and wireless with another phone; screens of 90 and 120 Hz; rides of many hours; Android 8 to 12, 14, 15 and 16 on an emulator. Most of it belongs to batch 23.

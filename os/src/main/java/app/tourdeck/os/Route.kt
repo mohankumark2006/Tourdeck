@@ -82,6 +82,26 @@ class Route(
         return best
     }
 
+    /** The line between two distances from the start. Empty when nothing is between them. */
+    fun part(from: Double, to: Double): List<Point> {
+        val low = from.coerceIn(0.0, metres)
+        val high = to.coerceIn(0.0, metres)
+        if (high <= low) return emptyList()
+        return buildList {
+            add(at(low))
+            for (i in points.indices) if (along[i] > low && along[i] < high) add(points[i])
+            add(at(high))
+        }
+    }
+
+    private fun at(metres: Double): Point {
+        val i = along.indexOfFirst { it >= metres }.coerceAtLeast(1)
+        val length = along[i] - along[i - 1]
+        val t = if (length == 0.0) 0.0 else (metres - along[i - 1]) / length
+        val (a, b) = points[i - 1] to points[i]
+        return Point(a.lat + t * (b.lat - a.lat), a.lng + t * (b.lng - a.lng))
+    }
+
     fun secondsLeft(from: Double): Double {
         var left = 0.0
         for (i in legStarts.indices) {

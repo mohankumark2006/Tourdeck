@@ -39,12 +39,15 @@ class DashboardActivity : ComponentActivity() {
     private val host get() = TourDeckOs.host
     private var boot: BootView? = null
     private var booting by mutableStateOf(false)
+    /** The question about the place was shown by itself. Android may make this screen anew before that, even at the first start. */
+    private var asked = false
     /** Another screen of the app sent the rider to this page. */
     private var wanted by mutableStateOf<Destination?>(null)
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         if (savedInstanceState == null) wanted = pageIn(intent)
+        asked = savedInstanceState?.getBoolean(ASKED) == true
         DeckSettings.load(this)
         DeckDisplay.apply(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -77,7 +80,8 @@ class DashboardActivity : ComponentActivity() {
                 }
                 // Asks by itself until there was an answer. After a no, only a tap on the map asks again.
                 LaunchedEffect(booting) {
-                    if (!booting && savedInstanceState == null && !canUseGps() && !Access.wasAnswered(this@DashboardActivity, GPS)) {
+                    if (!booting && !asked && !canUseGps() && !Access.wasAnswered(this@DashboardActivity, GPS)) {
+                        asked = true
                         ask.launch(needed())
                     }
                 }
@@ -126,6 +130,7 @@ class DashboardActivity : ComponentActivity() {
     override fun onSaveInstanceState(out: Bundle) {
         super.onSaveInstanceState(out)
         out.putBundle(ROUTE, Nav.save())
+        out.putBoolean(ASKED, asked)
     }
 
     private fun canUseGps() = Access.has(this, GPS)
@@ -167,6 +172,7 @@ class DashboardActivity : ComponentActivity() {
         internal const val PAGE = "app.tourdeck.os.PAGE"
         private const val GPS = Manifest.permission.ACCESS_FINE_LOCATION
         private const val ROUTE = "route"
+        private const val ASKED = "asked"
     }
 }
 

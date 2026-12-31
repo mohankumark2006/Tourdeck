@@ -17,11 +17,13 @@ import org.maplibre.android.maps.MapView
 import org.maplibre.android.maps.OnMapReadyCallback
 import org.maplibre.android.maps.Style
 import org.maplibre.android.maps.UiSettings
+import org.maplibre.android.style.expressions.Expression
 import org.maplibre.android.style.layers.CircleLayer
 import org.maplibre.android.style.layers.Layer
 import org.maplibre.android.style.layers.LineLayer
 import org.maplibre.android.style.layers.PropertyValue
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.android.style.sources.Source
 import org.maplibre.android.utils.ThreadUtils
@@ -47,6 +49,8 @@ internal object MapLog {
     val shapes = mutableListOf<Pair<String, Any?>>()
     /** Layers that got a new look after the style was made. */
     val looks = mutableListOf<String>()
+    /** Where on the stretch around the rider the fade of the route begins and ends, as often as it was told. */
+    val fades = mutableListOf<Pair<Float, Float>>()
     val views = mutableListOf<FakeMapView>()
     var styles = 0
     /** The internet answers with a map. */
@@ -56,7 +60,7 @@ internal object MapLog {
     /** Everything after which the map library draws again. */
     val drawn get() = moves.size + shapes.size + looks.size
 
-    fun quiet() { moves.clear(); shapes.clear(); looks.clear(); styles = 0 }
+    fun quiet() { moves.clear(); shapes.clear(); looks.clear(); fades.clear(); styles = 0 }
 
     fun clear() { quiet(); views.clear(); loads = true }
 
@@ -174,6 +178,7 @@ open class FakeAnySource {
 @Implements(GeoJsonSource::class, callThroughByDefault = false)
 class FakeSource : FakeAnySource() {
     @Implementation fun __constructor__(id: String) { name = id }
+    @Implementation fun __constructor__(id: String, options: GeoJsonOptions) { name = id }
     @Implementation fun setGeoJson(shape: Geometry?) { MapLog.shapes += name to shape }
     @Implementation fun setGeoJson(shape: FeatureCollection?) { MapLog.shapes += name to null }
 }
@@ -187,6 +192,11 @@ open class FakeLayer {
     @Implementation fun getId() = name
     @Implementation fun setProperties(vararg looks: PropertyValue<*>) {
         if (made) MapLog.looks += name
+        // ["interpolate", ["linear"], ["line-progress"], begin, colour, end, colour]
+        if (name == "route") looks.firstOrNull { it.name == "line-gradient" }?.let {
+            val said = (it.value as Expression).toArray()
+            MapLog.fades += (said[3] as Number).toFloat() to (said[5] as Number).toFloat()
+        }
         made = true
     }
 }

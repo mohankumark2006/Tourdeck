@@ -259,23 +259,25 @@ object MediaHub {
         }
     }
 
-    /** Players either take a rating, as Android intends, or bring a button of their own. */
+    /**
+     * Players bring a button of their own, or take a rating, as Android intends. The button counts first: Spotify also
+     * says that it takes ratings, but never tells which one a song has, and its button does tell.
+     */
     private fun findLike(now: Known?) {
-        likeAction = null
-        liked = null
-        if (now == null) return
-        if (can(PlaybackState.ACTION_SET_RATING) && now.player.ratingType in RATINGS) {
-            val rating = now.data?.getRating(MediaMetadata.METADATA_KEY_USER_RATING)?.takeIf { it.isRated }
-            liked = when (rating?.ratingStyle) {
-                Rating.RATING_HEART -> rating.hasHeart()
-                Rating.RATING_THUMB_UP_DOWN -> rating.isThumbUp
-                else -> false
-            }
-            return
-        }
-        val action = now.state?.customActions?.firstOrNull { isLike("${it.action} ${it.name}") != null } ?: return
+        val action = now?.state?.customActions?.firstOrNull { isLike("${it.action} ${it.name}") != null }
         likeAction = action
-        liked = isLike("${action.action} ${action.name}")
+        val rates = now != null && can(PlaybackState.ACTION_SET_RATING) && now.player.ratingType in RATINGS
+        val rating = if (rates) now?.data?.getRating(MediaMetadata.METADATA_KEY_USER_RATING)?.takeIf { it.isRated } else null
+        val rated = when (rating?.ratingStyle) {
+            Rating.RATING_HEART -> rating.hasHeart()
+            Rating.RATING_THUMB_UP_DOWN -> rating.isThumbUp
+            else -> false
+        }
+        liked = when {
+            action != null -> rated || isLike("${action.action} ${action.name}") == true
+            rates -> rated
+            else -> null
+        }
     }
 
     fun like() {

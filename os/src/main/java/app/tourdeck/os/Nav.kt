@@ -55,6 +55,9 @@ object Nav {
         private set
     var message by mutableStateOf("")
         private set
+    /** Metres of the route that lie behind the rider, for the map. Calmer than the place itself: see [pass]. */
+    var passed by mutableDoubleStateOf(0.0)
+        private set
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
@@ -83,6 +86,11 @@ object Nav {
     private const val HEADING_SPEED = 2f
     /** Metres on a new route before the waiting times start again. A map that is wrong here would ask for ever. */
     private const val SETTLED_M = 500.0
+    /** Metres. Fewer ahead are not worth a new picture, and fewer back are only GPS that wanders. */
+    private const val STEP_M = 3.0
+    private const val BACK_M = 60.0
+    /** m/s. Slower than this the rider stands. */
+    private const val STANDING = 0.5f
     /** An older position than this is not where a trip starts. */
     private const val USABLE_MS = 120_000L
     /** Milliseconds between questions for a new route. Longer each time, for the free server and the battery. */
@@ -141,6 +149,7 @@ object Nav {
         routes = emptyList()
         problem = null
         message = ""
+        passed = 0.0
         phase = Phase.Loading
         val from = Drive.positionWithin(USABLE_MS)
         waiting = from == null
@@ -180,6 +189,7 @@ object Nav {
 
     private fun begin() {
         along = 0.0
+        passed = 0.0
         offRoute.reset()
         next = null
         message = ""
@@ -200,6 +210,7 @@ object Nav {
         toRoute = null
         Voice.stop()
         phase = Phase.Idle
+        passed = 0.0
         route = null
         place = null
         next = null
@@ -241,6 +252,7 @@ object Nav {
         if (job?.isActive == true) job?.cancel()
         message = ""
         along = match.along
+        pass(here)
         if (along - joinedAt > SETTLED_M) reroutes = 0
         metresLeft = line.metres - along
         secondsLeft = line.secondsLeft(along)
@@ -253,6 +265,12 @@ object Nav {
         next = turn
         toNext = turn.at - along
         announcer.update(line, turn, toNext, if (here.hasSpeed()) here.speed else 0f, SystemClock.elapsedRealtime())
+    }
+
+    /** Only fixes that are surely on the line get here, so without GPS and beside the route nothing more is behind the rider. */
+    private fun pass(here: Location) {
+        if (here.hasSpeed() && here.speed < STANDING) return
+        if (along >= passed + STEP_M || along < passed - BACK_M) passed = along
     }
 
     private fun heading(here: Location) =

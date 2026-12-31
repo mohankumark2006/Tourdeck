@@ -574,4 +574,19 @@ class DashboardTest : DrawTest() {
         val second = Screen()
         assertNull("a no is a no", shadowOf(second.activity).lastRequestedPermission)
     }
+
+    /** Seen on a Galaxy S20+ (Android 13): right after the installation Android makes the first screen anew, boot screen and all. */
+    @Test fun thePlaceIsStillAskedForWhenAndroidMakesTheFirstScreenAnew() {
+        shadowOf(app).denyPermissions(Manifest.permission.ACCESS_FINE_LOCATION)
+        val launcher = Intent(Intent.ACTION_MAIN).setClass(app, DashboardActivity::class.java)
+        val first = Screen(intent = launcher)
+        assertNull("not over the boot screen", shadowOf(first.activity).lastRequestedPermission)
+        val second = Screen(first.closeAndSave(), launcher)
+        assertEquals(
+            Manifest.permission.ACCESS_FINE_LOCATION,
+            shadowOf(second.activity).lastRequestedPermission?.requestedPermissions?.first()
+        )
+        val third = Screen(second.closeAndSave(), launcher)
+        assertNull("the question is still open, one is enough", shadowOf(third.activity).lastRequestedPermission)
+    }
 }

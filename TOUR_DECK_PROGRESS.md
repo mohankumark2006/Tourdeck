@@ -1,6 +1,32 @@
 # TOUR DECK progress
 
-## Batch 22: automated testing and quality — built and checked on the emulators, waiting for approval
+## Batch 23: on a real phone, at home — finished here, waiting for approval, not pushed
+
+31 December 2026, branch `b23/real-device-compatibility`, made from `b22/automated-testing-qa` at `917d3c0`. Batch 24 has not been started.
+Every test with its result, what was real and what was simulated, battery numbers, what nobody tested: [TOUR_DECK_REAL_DEVICE.md](TOUR_DECK_REAL_DEVICE.md)
+
+Samsung Galaxy S20+ (SM-G985F), Android 13. No road, no real call, no contact.
+
+| Fault found and mended | Cause |
+|---|---|
+| The heart did not follow Spotify | A rating that Spotify never tells counted before its own button |
+| The road behind the arrow stayed bright | The map was never told how far the rider had come |
+| After lost GPS it stayed bright until the next movement | The fade ends one place behind the arrow, also after a leap |
+| The question for location was skipped on the very first start | Android rebuilds the first screen right after installing |
+
+| Check | Result |
+|---|---|
+| Dashboard tests | 1,452 run, none fails, 11 skipped (1,430 before) |
+| Receiver tests | 7,889 run, 14 fail, the same names as before, 2 skipped. Run before the last change, which touches only the dashboard's map line |
+| Debug and release build | both succeed; release 41,874,510 bytes (41,857,622 before) |
+| Lint | no new issue |
+| Battery on the old battery of this phone | 14 % an hour standing, 20 % riding, 10 % with the screen off; short runs, no promise |
+| One hour of use | no crash, no hang, memory steady; the app was closed every 12 minutes |
+| 30 minutes without closing the app | **not done**: the phone became too hot (heat level 4) shortly after a restart |
+
+No permission, service, library or GPS request was added.
+
+## Batch 22: automated testing and quality — built and checked on the emulators, approved and on GitHub
 
 31 December 2026, branch `b22/automated-testing-qa`, made from `b21/rendering-60fps-optimization` at `2a9dbc3`. Batch 23 has not been started.
 How to run the tests, what each new one proves, the list of failures, weak spots, what nobody tested: [TOUR_DECK_TESTING.md](TOUR_DECK_TESTING.md)

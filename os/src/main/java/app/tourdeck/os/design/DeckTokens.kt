@@ -102,6 +102,8 @@ internal object DeckArt {
     const val PLACE = "#9DB6C2"
     const val ROUTE = "#00E5FF"
     const val ROUTE_GLOW = "#00B8E6"
+    /** What of the route lies behind the rider. */
+    const val ROUTE_DONE = "#1C5563"
     const val OTHER_ROUTE = "#6F97A8"
     const val RIDER = "#1597F5"
     const val RIDER_OLD = "#6B7F8A"

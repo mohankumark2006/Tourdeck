@@ -48,7 +48,10 @@ Sessions without a song that do not play, like those of Bluetooth and calls, are
 | Play, pause | always; as a clear "play" or "pause" if the app takes these, else as the media key |
 | Previous, next | the app offers them, or says nothing at all about its buttons; else grey |
 | Moving in the song | only if the app offers it |
-| Like | only if the app takes a heart, a thumb, or has a like button of its own |
+| Like | the app has a like button of its own, or takes a heart or a thumb; else the heart is grey |
+
+The app's own like button counts before a rating. Spotify says that it takes ratings but never tells one, so before batch 23 the heart stayed empty for a
+saved song and a tap reached nothing. The heart always shows what the app reports, never what was tapped: if the app refuses, nothing changes.
 
 Without any player, or without access, the buttons send Android's media key, and Android decides which app gets it.
 

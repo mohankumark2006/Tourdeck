@@ -80,10 +80,16 @@ fun SongText(title: DeckStyle, modifier: Modifier, explain: Boolean = false) {
     }
 }
 
-/** Only for music apps that let others like a song. */
+/** Shows what the music app says, never what was tapped. Grey and without effect when that app lets nobody like a song. */
 @Composable
 fun LikeButton(size: Dp) {
-    val liked = MediaHub.liked ?: return
+    val liked = MediaHub.liked
+    if (liked == null) {
+        if (MediaHub.connected) DeckIconButton(
+            R.drawable.os_ic_heart, "This music app offers no favourites", size = size, iconSize = DeckSize.ICON.u, enabled = false
+        ) {}
+        return
+    }
     DeckIconButton(
         if (liked) R.drawable.os_ic_heart_full else R.drawable.os_ic_heart,
         if (liked) "Remove from favourites" else "Add to favourites", size = size, iconSize = DeckSize.ICON.u,

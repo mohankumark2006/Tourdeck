@@ -284,6 +284,44 @@ class MediaHubTest {
         assertNull("not offered", MediaHub.liked)
     }
 
+    /**
+     * Reported in batch 23, and seen with Spotify on a Galaxy S20+: it says that it takes ratings, never tells one, and has
+     * a button of its own. The heart stayed empty for a saved song, and a tap did nothing.
+     */
+    @Test fun aButtonOfItsOwnCountsMoreThanARatingThatIsNeverTold() {
+        val rate = FakePlayer.ALL or PlaybackState.ACTION_SET_RATING
+        fun FakePlayer.saved(yes: Boolean) = state(PlaybackState.STATE_PLAYING, actions = rate) {
+            addCustomAction("SHUFFLE", "Toggle shuffle", 1)
+            if (yes) addCustomAction("REMOVE_FROM_COLLECTION", "Remove from collection", 1)
+            else addCustomAction("ADD_TO_COLLECTION", "Add to collection", 1)
+            addCustomAction("RADIO", "Start radio", 1)
+        }
+        one.ratingType = Rating.RATING_THUMB_UP_DOWN
+        MediaHub.follow(listOf(one.song("First").saved(true)))
+        assertEquals("the song is saved", true, MediaHub.liked)
+        MediaHub.like()
+        assertEquals("by its own button, and no rating", listOf("custom REMOVE_FROM_COLLECTION"), one.did)
+        assertEquals("nothing is shown before the music app says so", true, MediaHub.liked)
+        one.saved(false)
+        assertEquals(false, MediaHub.liked)
+        MediaHub.like()
+        assertEquals("custom ADD_TO_COLLECTION", one.did.last())
+        assertEquals("a tap that is refused is no success", false, MediaHub.liked)
+        one.saved(true)
+        assertEquals(true, MediaHub.liked)
+        one.song("Next").saved(false)
+        assertEquals("the next song has its own", false, MediaHub.liked)
+    }
+
+    @Test fun aToldRatingAlsoCountsBesideAButton() {
+        one.ratingType = Rating.RATING_HEART
+        MediaHub.follow(listOf(one.song("First") { putRating(MediaMetadata.METADATA_KEY_USER_RATING, Rating.newHeartRating(true)) }
+            .state(PlaybackState.STATE_PLAYING, actions = FakePlayer.ALL or PlaybackState.ACTION_SET_RATING) {
+                addCustomAction("LIKE", "Like", 1)
+            }))
+        assertEquals(true, MediaHub.liked)
+    }
+
     @Test fun aClosedPlayerIsGoneAtOnce() {
         MediaHub.follow(listOf(one.song("First").plays(), two.song("Second").pauses()))
         one.listener!!.onGone()

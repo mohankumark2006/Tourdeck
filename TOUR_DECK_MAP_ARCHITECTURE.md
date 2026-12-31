@@ -70,6 +70,10 @@ Android keeps the destination while it ends the process; the route is then asked
 - Created once, stays behind the other pages. Changing a page never reloads it.
 - Following: heading up, tilted, rider at 62 % of the height. Zoom 16.5, from 50 km/h 15.75, from 90 km/h 15.0, with 10 km/h
   between out and in so that it does not pump. A parked bike causes no camera work.
+- The road behind the rider fades to a dark blue within 35 m, the road ahead stays bright (`RouteTrail`, batch 23). Only the stretch around the rider,
+  about 3 km, carries the fade. A new place changes its colours and never its shape. What lies before and after it is given to the map again about every
+  1.4 km, far out of view. `Nav.passed` says how far the rider is: not while standing, not without GPS, not beside the route, back only by more than 60 m,
+  and from zero on a new route. While the camera glides, the fade ends one place behind the arrow. Under another page it rests.
 - One note at a time, chosen by `mapNote`: position, signal lost, no internet, failed, loading.
 
 ## Tests

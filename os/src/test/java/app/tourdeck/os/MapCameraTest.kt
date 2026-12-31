@@ -300,6 +300,110 @@ class MapCameraTest : DrawTest() {
         assertNull(shapes("destination").last().second)
     }
 
+    /** The end of the fade on the map, in metres from the start of the short test route. */
+    private fun dimUpTo() = MapLog.fades.last().second * Nav.route!!.metres
+
+    /** Reported in batch 23: the road behind the arrow stayed as bright as the road ahead. */
+    @Test fun theRoadBehindTheArrowFadesAndTheRoadAheadStaysBright() {
+        val screen = riding()
+        plan(screen)
+        assertTrue("all of it is bright before the start", MapLog.fades.all { it.second <= 0f })
+        Nav.start(app)
+        screen.settle()
+        MapLog.quiet()
+        var before = 0.0
+        repeat(30) {
+            ride(screen, 1)
+            val at = Route.distance(Point(12.0, 77.0), Point(lat, lng))
+            if (MapLog.fades.isEmpty()) return@repeat
+            assertTrue("never beyond the arrow, which is still on its way", dimUpTo() <= at - 10)
+            assertTrue("close behind it", dimUpTo() >= at - 30)
+            assertTrue("only forward", dimUpTo() >= before)
+            before = dimUpTo()
+        }
+        assertEquals("a place moves the fade once, the first one not yet", 29, MapLog.fades.size)
+        assertEquals("the line itself stays as it is", 0, MapLog.shapes.size)
+        assertTrue("it fades over some metres and is not cut", MapLog.fades.last().run { (second - first) * Nav.route!!.metres } in 30.0..40.0)
+    }
+
+    @Test fun neitherStandingNorWanderingNorALostGpsFadesMoreOfTheRoad() {
+        val screen = riding()
+        plan(screen)
+        Nav.start(app)
+        ride(screen, 20)
+        val passed = Nav.passed
+        val fade = MapLog.fades.last()
+        // At a traffic light: places all around, up to nine metres off.
+        repeat(40) { ride(screen, 1, if (it % 2 == 0) 0.00008 else -0.00008, 0f) }
+        assertEquals("standing", passed, Nav.passed, 0.0)
+        MapLog.quiet()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
+        screen.settle()
+        assertEquals("no GPS", passed, Nav.passed, 0.0)
+        assertEquals(emptyList<Pair<Float, Float>>(), MapLog.fades)
+        // Riding again. Every second place is seven metres too far back.
+        var before = passed
+        repeat(20) {
+            lat += 0.0001
+            val real = lat
+            if (it % 2 == 0) lat -= 0.00006
+            hear()
+            screen.settle(); screen.settle()
+            lat = real
+            assertTrue("never back to bright", Nav.passed >= before)
+            before = Nav.passed
+        }
+        assertTrue(MapLog.fades.zipWithNext().all { (a, b) -> b.second >= a.second })
+        assertTrue("and on it goes", MapLog.fades.last().second > fade.second)
+    }
+
+    /** Seen on a Galaxy S20+: after a leap the rider stood still, and the road behind stayed bright until they rode on. */
+    @Test fun afterATunnelTheRoadBehindIsDimAtOnceAlsoWhenTheRiderStops() {
+        val screen = riding()
+        plan(screen)
+        Nav.start(app)
+        ride(screen, 5)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(20))
+        lat += 0.005
+        repeat(3) { hear(40f); screen.settle(); screen.settle() }
+        assertTrue("over 550 m", Nav.passed > 550)
+        assertEquals(Nav.passed, dimUpTo(), 1.0)
+    }
+
+    @Test fun aNewRouteIsBrightFromItsStart() {
+        val screen = riding()
+        plan(screen)
+        Nav.start(app)
+        ride(screen, 40)
+        assertTrue(dimUpTo() > 300)
+        repeat(8) { lng += 0.0003; hear(40f, 90f); screen.settle(); screen.settle() }
+        val left = Nav.passed
+        assertTrue("beside the route nothing more is passed", left < 460)
+        MapLog.quiet()
+        server.answer(FakeMaps.routes(FakeMaps.line("New Road")))
+        assertEquals("counted anew", 0.0, Nav.passed, 0.0)
+        screen.settle()
+        assertTrue("bright", MapLog.fades.first().second <= 0f)
+        Nav.stop()
+        assertEquals(0.0, Nav.passed, 0.0)
+    }
+
+    @Test fun underAnotherPageTheFadeRestsAndIsRightOnTheWayBack() {
+        val screen = riding()
+        plan(screen)
+        Nav.start(app)
+        ride(screen, 5)
+        covered = true
+        screen.settle()
+        MapLog.quiet()
+        ride(screen, 25)
+        assertEquals(0, MapLog.fades.size)
+        covered = false
+        screen.settle(); screen.settle()
+        assertEquals("right again", Nav.passed, dimUpTo(), 1.0)
+        assertEquals("no line was made anew", 0, MapLog.shapes.size)
+    }
+
     @Test fun aMapThatDidNotLoadIsTriedAgainOnlyWhenAsked() {
         MapLog.loads = false
         val screen = map()

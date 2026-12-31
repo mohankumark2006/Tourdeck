@@ -65,6 +65,7 @@ import org.maplibre.android.style.layers.PropertyFactory.lineWidth
 import org.maplibre.android.style.layers.PropertyFactory.textColor
 import org.maplibre.android.style.layers.PropertyFactory.textHaloColor
 import org.maplibre.android.style.layers.SymbolLayer
+import org.maplibre.android.style.sources.GeoJsonOptions
 import org.maplibre.android.style.sources.GeoJsonSource
 import org.maplibre.geojson.FeatureCollection
 import org.maplibre.geojson.Geometry
@@ -110,21 +111,27 @@ private fun paint(style: Style) = style.layers.forEach { layer ->
     }
 }
 
-private fun List<Point>.toLine() = LineString.fromLngLats(map { GeoPoint.fromLngLat(it.lng, it.lat) })
+internal fun List<Point>.toLine() = LineString.fromLngLats(map { GeoPoint.fromLngLat(it.lng, it.lat) })
 
 /** Adds what TOUR DECK draws on the map: the routes, the destination and the rider. Empty until they are known. */
 private fun prepare(style: Style, flag: Bitmap) {
-    listOf(OTHERS, ROUTE, TARGET, RIDER).forEach { style.addSource(GeoJsonSource(it)) }
-    fun line(id: String, source: String, color: String, width: Float, strength: Float, soft: Float) =
+    listOf(OTHERS, ROUTE_DONE, ROUTE_AHEAD, TARGET, RIDER).forEach { style.addSource(GeoJsonSource(it)) }
+    // The library then knows how far along the line each place of it is.
+    style.addSource(GeoJsonSource(ROUTE, GeoJsonOptions().withLineMetrics(true)))
+    fun line(id: String, source: String, color: String, width: Float, strength: Float, soft: Float, ends: String = Property.LINE_CAP_ROUND) =
         LineLayer(id, source).withProperties(
             lineColor(color), lineWidth(width), lineOpacity(strength), lineBlur(soft),
-            lineCap(Property.LINE_CAP_ROUND), lineJoin(Property.LINE_JOIN_ROUND)
+            lineCap(ends), lineJoin(Property.LINE_JOIN_ROUND)
         )
     // Under the first text layer, so road names stay readable on top of the route.
     val labels = style.layers.firstOrNull { it is SymbolLayer && it.sourceLayer == "transportation_name" }
+    // Flat ends, so that two stretches meet without a brighter spot. Only a clear line can have round ones there.
+    fun glow(id: String, source: String) = line(id, source, DeckArt.ROUTE_GLOW, 26f, 0.45f, 16f, Property.LINE_CAP_BUTT)
     listOf(
         line("others", OTHERS, DeckArt.OTHER_ROUTE, 7f, 0.7f, 0f),
-        line("route-glow", ROUTE, DeckArt.ROUTE_GLOW, 26f, 0.45f, 16f), line("route", ROUTE, DeckArt.ROUTE, 9f, 1f, 0f)
+        line("route-done", ROUTE_DONE, DeckArt.ROUTE_DONE, 9f, 1f, 0f),
+        glow("route-ahead-glow", ROUTE_AHEAD), glow("route-glow", ROUTE),
+        line("route-ahead", ROUTE_AHEAD, DeckArt.ROUTE, 9f, 1f, 0f), line("route", ROUTE, DeckArt.ROUTE, 9f, 1f, 0f)
     ).forEach { if (labels != null) style.addLayerBelow(it, labels.id) else style.addLayer(it) }
     style.addImage("flag", flag)
     // A white ring with a flag. The rider is an arrow or a blue dot, so the two are never mixed up.
@@ -137,13 +144,16 @@ private fun prepare(style: Style, flag: Bitmap) {
     ))
 }
 
-private fun Style.fill(source: String, shape: Geometry?) {
+internal fun Style.fill(source: String, shape: Geometry?) {
     val to = getSourceAs<GeoJsonSource>(source) ?: return
     if (shape == null) to.setGeoJson(FeatureCollection.fromFeatures(emptyList())) else to.setGeoJson(shape)
 }
 
 private const val OTHERS = "other-routes"
-private const val ROUTE = "route"
+/** The stretch around the rider, and what lies before and after it. See [RouteTrail]. */
+internal const val ROUTE = "route"
+internal const val ROUTE_DONE = "route-done"
+internal const val ROUTE_AHEAD = "route-ahead"
 private const val TARGET = "destination"
 private const val RIDER = "rider"
 
@@ -291,8 +301,20 @@ fun MapPane(
     val route = Nav.route
     val routes = Nav.routes
     val target = Nav.place
+    val hidden = rememberUpdatedState(covered)
+    LaunchedEffect(style, route) {
+        val on = style ?: return@LaunchedEffect
+        if (route == null) return@LaunchedEffect RouteTrail.clear(on)
+        val trail = RouteTrail(on, route)
+        trail.show(Nav.passed, false)
+        // Nobody sees a covered map fade. Back in view the camera jumps, and so does the fade.
+        var seen = false
+        snapshotFlow { if (hidden.value) null else Nav.passed }.collect {
+            if (it != null) trail.show(it, seen && glides())
+            seen = it != null
+        }
+    }
     LaunchedEffect(style, route, routes) {
-        style?.fill(ROUTE, route?.points?.toLine())
         style?.fill(OTHERS, (routes - setOfNotNull(route)).takeIf { it.isNotEmpty() }
             ?.let { MultiLineString.fromLineStrings(it.map { other -> other.points.toLine() }) })
     }

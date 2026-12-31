@@ -1,6 +1,7 @@
 package app.tourdeck.os
 
 import android.app.Activity
+import android.media.session.PlaybackState
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.ui.Modifier
 import org.junit.After
@@ -74,5 +75,31 @@ class MusicScreensTest : DrawTest() {
         assertTrue(one.did.isEmpty() && two.did.isEmpty())
         val alone = show("music-page-one", 1500, 640) { MediaHub.follow(listOf(one)); MusicScreen(Modifier.fillMaxSize()) }
         assertTrue("Music app" in alone.texts().map { it.first })
+    }
+
+    /** Reported in batch 23. The card and the page say the same, a refused tap changes nothing, and an app without favourites is told so. */
+    @Test fun theHeartShowsWhatTheMusicAppSays() {
+        fun FakePlayer.saved(yes: Boolean) = state(PlaybackState.STATE_PLAYING, actions = FakePlayer.ALL) {
+            addCustomAction(if (yes) "REMOVE" else "ADD", if (yes) "Remove from collection" else "Add to collection", 1)
+        }
+        MediaHub.follow(listOf(one.song("First").saved(false)))
+        val card = show("music-heart", 540, 360) { MusicCard(Modifier.fillMaxSize()) }
+        card.tap("Add to favourites")
+        card.settle()
+        assertEquals(listOf("custom ADD"), one.did)
+        card.node("Add to favourites")
+        one.saved(true); card.settle()
+        card.node("Remove from favourites")
+        val page = show("music-heart-page", 1500, 640) { MusicScreen(Modifier.fillMaxSize()) }
+        page.node("Remove from favourites")
+        page.tap("Remove from favourites")
+        assertEquals("custom REMOVE", one.did.last())
+        one.did.clear()
+        one.plays(); card.settle(); page.settle()
+        card.node("This music app offers no favourites"); page.node("This music app offers no favourites")
+        card.node("This music app offers no favourites").boundsInRoot.center.let { card.tap(it.x, it.y) }
+        assertTrue("grey and without effect", one.did.isEmpty())
+        MediaHub.follow(emptyList()); card.settle()
+        assertTrue("no music, no heart", card.nodes().none { "favourites" in it.config.toString() })
     }
 }
