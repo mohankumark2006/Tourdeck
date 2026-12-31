@@ -69,7 +69,7 @@ fi
 echo "==> Building Tourdeck v${VERSION_NAME} (versionCode ${VERSION_CODE})..."
 echo "    Tasks: assembleGithubDebug assembleGithubRelease assemblePlaystoreRelease bundlePlaystoreRelease"
 
-./gradlew --parallel --build-cache \
+./gradlew --parallel --build-cache -PrequireReleaseKey \
     assembleGithubDebug \
     assembleGithubRelease \
     assemblePlaystoreRelease \

@@ -2,7 +2,7 @@
 
 `minSdk` 26 (Android 8.0), `targetSdk` and `compileSdk` 36 (Android 16), 64-bit ARM phones only.
 
-**TOUR DECK has run on Android 13, and for a few minutes on Android 17, both on an emulator. Never on a real phone.** All other
+**TOUR DECK has run on one real phone (Samsung Galaxy S20+, Android 13, batch 23), and on emulators with Android 13 and, for a short time, 17.** All other
 versions were checked in the code and, where marked, with automated tests on a simulated Android. That finds many faults, but it is no
 proof that the app works on such a phone.
 

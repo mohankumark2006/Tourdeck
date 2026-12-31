@@ -8,7 +8,7 @@ import org.junit.Test
 
 class UpdateLinkPolicyTest {
 
-    private val base = "https://github.com/mohankumark2007/Tourdeck/releases"
+    private val base = "https://github.com/mohankumark2006/Tourdeck/releases"
     private val page = "$base/tag/v.3.5.0-beta3"
     private val apk = "$base/download/v.3.5.0-beta3/app.tourdeck.auto_3.5.0-beta3.apk"
     private val debugApk = "$base/download/v.3.5.0-beta3/app.tourdeck.auto_3.5.0-beta3_debug.apk"

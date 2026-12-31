@@ -26,6 +26,7 @@ android {
 
     val copyRootAssets = tasks.register<Copy>("copyRootAssets") {
         from("${project.rootDir}/CHANGELOG.md", "${project.rootDir}/LICENSE", "${project.rootDir}/NOTICE.txt")
+        from("${project.rootDir}/licenses/third-party") { into("licences") }
         into("${project.layout.buildDirectory.get().asFile}/generated/assets/root")
     }
 
@@ -142,6 +143,8 @@ android {
         }
         create("release") {
             val defaultStoreFile = when {
+                // The key can stay outside the project.
+                System.getenv("TOURDECK_KEYSTORE_FILE") != null -> file(System.getenv("TOURDECK_KEYSTORE_FILE"))
                 rootProject.file("tourdeck-release-key.jks").exists() -> rootProject.file("tourdeck-release-key.jks")
                 file("../tourdeck-release-key.jks").exists() -> file("../tourdeck-release-key.jks")
                 else -> null
@@ -187,8 +190,14 @@ android {
             )
 
             val relConfig = signingConfigs.getByName("release")
-            // Without a release key, sign with this computer's debug key so the fast build can be installed.
-            signingConfig = if (relConfig.storeFile?.exists() == true) relConfig else signingConfigs.getByName("debug")
+            // Without a release key, sign with this computer's debug key so the fast build can be installed. That is for tests
+            // only; -PrequireReleaseKey refuses it. See TOUR_DECK_RELEASE.md.
+            val hasReleaseKey = relConfig.storeFile?.exists() == true
+            if (!hasReleaseKey) {
+                if (providers.gradleProperty("requireReleaseKey").isPresent) throw GradleException("No release key found, see TOUR_DECK_RELEASE.md")
+                logger.warn("No release key: release builds get this computer's debug key and are for tests only.")
+            }
+            signingConfig = if (hasReleaseKey) relConfig else signingConfigs.getByName("debug")
         }
 
         getByName("debug") {

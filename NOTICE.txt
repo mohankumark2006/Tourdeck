@@ -2,15 +2,31 @@ Tourdeck
 Copyright (C) 2026 Mohan (godzemohan.in), for Tourdeck's own code, design and changes.
 
 Tourdeck is free software under the GNU Affero General Public License, version 3 (see LICENSE).
-It comes with no warranty. The source code is at https://github.com/mohankumark2007/Tourdeck
+It comes with no warranty. The source code is at https://github.com/mohankumark2006/Tourdeck
 
 Tourdeck is a modified version of Open Headunit 4.2.3, changed from 29 December 2026.
 Copyright (C) 2011-2015 Michael A. Reid (Headunit for Android Auto)
 Copyright (C) 2025-2026 Andre Rinas and the Open Headunit contributors
 Original project: https://github.com/andreknieriem/open-headunit
 
-The dashboard map uses MapLibre Native for Android (BSD 2-Clause License, https://github.com/maplibre/maplibre-native).
-Map tiles: OpenFreeMap. Map data: OpenStreetMap contributors, Open Database License. Search: Photon. Routes: OSRM.
+Parts of the inherited CarPlay code were ported by Open Headunit from these projects:
+LIVI by Lasse Heitgres, GPL-3.0, https://github.com/f-io/LIVI
+xcertplay, GPL-3.0, https://github.com/shilapi/xcertplay
+DiPlay, GPL-3.0, https://github.com/shihabal3amri/DiPlay
+CarLink, AGPL-3.0, https://github.com/F-e-n-y-x/CarLink
+
+Libraries inside the app that are under the GNU Lesser General Public License 2.1, as separate files (.so) that can be replaced. They come from Open Headunit as they are:
+FFmpeg 9.0.2 (libavcodec, libavutil, libswscale; only the H.264 and HEVC decoders), source: https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
+libusb 1.0.27, source: https://github.com/libusb/libusb/releases/tag/v1.0.27
+
+Other libraries inside the app:
+MapLibre Native for Android (BSD 2-Clause, https://github.com/maplibre/maplibre-native) and the libraries within it
+AndroidX, Jetpack Compose, Material Components, Kotlin, Coroutines, Conscrypt, OkHttp, Okio, Gson, Timber, ZXing, DexMaker, libsu (Apache 2.0)
+Glide (BSD, MIT and Apache 2.0), Protocol Buffers (BSD 3-Clause), Bouncy Castle and Shizuku API (MIT)
+Google Play services Nearby Connections (Android Software Development Kit License, not free software)
+Their licence texts are under "Licence texts" on the About page.
+
+Map tiles: OpenFreeMap. Map data: OpenStreetMap contributors, Open Database License. Map design: OpenMapTiles. Search: Photon. Routes: OSRM.
 Weather: based on data from MET Norway (https://api.met.no), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Rounded, and given in our own words.
 
-Android Auto and Google Maps are trademarks of Google LLC. Tourdeck is not affiliated with Google.
+Android Auto and Google Maps are trademarks of Google LLC. CarPlay is a trademark of Apple Inc. Tourdeck is not affiliated with Google or Apple.

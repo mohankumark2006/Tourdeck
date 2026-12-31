@@ -4,6 +4,7 @@
     <LinearLayout style="@style/TdBar">
         <TextView android:id="@+id/td_back" style="@style/TdButton" android:text="@string/td_back" />
         <TextView style="@style/TdTitle" android:text="@string/td_about" />
+        <TextView android:id="@+id/td_licence_texts" style="@style/TdButton" android:text="@string/td_licence_texts" />
     </LinearLayout>
     <ScrollView
         android:layout_width="match_parent"

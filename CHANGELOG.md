@@ -20,4 +20,7 @@
 - The recording notice says when location is off or GPS has no signal; a paused trip no longer uses GPS in the background
 - The map no longer works while nothing moves or while another page covers it
 - Closed screens no longer stay in memory, and a long route or new weather no longer holds up the dashboard
+- After a crash while guiding, the app asks whether to go on to the destination
+- The heart follows the music app, and the road behind you fades on the map
+- About shows the licences of everything inside; updates are looked for at the project's present address
 - The speed dial moves more evenly, and the dashboard no longer draws while nothing changes

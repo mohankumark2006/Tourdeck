@@ -7,7 +7,7 @@ body:
     attributes:
       value: |
         Please fill out the details below and **attach an Tourdeck log** whenever possible.
-        See [Capturing Logs](https://github.com/mohankumark2007/Tourdeck/wiki/Capturing-Logs#option-a-export-from-the-app) (`Settings → Logging → Log Level: Verbose → Start Capture`, reproduce the issue, then **Export Log**).
+        See [Capturing Logs](https://github.com/mohankumark2006/Tourdeck/wiki/Capturing-Logs#option-a-export-from-the-app) (`Settings → Logging → Log Level: Verbose → Start Capture`, reproduce the issue, then **Export Log**).
 
   - type: input
     id: ohu_version

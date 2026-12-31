@@ -26,11 +26,13 @@ Self Auto
 - Settings in eight groups, for the dashboard and for Android Auto, with a reset that keeps trips and odometer
 - Three ways to connect: this phone, another phone by USB cable, another phone wirelessly
 
-Needs Android 8 or newer on a 64-bit phone. It has run on Android 13 and 17 emulators; the other versions are only checked in the code and with automated tests. For Self Auto, Android Auto's "head unit
+Needs Android 8 or newer on a 64-bit phone. It has run on one real phone (Android 13) and on Android 13 and 17 emulators; the other versions are only checked in the code and with automated tests. For Self Auto, Android Auto's "head unit
 server" must be on; TOUR DECK shows how.
 
 Maps by OpenFreeMap, data from OpenStreetMap contributors. Search by Photon, routes by OSRM. Weather by
 [MET Norway](https://api.met.no) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)).
+
+**How to use it: [user guide](TOUR_DECK_USER_GUIDE.md)** · [Release notes](TOUR_DECK_RELEASE_NOTES.md) · [Developer guide](TOUR_DECK_DEVELOPER_GUIDE.md) · [Making a release](TOUR_DECK_RELEASE.md)
 
 How it is built: [TOUR_DECK_ARCHITECTURE.md](TOUR_DECK_ARCHITECTURE.md). Progress: [TOUR_DECK_PROGRESS.md](TOUR_DECK_PROGRESS.md).
 
@@ -56,4 +58,4 @@ The app is written to `app/build/outputs/apk/github/release/`.
 ## Licence
 
 AGPL-3.0, see [LICENSE](LICENSE). TOUR DECK is built on an open-source project; its credits and copyright
-notices are in [NOTICE.txt](NOTICE.txt) and [licenses](licenses).
+notices are in [NOTICE.txt](NOTICE.txt) and [licenses](licenses). Everything inside, with its licence: [TOUR_DECK_LICENCES.md](TOUR_DECK_LICENCES.md).

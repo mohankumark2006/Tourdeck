@@ -6,7 +6,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        For general setup questions or open-ended ideas, please use [GitHub Discussions](https://github.com/mohankumark2007/Tourdeck/discussions).
+        For general setup questions or open-ended ideas, please use [GitHub Discussions](https://github.com/mohankumark2006/Tourdeck/discussions).
 
   - type: textarea
     id: problem

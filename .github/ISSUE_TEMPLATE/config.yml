@@ -1,8 +1,8 @@
 blank_issues_enabled: false
 contact_links:
   - name: Setup Questions & General Discussion
-    url: https://github.com/mohankumark2007/Tourdeck/discussions
+    url: https://github.com/mohankumark2006/Tourdeck/discussions
     about: Ask setup questions, share hardware tips, or discuss general ideas before opening an issue.
   - name: Wiki & Troubleshooting Guides
-    url: https://github.com/mohankumark2007/Tourdeck/wiki
+    url: https://github.com/mohankumark2006/Tourdeck/wiki
     about: Check the setup guides, Capturing Logs guide, and known head unit quirks first.

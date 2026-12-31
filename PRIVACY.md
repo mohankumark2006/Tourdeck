@@ -81,4 +81,4 @@ We may update this Privacy Policy from time to time to reflect improvements or r
 If you have questions, feedback, or concerns regarding this Privacy Policy or the data practices of **Tourdeck**, please contact:
 
 - **Developer:** Mohan
-- **Project Repository:** https://github.com/mohankumark2007/Tourdeck
+- **Project Repository:** https://github.com/mohankumark2006/Tourdeck

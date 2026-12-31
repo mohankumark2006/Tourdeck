@@ -40,6 +40,11 @@ captures/
 
 # Keystore files
 *.jks
+*.jkc
+*.keystore
+*.p12
+*.pfx
+key.properties
 
 # Secrets configuration file
 secrets.properties

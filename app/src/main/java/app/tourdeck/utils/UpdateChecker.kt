@@ -83,8 +83,8 @@ data class UpdateInfo(
 
 object UpdateChecker {
     private const val TAG = "UpdateChecker"
-    private const val GITHUB_RELEASES_API = "https://api.github.com/repos/mohankumark2007/Tourdeck/releases?per_page=5"
-    const val GITHUB_RELEASES_WEB = "https://github.com/mohankumark2007/Tourdeck/releases"
+    private const val GITHUB_RELEASES_API = "https://api.github.com/repos/mohankumark2006/Tourdeck/releases?per_page=5"
+    const val GITHUB_RELEASES_WEB = "https://github.com/mohankumark2006/Tourdeck/releases"
 
     fun isPlayStoreInstallation(context: Context): Boolean {
         if (BuildConfig.FLAVOR == "playstore") return true

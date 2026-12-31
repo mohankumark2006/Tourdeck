@@ -73,6 +73,7 @@
     <string name="td_set_left">Left</string>
     <string name="td_set_right">Right</string>
     <string name="td_about">About</string>
+    <string name="td_licence_texts" translatable="false">Licence texts</string>
     <string name="td_about_what">TOUR DECK turns your phone into a car dashboard for long tours.</string>
 
     <string name="td_go_to_dashboard">Go to dashboard</string>

@@ -1,6 +1,6 @@
 # TOUR DECK progress
 
-## Batch 24: crash recovery and long use — finished, waiting for approval, not pushed
+## Batch 24: crash recovery and long use — approved and on GitHub
 
 31 December 2026, branch `b24/crash-recovery-stability`, made from `b23/real-device-compatibility` at `b8a49e1`.
 Every check, what was cut short, memory, what nobody tested: [TOUR_DECK_STABILITY.md](TOUR_DECK_STABILITY.md)

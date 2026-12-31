@@ -271,7 +271,6 @@
 
     <!-- Reporting rules modal (shown from a button under the QR on the Support screen) -->
     <!-- This title stays in English in every language on purpose. -->
-    <string name="about_carplay_credit" translatable="false">CarPlay support is based on LIVI by Lasse Heitgres (https://github.com/f-io/LIVI)</string>
     <string name="developer_site" translatable="false">https://godzemohan.in</string>
     <string name="about_licences" translatable="false">Open-source licences</string>
     <string name="copyright">© %d Mohan · godzemohan.in</string>
