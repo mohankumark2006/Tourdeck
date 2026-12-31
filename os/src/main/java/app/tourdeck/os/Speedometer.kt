@@ -1,7 +1,6 @@
 package app.tourdeck.os
 
 import androidx.compose.animation.core.Animatable
-import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.Spacer
@@ -16,27 +15,30 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.geometry.center
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.PointMode
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.style.TextAlign
 import androidx.lifecycle.compose.LifecycleStartEffect
 import app.tourdeck.os.design.*
+import kotlin.math.cos
 import kotlin.math.roundToInt
+import kotlin.math.sin
 
 private const val SIDE = 490
-private const val START = 141f
-private const val SWEEP = 258f
-private const val MAJOR = 8
-private const val MINOR = 4
+internal const val START = 141f
+internal const val SWEEP = 258f
+internal const val MAJOR = 8
+internal const val MINOR = 4
 
 /**
  * The gauge. [speed] is in [unit], and null while GPS has none to give; [hint] then says why. Past the end of the dial
@@ -53,7 +55,10 @@ fun Speedometer(speed: Int?, hint: String, modifier: Modifier = Modifier, unit: 
     ) {
         Dial(Modifier.fillMaxSize())
         // Only this layer is drawn again while the speed changes, and the number when it is another one.
-        Canvas(Modifier.fillMaxSize()) { drawSpeed((shown.value / unit.dial).coerceIn(0f, 1f)) }
+        Spacer(Modifier.fillMaxSize().graphicsLayer().drawWithCache {
+            val hand = Hand(size)
+            onDrawBehind { hand.draw(this, (shown.value / unit.dial).coerceIn(0f, 1f)) }
+        })
         Digits(shown, speed != null)
         if (speed != null) DeckText(
             unit.label, DeckType.Unit, Modifier.offset(y = (SIDE * 0.645f).toInt().u)
@@ -87,8 +92,8 @@ private fun BoxScope.Digits(shown: State<Float>, known: Boolean) {
     SpeedDigits(
         if (known) number.toString() else "--", if (known) Deck.Text else Deck.Off,
         // Three digits are a little smaller, to stay clear of the ticks.
-        if (number < 100) Modifier.align(Alignment.TopCenter).offset(y = (SIDE * 0.315f).toInt().u).size(300.u, 126.u)
-        else Modifier.align(Alignment.TopCenter).offset(y = (SIDE * 0.335f).toInt().u).size(300.u, 106.u)
+        if (number < 100) Modifier.align(Alignment.TopCenter).offset(y = (SIDE * 0.315f).toInt().u).size(300.u, 126.u).graphicsLayer()
+        else Modifier.align(Alignment.TopCenter).offset(y = (SIDE * 0.335f).toInt().u).size(300.u, 106.u).graphicsLayer()
     )
 }
 
@@ -151,34 +156,50 @@ private fun Dial(modifier: Modifier) {
     })
 }
 
-private fun DrawScope.dialArc(c: Offset, r: Float, sweep: Float, brush: Brush, width: Float = 0.125f, alpha: Float = 1f) {
+internal fun DrawScope.dialArc(c: Offset, r: Float, sweep: Float, brush: Brush, width: Float = 0.125f, alpha: Float = 1f) {
     val at = r * 0.862f
     drawArc(
         brush, START, sweep, false, Offset(c.x - at, c.y - at), Size(at * 2, at * 2), alpha, Stroke(r * width)
     )
 }
 
-private fun DrawScope.drawSpeed(share: Float) {
-    val r = size.minDimension / 2
-    val c = center
-    if (share > 0.002f) {
-        val cyan = Brush.radialGradient(
-            0.78f to DeckArt.DialInner, 0.9f to Deck.Cyan, 1f to DeckArt.DialOuter, center = c, radius = r * 0.93f
-        )
-        dialArc(c, r, SWEEP * share, cyan, 0.2f, 0.12f)
-        dialArc(c, r, SWEEP * share, cyan)
+/** Everything that moves. The colours and the places of the ticks are worked out once per size, not for every picture. */
+internal class Hand(size: Size) {
+    private val r = size.minDimension / 2
+    private val c = size.center
+    private val cyan = Brush.radialGradient(
+        0.78f to DeckArt.DialInner, 0.9f to Deck.Cyan, 1f to DeckArt.DialOuter, center = c, radius = r * 0.93f
+    )
+    private val all = 0..MAJOR * MINOR
+    private val majors = ticks(all.filter { it % MINOR == 0 }, 0.8f, 0.925f)
+    private val notches = ticks(all.filter { it % MINOR != 0 }, 0.8f, 0.925f)
+    private val marks = ticks(all.filter { it % MINOR == 0 }, 0.705f, 0.775f)
+
+    /** The two ends of each tick, one after the other. */
+    private fun ticks(which: List<Int>, from: Float, to: Float) = which.flatMap {
+        val angle = Math.toRadians(START + SWEEP * it / (MAJOR * MINOR).toDouble())
+        val x = cos(angle).toFloat() * r
+        val y = sin(angle).toFloat() * r
+        listOf(Offset(c.x + x * from, c.y + y * from), Offset(c.x + x * to, c.y + y * to))
     }
-    for (i in 0..MAJOR * MINOR) {
-        val major = i % MINOR == 0
-        val reached = i <= share * MAJOR * MINOR
-        rotate(START + SWEEP * i / (MAJOR * MINOR), c) {
-            if (major) {
-                drawLine(if (reached) Deck.Text else DeckArt.TickRest, Offset(c.x + r * 0.8f, c.y), Offset(c.x + r * 0.925f, c.y), r * 0.013f)
-                drawLine(Deck.Cyan, Offset(c.x + r * 0.705f, c.y), Offset(c.x + r * 0.775f, c.y), r * 0.011f, alpha = 0.75f)
-            } else {
-                drawLine(if (reached) DeckArt.NotchReached else DeckArt.NotchRest, Offset(c.x + r * 0.8f, c.y), Offset(c.x + r * 0.925f, c.y), r * 0.008f)
-            }
+
+    fun draw(on: DrawScope, share: Float) = with(on) {
+        if (share > 0.002f) {
+            dialArc(c, r, SWEEP * share, cyan, 0.2f, 0.12f)
+            dialArc(c, r, SWEEP * share, cyan)
         }
+        val reached = (share * MAJOR * MINOR).toInt()
+        val major = reached / MINOR + 1
+        lines(majors, 0, major, Deck.Text, 0.013f)
+        lines(majors, major, majors.size / 2, DeckArt.TickRest, 0.013f)
+        lines(marks, 0, marks.size / 2, Deck.Cyan, 0.011f, 0.75f)
+        val notch = reached - reached / MINOR
+        lines(notches, 0, notch, DeckArt.NotchReached, 0.008f)
+        lines(notches, notch, notches.size / 2, DeckArt.NotchRest, 0.008f)
+    }
+
+    private fun DrawScope.lines(ticks: List<Offset>, from: Int, to: Int, color: Color, width: Float, alpha: Float = 1f) {
+        if (from < to) drawPoints(ticks.subList(from * 2, to * 2), PointMode.Lines, color, r * width, alpha = alpha)
     }
 }
 

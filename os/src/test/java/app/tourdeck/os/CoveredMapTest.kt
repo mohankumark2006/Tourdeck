@@ -3,9 +3,16 @@ package app.tourdeck.os
 import android.location.Location
 import android.os.Looper
 import android.os.SystemClock
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import app.tourdeck.os.design.DeckText
+import app.tourdeck.os.design.DeckType
+import kotlinx.coroutines.flow.filterNotNull
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -39,7 +46,7 @@ class CoveredMapTest : DrawTest() {
     }
 
     private fun map() = show("covered-map", 300, 200) {
-        placeForMap(covered)?.latitude?.let { if (told.lastOrNull() != it) told += it }
+        placeForMap(covered).value?.latitude?.let { if (told.lastOrNull() != it) told += it }
     }
 
     /** Two halves of a second, so that the fixes are a second apart. */
@@ -71,5 +78,24 @@ class CoveredMapTest : DrawTest() {
         told.clear()
         ride(screen, 5)
         assertEquals(5, told.size)
+    }
+
+    /** The camera gets every place, but the panel with its corners, buttons and notes is not composed again for it. */
+    @Test fun aNewPlaceDoesNotComposeThePanelAgain() {
+        var composed = 0
+        val seen = mutableListOf<Double>()
+        val screen = show("quiet-map", 300, 200) {
+            composed++
+            val here = placeForMap(covered)
+            val known by remember { derivedStateOf { here.value != null } }
+            LaunchedEffect(Unit) { snapshotFlow { here.value }.filterNotNull().collect { seen += it.latitude } }
+            if (known) DeckText("Known", DeckType.Body)
+        }
+        ride(screen, 1)
+        val before = composed
+        seen.clear()
+        ride(screen, 10)
+        assertEquals(10, seen.size)
+        assertEquals("composed again", 0, composed - before)
     }
 }

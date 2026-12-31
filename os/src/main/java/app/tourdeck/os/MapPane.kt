@@ -73,6 +73,7 @@ import org.maplibre.geojson.MultiLineString
 import org.maplibre.geojson.Point as GeoPoint
 import kotlin.math.abs
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.filterNotNull
 
 private const val STYLE = "https://tiles.openfreemap.org/styles/dark"
 
@@ -181,13 +182,16 @@ internal fun isTight(level: Int) =
 /** How often a map that nobody sees moves on. The places around the rider stay loaded, so returning to it is instant. */
 internal const val COVERED_MS = 10_000L
 
-/** Where the map is to show the rider: every fix, or now and then while a page is [covered] by another one. */
+/**
+ * Where the map is to show the rider: every fix, or now and then while a page is [covered] by another one. Who reads it
+ * while composing is composed again with every fix.
+ */
 @Composable
-internal fun placeForMap(covered: Boolean): Location? {
-    var here by remember { mutableStateOf(Drive.location) }
+internal fun placeForMap(covered: Boolean): State<Location?> {
+    val here = remember { mutableStateOf(Drive.location) }
     LaunchedEffect(covered) {
         snapshotFlow { Drive.location }.collect {
-            here = it
+            here.value = it
             if (covered) delay(COVERED_MS)
         }
     }
@@ -281,6 +285,8 @@ fun MapPane(
     }
 
     val here = placeForMap(covered)
+    // The panel only asks whether there is a place. The camera follows it below, so a new one redraws nothing around the map.
+    val known by remember { derivedStateOf { here.value != null } }
     val gps = Drive.gps
     val route = Nav.route
     val routes = Nav.routes
@@ -309,8 +315,8 @@ fun MapPane(
     }
 
     // The arrow stands still on the screen while the map follows. At any other time the rider is a dot on the map.
-    val dot = here != null && (!following || previewing)
-    val dotAt = here.takeIf { dot }
+    val dot = known && (!following || previewing)
+    val dotAt = if (dot) here.value else null
     val live = gps == Drive.Gps.Live
     // Every change here makes the map draw about 25 pictures, also when it looks the same as before.
     LaunchedEffect(style, live) { style?.getLayer(RIDER)?.setProperties(circleColor(if (live) DeckArt.RIDER else DeckArt.RIDER_OLD)) }
@@ -318,26 +324,28 @@ fun MapPane(
         style?.fill(RIDER, dotAt?.let { GeoPoint.fromLngLat(it.longitude, it.latitude) })
     }
 
-    LaunchedEffect(map, here, following, previewing, zoomBy, size, north) {
+    LaunchedEffect(map, covered, following, previewing, zoomBy, size, north) {
         val target = map ?: return@LaunchedEffect
-        if (here == null || !following || previewing || size.height == 0) return@LaunchedEffect
-        val driving = Nav.phase == Nav.Phase.Driving
-        val moves = here.hasBearing() && Drive.speedKmh > 5
-        if (moves) course = here.bearing
-        val heading = if (north) 0.0 else if (moves) here.bearing.toDouble() else target.cameraPosition.bearing
-        if (driving) riding = ridingZoom(Drive.speedKmh, riding)
-        val next = CameraPosition.Builder().target(LatLng(here.latitude, here.longitude))
-            .zoom((if (driving) riding else 15.5) + zoomBy).tilt(if (north) 0.0 else 45.0).bearing(heading)
-            // Also clears the padding that the route preview leaves behind.
-            .padding(0.0, size.height * (2.0 * riderAt - 1), 0.0, 0.0).build()
-        // A parked bike needs no new picture every second.
-        if (shown?.isLike(next) == true) return@LaunchedEffect
-        shown = next
-        val update = CameraUpdateFactory.newCameraPosition(next)
-        // Glide for as long as the gap between GPS fixes, so movement looks continuous.
-        if (positioned && glides()) target.easeCamera(update, 1000, false) else target.moveCamera(update)
-        // Nobody sees a covered map glide, and back in view it begins at the right place.
-        positioned = !covered
+        if (!following || previewing || size.height == 0) return@LaunchedEffect
+        snapshotFlow { here.value }.filterNotNull().collect { fix ->
+            val driving = Nav.phase == Nav.Phase.Driving
+            val moves = fix.hasBearing() && Drive.speedKmh > 5
+            if (moves) course = fix.bearing
+            val heading = if (north) 0.0 else if (moves) fix.bearing.toDouble() else target.cameraPosition.bearing
+            if (driving) riding = ridingZoom(Drive.speedKmh, riding)
+            val next = CameraPosition.Builder().target(LatLng(fix.latitude, fix.longitude))
+                .zoom((if (driving) riding else 15.5) + zoomBy).tilt(if (north) 0.0 else 45.0).bearing(heading)
+                // Also clears the padding that the route preview leaves behind.
+                .padding(0.0, size.height * (2.0 * riderAt - 1), 0.0, 0.0).build()
+            // A parked bike needs no new picture every second.
+            if (shown?.isLike(next) == true) return@collect
+            shown = next
+            val update = CameraUpdateFactory.newCameraPosition(next)
+            // Glide for as long as the gap between GPS fixes, so movement looks continuous.
+            if (positioned && glides()) target.easeCamera(update, 1000, false) else target.moveCamera(update)
+            // Nobody sees a covered map glide, and back in view it begins at the right place.
+            positioned = !covered
+        }
     }
     // After a look around, the camera has to come back even to the same place.
     LaunchedEffect(following) { if (!following) shown = null }
@@ -345,13 +353,13 @@ fun MapPane(
     Box(modifier.onSizeChanged { size = it }) {
         AndroidView({ view }, Modifier.fillMaxSize())
         Spacer(Modifier.fillMaxSize().deckCorners(place))
-        if (here != null && !dot) RiderMark(
+        if (known && !dot) RiderMark(
             Modifier.align(BiasAlignment(0f, 2 * riderAt - 1)).rotate(if (north) course else 0f), gps == Drive.Gps.Live
         )
         val spot = Modifier.align(BiasAlignment(0f, NOTE_AT))
-        when (mapNote(gps, here != null, Nav.phase == Nav.Phase.Driving, online, style != null, failed)) {
+        when (mapNote(gps, known, Nav.phase == Nav.Phase.Driving, online, style != null, failed)) {
             MapNote.None -> Unit
-            MapNote.Position -> MapMessage(gps, if (here == null) BiasAlignment(0f, 0.2f) else BiasAlignment(if (full) 0.6f else 0f, NOTE_AT), onAllow)
+            MapNote.Position -> MapMessage(gps, if (!known) BiasAlignment(0f, 0.2f) else BiasAlignment(if (full) 0.6f else 0f, NOTE_AT), onAllow)
             MapNote.SignalLost -> DeckBadge(
                 "GPS signal ${if (gps == Drive.Gps.Weak) "is weak" else "lost"}. This is your last position.", DeckTone.Warning, spot
             )
@@ -375,7 +383,7 @@ fun MapPane(
                     if (following) zoomBy = (zoomBy - 1).coerceAtLeast(-6.0) else map?.easeCamera(CameraUpdateFactory.zoomOut())
                 }
             }
-            if (here != null && !following && !previewing) MapButton(R.drawable.os_ic_map, "Back to my position") { following = true }
+            if (known && !following && !previewing) MapButton(R.drawable.os_ic_map, "Back to my position") { following = true }
         }
         // The licences of the map and of the routes ask for this line.
         DeckText(

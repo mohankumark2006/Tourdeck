@@ -1,8 +1,48 @@
 # TOUR DECK progress
 
-## Batch 20: memory and processor — built and checked on the emulator, waiting for approval
+## Batch 21: drawing and 60 pictures a second — built and checked on the emulator, waiting for approval
 
-31 December 2026, branch `b20/memory-cpu-optimization`, made from `b19/battery-resource-optimization` at `0f99383`. Batch 21 has not been started.
+31 December 2026, branch `b21/rendering-60fps-optimization`, made from `b20/memory-cpu-optimization` at `5183d14`. Batch 22 has not been started.
+Method, baseline, every comparison, what the map costs, limits: [TOUR_DECK_RENDERING.md](TOUR_DECK_RENDERING.md)
+
+The map already ran at the 60 pictures a second of the emulator, in batch 20 too. The dashboard did not draw evenly while the hand of the dial moved, and
+drew once a second although nothing had changed. Both are mended. The looks are the same, checked point by point for the dial.
+**The map while riding costs as much processor time as before:** the price is inside the map library, and nothing the app can set lowers it without
+taking names or pictures away.
+
+| Android 13 emulator, two windows each, back to back | Batch 20 | Batch 21 |
+|---|---|---|
+| Dashboard standing, pictures drawn in 10 s | 14 / 11 | 0 / 0 |
+| Dashboard standing, processor | 2.3 / 1.5 % | 0.6 / 0.2 % |
+| Speed changes: pictures of the page that came late | 2.7 / 2.4 % | 0.6 / 0.8 % |
+| Speed changes: janky pictures | 4.9 / 5.0 % | 3.1 / 3.3 % |
+| Speed changes: 95 / 99 % of the pictures within | 20 / 34 ms | 20 / 22 ms |
+| Speed changes: main thread | 7.8 / 8.4 % | 5.0 / 5.3 % |
+| Map while riding, pictures a second | 64 / 64 | 65 / 64 |
+| Riding at a steady speed, processor | 24.4 / 24.9 % | 23.8 / 24.4 % (no real change) |
+
+Android 17 shows the same: late pictures 4.8 / 4.3 → 1.9 / 1.5 %, janky 7.0 / 6.9 → 4.1 / 4.2 %, main thread 6.0 / 5.1 → 3.9 / 3.9 %.
+Memory and the time of the graphics chip per picture did not change. Graphics use in percent cannot be read on the emulator.
+
+| Check | Result |
+|---|---|
+| Debug and release build | both succeed; release 41,857,594 bytes (41,857,554 before), debug 63,773,836 (the same) |
+| Dashboard tests | 1,354, none fails, 11 skipped (1,349 before) |
+| Receiver tests | 7,857 run, the same 14 fail by name as in the untouched original, 2 skipped (the same as before) |
+| New tests | the dial against its approved drawing at ten speeds; a panel is left alone when its neighbour changes (fails without the change); a new place does not compose the panel again |
+| Lint | no new issue |
+| Navigation, Android 13 | straight on and turns, distance to the turn right at every step, new route after leaving the old one, location off and back, away and back, zoom and moving by hand; no crash |
+| Dashboard made anew 5 times | 1 screen left, as in batch 20 |
+| Android 17 | the same states, and guidance (first time there) |
+
+Known limits: the emulator paints the whole window for each picture, phones usually do not. The camera of the map itself has no automatic test, because the map library does not
+run in unit tests; it was checked on the emulators. Still open for batch 22: an automatic test for how often the map is told something.
+
+Not tested: any real phone, 90 and 120 Hz screens, slow graphics chips, long rides with a hot phone, Self Auto on Android 17.
+
+## Batch 20: memory and processor — approved and on GitHub
+
+31 December 2026, branch `b20/memory-cpu-optimization`, made from `b19/battery-resource-optimization` at `0f99383`.
 Method, every state before and after, heap dumps, long runs, limits: [TOUR_DECK_MEMORY.md](TOUR_DECK_MEMORY.md)
 
 Closed screens stayed in memory: each dashboard made anew with its whole map, and the closed Self Auto screen. Each return to the dashboard also left

@@ -144,10 +144,13 @@ fun Modifier.deckBehind(covered: Boolean) =
 
 // ---- Panels ----
 
-/** The dark glass of every panel: a thin cyan outline and a little light on the lower edge. */
+/**
+ * The dark glass of every panel: a thin cyan outline and a little light on the lower edge. It is a layer of its own, so
+ * something new on one panel does not make Android record all the others again.
+ */
 @Composable
 fun Modifier.deckPanel(radius: Dp = DeckRadius.PANEL.u, filled: Boolean = true, lit: Boolean = true): Modifier =
-    drawWithCache {
+    graphicsLayer().drawWithCache {
         val corner = CornerRadius(radius.toPx())
         val line = DeckSize.Line.toPx()
         val fill = Brush.verticalGradient(listOf(Deck.Surface, Deck.SurfaceLow))

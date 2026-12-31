@@ -3,6 +3,7 @@ package app.tourdeck.os
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.RenderNode
 import android.os.Handler
 import android.os.Looper
 import android.os.SystemClock
@@ -102,6 +103,13 @@ abstract class DrawTest {
                 event.recycle()
                 settle()
             }
+        }
+
+        /** As Android does it on a phone: only what changed is recorded again. From Android 10. */
+        fun record() {
+            val node = RenderNode("screen").apply { setPosition(0, 0, picture.width, picture.height) }
+            view.draw(node.beginRecording())
+            node.endRecording()
         }
 
         fun settle() {
