@@ -1,0 +1,16 @@
+# Tests of the receiver that already fail in the untouched original TOUR DECK was built from. None of them is about the
+# dashboard. A name leaves this list when it passes. A new name needs a reason in TOUR_DECK_TESTING.md, not only a line here.
+LockdownClientTest.aSavedRecordIsReusedAndNoPairGoesOut
+LockdownClientTest.aSecondOpenWorksAfterTheFirstClosed
+LockdownClientTest.aServiceEngineThatCannotBeMadeLeavesNoServiceStreamOpen
+LockdownClientTest.aRecordTheIphoneRejectsIsReplacedByAFreshPair
+LockdownClientTest.aNewiPhonePairsWaitsForTrustThenOpensTheCarkitService
+CarPlayNativeManagerTest.aWholeSessionRunsFromAttachToUserExitAndClosesInOrder
+ConscryptInitializerTest.theProviderBuiltDirectlyCarriesTheNameTheTlsSessionAsksFor
+FrameworkRestartWatchTest.a restart raises the record once for the two boot broadcasts
+FrameworkRestartWatchTest.a boot broadcast in the process that wrote the mark leaves it
+FrameworkRestartWatchTest.only a session still live after the window retires the record
+FrameworkRestartWatchTest.a vendor wake broadcast leaves the mark
+FrameworkRestartWatchTest.a phone on the group is marked with this process and time
+FrameworkRestartWatchTest.the boot broadcast after a restart spends the mark
+FrameworkRestartWatchTest.a phone back before the boot broadcast does not hide the restart

@@ -24,6 +24,7 @@ import app.tourdeck.utils.AppLog
 import app.tourdeck.utils.AppPermissions
 import app.tourdeck.utils.CarUnit
 import app.tourdeck.utils.LogPrivacy
+import app.tourdeck.utils.Settings
 import app.tourdeck.utils.forLog
 import org.junit.Assert.*
 import org.junit.Test
@@ -154,6 +155,21 @@ class SecurityTest {
         assertEquals(listOf("include tourdeck.xml"), rules(R.xml.data_extraction_rules, "cloud-backup"))
         assertEquals(listOf("include tourdeck.xml"), rules(R.xml.backup_rules, "full-backup-content"))
         assertEquals(listOf("exclude access.xml", "exclude recording.xml"), rules(R.xml.data_extraction_rules, "device-transfer"))
+    }
+
+    /**
+     * One GPS subscription feeds the dashboard, navigation, the trip and Self Auto. The receiver's old home screen has code
+     * for another one, behind a setting that is off and that nothing in the app switches on. The weather asks once for a
+     * rough place, and only when there is no other.
+     */
+    @Test fun onlyOnePlaceAsksForGps() {
+        val files = listOf("src/main/java", "../os/src/main/java").flatMap { java.io.File(it).walk().filter { file -> file.extension == "kt" } }
+        fun with(what: Regex) = files.filter { file -> file.readLines().any { what.containsMatchIn(it) } }.map { it.name }.toSet()
+        assertEquals(setOf("GpsLocation.kt", "HomeFragment.kt"), with(Regex("""requestLocationUpdates\(|requestSingleUpdate\(""")))
+        assertEquals(setOf("WeatherHub.kt"), with(Regex("""getCurrentLocation\(""")))
+        assertFalse(Settings(app).showHomeSpeed)
+        assertEquals("nobody switches it on", emptySet<String>(), with(Regex("""showHomeSpeed\s*=[^=]""")))
+        assertTrue("the sources were found", files.size > 200)
     }
 
     /** `$location` in a text writes the exact place into the log. It did, once, at every start of the GPS service. */

@@ -101,7 +101,12 @@ jobs:
           restore-keys: robolectric-
 
       - name: Run unit tests
-        run: ./gradlew :app:testGithubDebugUnitTest --stacktrace
+        run: ./gradlew :app:testGithubDebugUnitTest -PtestMinSdk=23 --stacktrace
+
+      # Names the failures that are new. The step above already fails on any.
+      - name: Compare with the known failures
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test-report.py --only app
 
       # Gradle populates the Kotlin compiler/runtime cache used by this host harness.
       # Explicit bash preserves a Python failure through tee, so this check fails too.
@@ -142,6 +147,53 @@ jobs:
           path: |
             app/build/reports/tests/testGithubDebugUnitTest
             app/build/test-results/testGithubDebugUnitTest
+          if-no-files-found: warn
+
+  dashboard-test:
+    name: Dashboard tests
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up JDK 21
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Cache Robolectric Android jars
+        uses: actions/cache@v6
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-os-${{ hashFiles('os/build.gradle.kts') }}
+          restore-keys: robolectric-
+
+      - name: Run dashboard tests
+        run: ./gradlew :os:testDebugUnitTest -PtestMinSdk=23 --stacktrace
+
+      - name: Sum up
+        if: ${{ !cancelled() }}
+        run: python3 .github/scripts/test-report.py --only os
+
+      - name: Upload dashboard test report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-test-report
+          path: |
+            os/build/reports/tests/testDebugUnitTest
+            os/build/test-results/testDebugUnitTest
           if-no-files-found: warn
 
   source-checks:

@@ -57,7 +57,10 @@ private fun View.lay(width: Int, height: Int) {
 abstract class DrawTest {
     private val screens = mutableListOf<ActivityController<ComponentActivity>>()
 
-    @After fun closeScreens() = screens.forEach { it.pause().stop().destroy() }
+    @After fun closeScreens() {
+        screens.forEach { it.pause().stop().destroy() }
+        screens.clear()
+    }
 
     /** Compose keeps the clock of the first test, which stops with it. So every screen has one of its own. */
     class Frames {

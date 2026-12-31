@@ -1,8 +1,54 @@
 # TOUR DECK progress
 
-## Batch 21: drawing and 60 pictures a second — built and checked on the emulator, waiting for approval
+## Batch 22: automated testing and quality — built and checked on the emulators, waiting for approval
 
-31 December 2026, branch `b21/rendering-60fps-optimization`, made from `b20/memory-cpu-optimization` at `5183d14`. Batch 22 has not been started.
+31 December 2026, branch `b22/automated-testing-qa`, made from `b21/rendering-60fps-optimization` at `2a9dbc3`. Batch 23 has not been started.
+How to run the tests, what each new one proves, the list of failures, weak spots, what nobody tested: [TOUR_DECK_TESTING.md](TOUR_DECK_TESTING.md)
+
+**Nothing in the app itself changed.** The tests found no fault in it. New are tests, a report that compares failures by name, and a job for GitHub.
+
+**Audit.** There were 1,354 dashboard and 7,857 receiver runs, wide on speed, trip, navigation, music, Bluetooth, calls, settings, weather, security and memory. Missing: the real
+map panel with its camera, the whole dashboard screen, going to Self Auto and back many times, a comparison of failures by name, and the dashboard's tests on GitHub.
+
+| Subject | Result |
+|---|---|
+| Map camera | each new place moves it once, over 1,000 ms; parked 0 times; hidden at most once in 10 s; no part of the page is composed for it. This was open since batch 19 |
+| GPS and trip | one subscription and one trip through 12 visits to Self Auto; nothing lost or counted twice; the same trip after the phone was switched off and on |
+| Dashboard | every part in its place of batch 3; each piece of news reaches only its own card; pages, quick taps, background and screens made anew leave nothing behind |
+| Music, Bluetooth, calls | 120 rounds of changes with the same number of parts, listeners and threads; a call on each page leaves the page as it was |
+| Self Auto | never opens without a tap; a lost session is not dialled again |
+| Security | only one place in the code asks for GPS all the time; no permission and no library added |
+| Proof | the app broken on purpose in 12 ways: each was noticed. The new tests run 6 times: no failure |
+
+| Check | Result |
+|---|---|
+| Dashboard tests | 1,430 run, none fails, 11 skipped (1,354 before) |
+| Receiver tests | 7,889 run, 14 fail, the same names as in the untouched original, 2 skipped (7,857 before) |
+| Debug and release build | both succeed; release 41,857,622 bytes (41,857,594 before), debug 63,773,836 (the same) |
+| Lint | no new issue |
+
+| Emulators, two windows each, back to back | Android 13: batch 21 | Android 13: batch 22 | Android 17: batch 21 | Android 17: batch 22 |
+|---|---|---|---|---|
+| Standing, pictures drawn in 10 s | 0 / 1 | 0 / 0 | 1 / 0 | 0 / 0 |
+| Standing, processor | 0.4 / 1.5 % | 0.8 / 0.6 % | 0.4 / 0.3 % | 0.4 / 0.2 % |
+| Riding, processor | 24.6 / 24.4 % | 26.2 / 26.5 % | 18.3 / 19.5 % | 20.4 / 18.8 % |
+| Map while riding, pictures a second | 65.0 / 64.8 | 64.6 / 63.2 | 60.6 / 63.0 | 62.7 / 59.8 |
+| Speed changes, late pictures of the page | 0.9 / 0.8 % | 0.8 / 1.1 % | 1.2 / 1.1 % | 1.8 / 1.2 % |
+| Speed changes, janky pictures | 3.2 / 3.3 % | 3.5 / 3.9 % | 3.3 / 3.5 % | 4.1 / 3.5 % |
+
+The app code of both is the same, so these differences show how much the measurement itself varies.
+
+Android 13 also: guidance with falling distance, new route after leaving the old one, location off and back, away and back, 20 returns. Ten live Self Auto sessions with
+Android Auto on the same emulator: each connected, each ended, the connection service gone afterwards. In three more, one and the same GPS request of the app from
+the first dashboard to the last. Closed Self Auto screens stayed in memory during the visits (up to 7 screens) and were gone 30 s and 5 returns later (2).
+Dashboard made anew 5 times: 30 s later one old screen was still in memory on both Androids. On 17 it was gone at the count 60 s later, on 13 after the next returns: Android clears it a little later, it does not stay.
+That answers the open question of batch 21. No crash on either.
+
+Not tested: see the end of TOUR_DECK_TESTING.md. The new job has not run on GitHub yet. Self Auto was not run on Android 17.
+
+## Batch 21: drawing and 60 pictures a second — built and checked on the emulator, approved and on GitHub
+
+31 December 2026, branch `b21/rendering-60fps-optimization`, made from `b20/memory-cpu-optimization` at `5183d14`.
 Method, baseline, every comparison, what the map costs, limits: [TOUR_DECK_RENDERING.md](TOUR_DECK_RENDERING.md)
 
 The map already ran at the 60 pictures a second of the emulator, in batch 20 too. The dashboard did not draw evenly while the hand of the dial moved, and

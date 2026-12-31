@@ -7,7 +7,8 @@ Runs on every pull request and on pushes to `main`. The jobs run in parallel:
 | Check                         | What it does                                                                                                                                         | Intended to block? |
 | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------- | :----------------: |
 | **Build (github debug)**      | `./gradlew :app:assembleGithubDebug` — compiles the app (including native code and the `:contract` module) and uploads the debug APK as an artifact. |        Yes         |
-| **Unit tests (github debug)** | Runs `./gradlew :app:testGithubDebugUnitTest`, then the connection lifecycle harness. Failing tests show as PR annotations. Uploads JVM reports and harness diagnostics.                   |        Yes         |
+| **Unit tests (github debug)** | Runs `./gradlew :app:testGithubDebugUnitTest -PtestMinSdk=23`, names the failures that are not in `.github/scripts/known-test-failures.txt`, then the connection lifecycle harness. Failing tests show as PR annotations. Uploads JVM reports and harness diagnostics.                   |        Yes         |
+| **Dashboard tests** | `./gradlew :os:testDebugUnitTest -PtestMinSdk=23`: speed, map, navigation, cards, pages and the whole dashboard, simulated on Android 9 to 16. | Yes |
 | **Lint (old Android APIs, format strings)** | `./gradlew :app:lintGithubDebug -PlintGate`: runs only the API level, format string and new-Android crash checks listed in `app/build.gradle.kts`, and fails on a finding not in `app/lint-baseline-gate.xml`. | Yes |
 | **Source checks (workflows, generated protobuf)** | `actionlint` and `zizmor` on `.github/workflows` (`.github/zizmor.yml` accepts actions pinned to tags), then protoc 25.1 on each `.proto`, failing if the committed Java in `aap/protocol/proto` changes. Seconds, no Gradle. | Yes |
 | **Dex API check (java.* above minSdk)** | After Build, reads the APK's dex and fails on a call from `app.tourdeck` code to a `java.*` API newer than minSdk 16 that `app/dex-api-baseline.txt` does not list. Seconds. | Yes |
@@ -27,6 +28,7 @@ these status checks:
 
 - `Build (github debug)`
 - `Unit tests (github debug)`
+- `Dashboard tests`
 - `Source checks (workflows, generated protobuf)`
 - `Dex API check (java.* above minSdk)`
 - `Start-up on API 16`, `Start-up on API 19`, `Start-up on API 21`, `Start-up on API 23`
