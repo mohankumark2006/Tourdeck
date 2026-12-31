@@ -33,6 +33,7 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 | Process ended by Android during a recording | Android is asked to start the GPS service again. The same trip goes on; the way in between is not counted, and is reported as a gap. If Android does not do it, see "What Android does not promise" |
 | Phone restarted | nothing starts by itself. If the app gets to run, a notice says that the recording was interrupted |
 | Process ended, and the dashboard is opened again | page, text and list positions, and the route: the destination is looked up again from the first GPS fix, and guidance goes on if it was running |
+| Crash or forced stop while guiding, and the dashboard is opened again | "Continue to …?". Only a yes works the route out again from the present place |
 | App swiped away | dashboard recording and route end. A Self Auto session keeps its own GPS |
 | GPS signal lost | the speed goes after 3.5 seconds, guidance says so after 5. While the dashboard is visible, the GPS service is asked for once more in case it is gone |
 | Location switched off | shown at once, with a button to the switch |
@@ -45,7 +46,8 @@ There are no ViewModels in the dashboard. State that belongs to the ride has to 
 | What | How |
 |---|---|
 | Page, search open, search text, dialled number, list positions | saved state of the activity |
-| Destination and whether guidance was running | saved state of the activity. Android keeps it; it is not written to a file of the app |
+| Destination and whether guidance was running | saved state of the activity. Android keeps it, but not over a crash |
+| Destination while guidance is running | a small file on this phone (`route`), without any place the rider was at. Gone with End, arrival and swiping the app away; not used after 12 hours; in no backup |
 | Chosen trip in Trips | saved state |
 | Pending Self Auto start during a permission question | saved state |
 | Trip, odometer | database, with every 50 m, every tenth counted fix, each stop and whenever the dashboard leaves the screen; see [TOUR_DECK_ODOMETER.md](TOUR_DECK_ODOMETER.md) |

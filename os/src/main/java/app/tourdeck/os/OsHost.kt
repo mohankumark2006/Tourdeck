@@ -86,5 +86,5 @@ object TourDeckOs {
     /** A route is being driven, or will be as soon as it is worked out. That needs GPS with the screen off too. */
     val guiding: Boolean get() = Nav.guiding
 
-    fun onAppSwipedAway() = Nav.stop()
+    fun onAppSwipedAway(context: Context) = Nav.close(context)
 }

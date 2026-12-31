@@ -151,6 +151,75 @@ class NavTest {
         assertEquals("Test Palace", Nav.place!!.name)
     }
 
+    private fun note() = app.getSharedPreferences("route", android.content.Context.MODE_PRIVATE)
+    /** The process is gone, and Android gives back nothing that a screen had saved. */
+    private fun crash() { Nav.forget(); Nav.lookForCutOff(app) }
+
+    @Test fun afterACrashTheRouteIsOfferedAndStartsOnlyWithAYes() {
+        drive()
+        val asked = maps.asked.size
+        crash()
+        assertEquals("Test Palace", Nav.cutOff!!.name)
+        assertEquals(END.point, Nav.cutOff!!.point)
+        ride(12.001 to 77.0, 12.002 to 77.0)
+        assertEquals("nothing by itself", Nav.Phase.Idle, Nav.phase)
+        assertEquals(asked, maps.asked.size)
+        Nav.goOn(app, true); settle()
+        assertNull(Nav.cutOff)
+        maps.answer(routes())
+        assertEquals(Nav.Phase.Driving, Nav.phase)
+        crash()
+        assertEquals("a second crash is no different", "Test Palace", Nav.cutOff!!.name)
+    }
+
+    @Test fun aNoIsNotAskedAgain() {
+        drive(); crash()
+        Nav.goOn(app, false)
+        assertNull(Nav.cutOff)
+        assertTrue(note().all.isEmpty())
+        crash()
+        assertNull(Nav.cutOff)
+    }
+
+    @Test fun onlyARouteThatRanIsOffered() {
+        preview(); crash()
+        assertNull("only looked at", Nav.cutOff)
+        drive(); Nav.stop(); crash()
+        assertNull("ended by the rider", Nav.cutOff)
+        drive(); Nav.forget(); TourDeckOs.onAppSwipedAway(app); crash()
+        assertNull("swiped away, seen by a new process", Nav.cutOff)
+        drive(); ride(12.004 to 77.0, 12.008 to 77.0, 12.009 to 77.001, 12.009 to 77.005, 12.009 to 77.0075, 12.009 to 77.0091)
+        assertEquals(Nav.Phase.Arrived, Nav.phase)
+        crash()
+        assertNull("arrived", Nav.cutOff)
+    }
+
+    @Test fun anotherPlaceOrWhatAndroidKeptNeedsNoQuestion() {
+        drive()
+        val saved = Nav.save()
+        Nav.forget(); Nav.restore(app, saved); Nav.lookForCutOff(app)
+        assertNull(Nav.cutOff)
+        assertEquals("Test Palace", Nav.place!!.name)
+        settle(); maps.answer(routes()); crash()
+        Nav.plan(END.copy(name = "Elsewhere"))
+        assertNull(Nav.cutOff)
+    }
+
+    @Test fun anOldOrDamagedNoteIsThrownAway() {
+        val broken = listOf<(android.content.SharedPreferences.Editor) -> Unit>(
+            { it.putLong("at", System.currentTimeMillis() - RouteNote.FRESH_MS - 1000) },
+            { it.putLong("at", System.currentTimeMillis() + 3_600_000) },
+            { it.putString("lat", "x") }, { it.putString("lng", "999") }, { it.putString("at", "x") }, { it.remove("lat") },
+        )
+        for (change in broken) {
+            Nav.stop(); drive()
+            note().edit().also(change).commit()
+            crash()
+            assertNull(Nav.cutOff)
+            assertTrue(note().all.isEmpty())
+        }
+    }
+
     @Test fun theNumbersOfTheTripBeforeAreGone() {
         drive()
         ride(12.004 to 77.0, 12.008 to 77.0)

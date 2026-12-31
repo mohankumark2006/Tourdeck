@@ -1,8 +1,28 @@
 # TOUR DECK progress
 
-## Batch 23: on a real phone, at home — finished here, waiting for approval, not pushed
+## Batch 24: crash recovery and long use — finished, waiting for approval, not pushed
 
-31 December 2026, branch `b23/real-device-compatibility`, made from `b22/automated-testing-qa` at `917d3c0`. Batch 24 has not been started.
+31 December 2026, branch `b24/crash-recovery-stability`, made from `b23/real-device-compatibility` at `b8a49e1`.
+Every check, what was cut short, memory, what nobody tested: [TOUR_DECK_STABILITY.md](TOUR_DECK_STABILITY.md)
+
+Android 13 emulator and automated tests only. The phone was not used.
+
+**One fault found and mended:** after a crash while guiding, the route was gone. Now the app asks "Continue to …?" when it is opened again. It never starts by itself.
+
+| Check | Result |
+|---|---|
+| Crashes, ended process, phone restart, location off, Android Auto ended | trip and odometer kept, one GPS service, no endless loop, nothing invented |
+| Long runs | 15 and 30 minutes passed. **60 minutes cut short at 43, the first 2 hours at 11**: the emulator's Android restarted. Second try stopped by hand at 119 of 120 minutes. No crash of TOUR DECK |
+| Dashboard tests | 1,462 run, none fails, 11 skipped (1,452 before) |
+| Receiver tests | 7,895 run, 14 fail, the same names as before, 2 skipped (7,889 before) |
+| Debug and release build | both succeed; release 41,874,530 bytes (41,874,510 before) |
+| Lint | no new issue |
+
+No permission, service, library or GPS request was added.
+
+## Batch 23: on a real phone, at home — approved and on GitHub
+
+31 December 2026, branch `b23/real-device-compatibility`, made from `b22/automated-testing-qa` at `917d3c0`.
 Every test with its result, what was real and what was simulated, battery numbers, what nobody tested: [TOUR_DECK_REAL_DEVICE.md](TOUR_DECK_REAL_DEVICE.md)
 
 Samsung Galaxy S20+ (SM-G985F), Android 13. No road, no real call, no contact.

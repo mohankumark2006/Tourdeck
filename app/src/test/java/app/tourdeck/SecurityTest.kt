@@ -154,7 +154,7 @@ class SecurityTest {
         }
         assertEquals(listOf("include tourdeck.xml"), rules(R.xml.data_extraction_rules, "cloud-backup"))
         assertEquals(listOf("include tourdeck.xml"), rules(R.xml.backup_rules, "full-backup-content"))
-        assertEquals(listOf("exclude access.xml", "exclude recording.xml"), rules(R.xml.data_extraction_rules, "device-transfer"))
+        assertEquals(listOf("exclude access.xml", "exclude recording.xml", "exclude route.xml"), rules(R.xml.data_extraction_rules, "device-transfer"))
     }
 
     /**

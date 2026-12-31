@@ -122,7 +122,7 @@ class GpsLocationService : Service() {
 
     // Swiping the app away ends the recording, so GPS never drains the battery unnoticed.
     override fun onTaskRemoved(rootIntent: Intent?) {
-        TourDeckOs.onAppSwipedAway()
+        TourDeckOs.onAppSwipedAway(this)
         release(this, User.DASHBOARD)
     }
 

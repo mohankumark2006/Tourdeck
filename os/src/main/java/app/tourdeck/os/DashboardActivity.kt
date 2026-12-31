@@ -105,6 +105,7 @@ class DashboardActivity : ComponentActivity() {
         // Only fills in what the end of the process has taken; a running route stays as it is.
         Nav.load(this)
         Nav.restore(this, savedInstanceState?.getBundle(ROUTE))
+        Nav.lookForCutOff(this)
         boot?.let {
             addContentView(it, ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT))
             it.doOnPreDraw { boot?.done(BootStep.DashboardDrawn) }
@@ -202,6 +203,8 @@ private fun Dashboard(
     val screen = nav.current
     val call by CallHub.now.collectAsState()
     val searching = nav.searching
+    // After a crash. Whoever searches already wants to go somewhere else.
+    val cutOff = Nav.cutOff.takeIf { !searching }
     // What was typed or scrolled on a page is still there on the way back to it.
     val pages = rememberSaveableStateHolder()
     val sides = WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
@@ -220,7 +223,7 @@ private fun Dashboard(
         val layout = remember(free, height, music, lower) { DeckLayout.of(free.value, height.value, music, lower) }
         DeckTheme(layout.unit) {
             Spacer(Modifier.fillMaxSize().deckBackground())
-            Box(Modifier.fillMaxSize().deckBehind(searching).windowInsetsPadding(sides)) {
+            Box(Modifier.fillMaxSize().deckBehind(searching || cutOff != null).windowInsetsPadding(sides)) {
                 Header(Modifier.at(layout.header)) { nav.open(Destination.Bluetooth) }
                 Rail(screen, Modifier.at(layout.rail)) { nav.open(it) }
                 // One map for both sizes. It stays loaded behind the other screens, so returning to it is instant.
@@ -264,6 +267,11 @@ private fun Dashboard(
                     nav::closeSearch
                 )
             }
+            if (cutOff != null) DeckDialog(
+                "Continue to ${cutOff.name.ifEmpty { "your destination" }}?",
+                "TOUR DECK closed while it was guiding you. The route is worked out again from where you are now.",
+                "Continue", "Not now", Modifier.windowInsetsPadding(sides), { Nav.goOn(activity, false) }
+            ) { Nav.goOn(activity, true) }
             if (call.ringing) Box(Modifier.fillMaxSize().windowInsetsPadding(sides)) {
                 val headset = BluetoothHub.now.collectAsState().value.forCalls
                 IncomingCall(call, headset, Modifier.at(layout.call), CallHub::answer, CallHub::reject, CallHub::showPhone)

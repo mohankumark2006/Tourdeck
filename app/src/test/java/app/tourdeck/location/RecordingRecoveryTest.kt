@@ -122,6 +122,28 @@ class RecordingRecoveryTest {
         assertNull("the next trip has none", Recording.gap(app))
     }
 
+    /** Android spaces the starts out by itself. However many there are: one trip, one subscription, and only what was measured. */
+    @Test fun manyEndsInARowNeitherLoseNorInventAnything() {
+        hold(); ride(31); Trip.save(app)
+        val id = Trip.id
+        val odometer = Trip.totalMetres - Trip.metres
+        var counted = Trip.metres
+        repeat(20) {
+            endProcess()
+            lat += 0.02
+            service.onStartCommand(null, 0, 1)
+            assertEquals(1, listeners())
+            ride(1)
+            assertEquals("end ${it + 1}: nothing made up", counted, Trip.metres, 0.1f)
+            ride(10); Trip.save(app)
+            counted = Trip.metres
+        }
+        assertEquals(id, Trip.id)
+        assertEquals("30 s and 20 times 10 s at 60 km/h", (30 + 200) * 16.68f, Trip.metres, 60f)
+        assertEquals("the odometer moved by the same", Trip.metres.toDouble(), Trip.totalMetres - odometer, 1.0)
+        assertEquals(1, listeners())
+    }
+
     @Test fun aPhoneThatLayStillMissedNothing() {
         hold(); ride(31); Trip.save(app)
         endProcess()

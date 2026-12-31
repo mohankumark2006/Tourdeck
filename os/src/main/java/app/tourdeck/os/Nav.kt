@@ -59,6 +59,11 @@ object Nav {
     var passed by mutableDoubleStateOf(0.0)
         private set
 
+    /** The guidance to this place ended with a crash. It is offered once and never starts by itself. */
+    var cutOff by mutableStateOf<Place?>(null)
+        private set
+    private var looked = false
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
     private var job: Job? = null
     private var along = 0.0
@@ -136,6 +141,22 @@ object Nav {
         plan(to, if (saved.getBoolean("driving")) context.applicationContext else null)
     }
 
+    /** Once for each process, after [restore]: what Android kept itself needs no question. */
+    fun lookForCutOff(context: Context) {
+        if (looked) return
+        looked = true
+        if (phase != Phase.Idle) return
+        cutOff = RouteNote.read(context)
+        if (cutOff == null) RouteNote.clear(context)
+    }
+
+    /** The answer of the rider to [cutOff]. */
+    fun goOn(context: Context, yes: Boolean) {
+        val to = cutOff ?: return
+        cutOff = null
+        if (yes) plan(to, context.applicationContext) else RouteNote.clear(context)
+    }
+
     fun plan(to: Place) = plan(to, null)
 
     /** [guide] starts the guidance as soon as there is a route. */
@@ -144,6 +165,7 @@ object Nav {
         job?.cancel()
         Voice.stop()
         this.guide = guide
+        cutOff = null
         place = to
         route = null
         routes = emptyList()
@@ -184,6 +206,7 @@ object Nav {
         Voice.prepare(context)
         begin()
         phase = Phase.Driving
+        place?.let { RouteNote.write(context, it) }
         Drive.location?.let { onLocation(it) }
     }
 
@@ -202,6 +225,8 @@ object Nav {
     }
 
     fun stop() {
+        app?.let(RouteNote::clear)
+        cutOff = null
         job?.cancel()
         guide = null
         waiting = false
@@ -215,6 +240,21 @@ object Nav {
         place = null
         next = null
         message = ""
+    }
+
+    /** The app was closed on purpose. The process can be a new one that has no screen and has not read anything yet. */
+    fun close(context: Context) {
+        app = context.applicationContext
+        stop()
+    }
+
+    /** For tests: as after the end of the process. */
+    internal fun forget() {
+        val before = app
+        app = null
+        stop()
+        app = before
+        looked = false
     }
 
     fun onLocation(here: Location) {
@@ -258,6 +298,7 @@ object Nav {
         secondsLeft = line.secondsLeft(along)
         if (metresLeft < 30) {
             phase = Phase.Arrived
+            app?.let(RouteNote::clear)
             Voice.say(if (line.endsShort) "You have reached the end of the route" else "You have arrived")
             return
         }
