@@ -75,8 +75,6 @@ class DeckNavigator(
         leftAt = null
     }
 
-    private val Destination.hasMap get() = this == Destination.Home || this == Destination.Navigation
-
     companion object {
         internal const val SETTLE_MS = 700L
         internal const val ON_ITS_WAY_MS = 2000L

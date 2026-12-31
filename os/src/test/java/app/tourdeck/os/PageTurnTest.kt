@@ -46,6 +46,14 @@ class PageTurnTest {
         assertFalse("and then rests", clock.hasAwaiters)
     }
 
+    /** Seen on a film of the emulator: two pictures with a stretched arrow. */
+    @Test fun theMapHasTimeToTakeItsNewSizeUnseen() {
+        go(Destination.Navigation)
+        val new = frames(30).dropWhile { it.first == Destination.Home }.map { it.second }
+        assertTrue("$new", new.take(3).all { it == 0f })
+        assertEquals(1f, new.last(), 0f)
+    }
+
     @Test fun itComesFromTheSideItLiesOn() {
         fun side(to: Destination): Int { go(to); frames(30); assertEquals(to, turn.shown); return turn.side }
         assertEquals(1, side(Destination.Navigation))

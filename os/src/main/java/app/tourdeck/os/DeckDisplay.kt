@@ -10,7 +10,7 @@ import androidx.compose.runtime.SideEffect
 object DeckDisplay {
     fun apply(activity: Activity) = apply(activity, light, side, turns)
 
-    private val turns get() = if (DeckSettings.reduceMotion.value) R.style.DeckTurnStill else R.style.DeckTurn
+    private val turns get() = if (DeckSettings.reduceMotion.value) R.style.os_DeckTurnStill else R.style.os_DeckTurn
 
     /** How this screen follows the one before and gives way to the next. */
     fun turn(activity: Activity) = turn(activity, turns)
@@ -22,7 +22,7 @@ object DeckDisplay {
     /** Right after the dashboard was called to the front: it comes from the other side. */
     @Suppress("DEPRECATION")
     fun turnBack(activity: Activity) {
-        if (!DeckSettings.reduceMotion.value) activity.overridePendingTransition(R.anim.deck_back, R.anim.deck_stay)
+        if (!DeckSettings.reduceMotion.value) activity.overridePendingTransition(R.anim.os_deck_back, R.anim.os_deck_stay)
     }
 
     private val light get() = if (DeckSettings.ownBrightness.value) DeckSettings.brightness.value / 100f

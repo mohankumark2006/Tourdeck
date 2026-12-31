@@ -8,6 +8,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.graphicsLayer
 import app.tourdeck.os.design.DeckMotion
@@ -43,6 +44,8 @@ internal class PageTurn(first: Destination) {
             seen.animateTo(0f, DeckMotion.leave())
             side = if (page.order > shown.order) 1 else -1
             shown = page
+            // The map draws its new size a moment later. Until then Android shows the old picture of it, stretched.
+            if (page.hasMap && !DeckMotion.reduced) repeat(MAP_FRAMES) { withFrameNanos {} }
         }
         seen.animateTo(1f, DeckMotion.arrive())
         moving = false
@@ -62,6 +65,8 @@ internal class PageTurn(first: Destination) {
 
     /** For the piece of background over the map while the map comes and goes. */
     fun veil(): Modifier = Modifier.graphicsLayer { alpha = 1 - seen.value }
+
+    private companion object { const val MAP_FRAMES = 3 }
 
     private val Destination.order get() = railItem.ordinal * 2 + if (inRail) 0 else 1
 }

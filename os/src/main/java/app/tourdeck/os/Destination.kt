@@ -28,6 +28,8 @@ enum class Destination(val label: String, val icon: Int, val page: Boolean = tru
             else -> null
         }
 
+    val hasMap: Boolean get() = this == Home || this == Navigation
+
     /** The button of the rail that is lit. */
     val railItem: Destination get() = if (inRail) this else if (this == Bluetooth) Settings else parent ?: Home
 

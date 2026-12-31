@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- How one screen of the app follows another. Set by DeckDisplay. -->
+    <style name="os_DeckTurn">
+        <item name="android:activityOpenEnterAnimation">@anim/os_deck_in</item>
+        <item name="android:activityOpenExitAnimation">@anim/os_deck_stay</item>
+        <item name="android:activityCloseEnterAnimation">@anim/os_deck_stay</item>
+        <item name="android:activityCloseExitAnimation">@anim/os_deck_out</item>
+    </style>
+    <style name="os_DeckTurnStill">
+        <item name="android:activityOpenEnterAnimation">@anim/os_deck_none</item>
+        <item name="android:activityOpenExitAnimation">@anim/os_deck_none</item>
+        <item name="android:activityCloseEnterAnimation">@anim/os_deck_none</item>
+        <item name="android:activityCloseExitAnimation">@anim/os_deck_none</item>
+    </style>
+</resources>
