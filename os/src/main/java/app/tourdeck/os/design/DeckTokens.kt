@@ -1,6 +1,8 @@
 package app.tourdeck.os.design
 
 import androidx.compose.animation.core.AnimationSpec
+import androidx.compose.animation.core.FastOutLinearInEasing
+import androidx.compose.animation.core.LinearOutSlowInEasing
 import androidx.compose.animation.core.Spring
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -204,6 +206,10 @@ internal object DeckMotion {
     const val QUICK = 180
     val reduced get() = DeckSettings.reduceMotion.value
     fun <T> quick(): AnimationSpec<T> = if (reduced) snap() else tween(QUICK)
+    /** From page to page. The same times are in res/anim for the screens of the app around the dashboard. */
+    const val PAGE_WAY = 28
+    fun leave(): AnimationSpec<Float> = if (reduced) snap() else tween(90, easing = FastOutLinearInEasing)
+    fun arrive(): AnimationSpec<Float> = if (reduced) snap() else tween(220, easing = LinearOutSlowInEasing)
     /** Half a second, never past its goal, and without a stop when the next goal comes on the way. */
     fun gauge(): AnimationSpec<Float> =
         if (reduced) snap() else spring(Spring.DampingRatioNoBouncy, 90f, visibilityThreshold = 0.2f)

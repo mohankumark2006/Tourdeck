@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The dashboard comes back over another screen, from the left. Times as in DeckMotion. -->
+<set xmlns:android="http://schemas.android.com/apk/res/android" android:interpolator="@android:interpolator/linear_out_slow_in" android:shareInterpolator="true">
+    <alpha android:duration="220" android:fromAlpha="0" android:toAlpha="1" />
+    <translate android:duration="220" android:fromXDelta="-2%" android:toXDelta="0" />
+</set>

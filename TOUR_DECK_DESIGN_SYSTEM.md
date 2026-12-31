@@ -70,6 +70,9 @@ real dp and never shrink.
 
 - `DeckGlow`: how strong the light of panels and lines is. There are no shadows: height is shown by a lighter surface and a line.
 - `DeckMotion`: 180 ms for changes of state, 700 ms for the gauge.
+- From page to page (`PageTurn`): the old page fades out in 90 ms, the new one fades in within 220 ms and comes 28 units from the side it lies on. Never two pages at
+  once, never a line of waiting movements, only drawing and no new layout. The map changes its size while it is covered by the background.
+- Settings, Trips, Self Auto and the other screens do the same with `res/anim/deck_*`; the screen below stays still, so nothing black shows. "Reduce motion" switches all of it off.
 
 ## Rules
 

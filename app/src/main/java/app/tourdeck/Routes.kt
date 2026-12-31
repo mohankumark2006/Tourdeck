@@ -7,6 +7,7 @@ import android.content.Intent
 import app.tourdeck.aap.AapProjectionActivity
 import app.tourdeck.connection.CommManager.ConnectionState
 import app.tourdeck.main.SettingsActivity
+import app.tourdeck.os.DeckDisplay
 import app.tourdeck.os.Destination
 import app.tourdeck.os.TourDeckOs
 import app.tourdeck.utils.AppLog
@@ -30,6 +31,7 @@ object Routes {
 
     fun open(activity: Activity, to: Destination): Boolean = try {
         activity.startActivity(intent(activity, to))
+        if (to.page) DeckDisplay.turnBack(activity)
         true
     } catch (e: ActivityNotFoundException) {
         AppLog.e("Routes: $to is not there", e)

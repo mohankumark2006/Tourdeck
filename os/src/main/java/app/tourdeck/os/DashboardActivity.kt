@@ -201,6 +201,8 @@ private fun Dashboard(
     // Self Auto may be underneath; Back must leave the app, not uncover it.
     BackHandler { if (!nav.back()) activity.moveTaskToBack(true) }
     val screen = nav.current
+    val turn = rememberPageTurn(screen)
+    val drawn = turn.shown
     val call by CallHub.now.collectAsState()
     val searching = nav.searching
     // After a crash. Whoever searches already wants to go somewhere else.
@@ -227,17 +229,21 @@ private fun Dashboard(
                 Header(Modifier.at(layout.header)) { nav.open(Destination.Bluetooth) }
                 Rail(screen, Modifier.at(layout.rail)) { nav.open(it) }
                 // One map for both sizes. It stays loaded behind the other screens, so returning to it is instant.
-                val full = screen != Destination.Home
+                val full = drawn != Destination.Home
                 val area = if (full) layout.page else layout.map
                 val place = DeckPlace(DpOffset(left + area.x.dp, area.y.dp), window)
-                val showing = screen == Destination.Home || screen == Destination.Navigation
+                val showing = drawn == Destination.Home || drawn == Destination.Navigation
                 Box(Modifier.at(area).deckBehind(!showing)) {
                     MapPane(Modifier.fillMaxSize(), full, !showing || searching, place, onAllow, onMapReady)
                     if (showing) {
                         NavOverlay(full, nav::search) { nav.open(Destination.Navigation) }
                     }
                 }
-                if (screen == Destination.Home) {
+                // Hides the map behind the other pages, and while it takes its new size.
+                if (!showing || turn.moving) Spacer(
+                    Modifier.at(area).then(if (showing) turn.veil() else Modifier).deckCover(place).pointerInput(Unit) {}
+                )
+                if (drawn == Destination.Home) Box(turn.page().fillMaxSize()) {
                     Speed(Modifier.at(layout.gauge))
                     if (music) MusicCard(
                         Modifier.at(layout.music), layout.music.width >= ROOM_FOR_ART && DeckSettings.albumPicture.value
@@ -248,8 +254,8 @@ private fun Dashboard(
                 }
                 // The empty pointerInput stops touches from reaching the map underneath.
                 if (!showing) DeckTextScale(DeckType.MOST_ON_PAGES) {
-                    val cover = Modifier.at(area).deckCover(place).pointerInput(Unit) {}
-                    pages.SaveableStateProvider(screen.name) { when (screen) {
+                    val cover = Modifier.at(area).then(turn.page(clip = true)).pointerInput(Unit) {}
+                    pages.SaveableStateProvider(drawn.name) { when (drawn) {
                         Destination.Music -> MusicScreen(cover)
                         Destination.Apps -> AppsScreen(cover) { nav.open(it) }
                         Destination.Phone -> PhoneScreen(cover)

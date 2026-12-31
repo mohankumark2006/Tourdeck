@@ -8,7 +8,7 @@ proof that the app works on such a phone.
 
 ## How each version was checked
 
-1 = ran on an emulator. 2 = automated tests on a simulated Android. 3 = code read, and lint for functions that are too new. 4 = not tested.
+**R = ran on a real phone** (one Galaxy S20+, batch 23, at home). 1 = ran on an emulator. 2 = automated tests on a simulated Android. 3 = code read, and lint for functions that are too new. 4 = not tested.
 
 | Android | API | App as a whole | GPS, trip, odometer, calls, Bluetooth, settings, start and return | Map drawing, real sound, real Bluetooth, real calls |
 |---|---|---|---|---|
@@ -19,7 +19,7 @@ proof that the app works on such a phone.
 | 11 | 30 | 3 | 2 | 4 |
 | 12 | 31 | 3 | 2 | 4 |
 | 12L | 32 | 3 | 3 | 4 |
-| 13 | 33 | **1** | **1** and 2 | map 1; Bluetooth and calls 1 with simulated devices and calls; the rest 4 |
+| 13 | 33 | **R**, **1** | **R** with made-up places and calls, **1** and 2 | map R and 1; music from Spotify R; Bluetooth 1 with simulated devices; real calls and headsets 4 |
 | 14 | 34 | 3 | 2 | 4 |
 | 15 | 35 | 3 | 2 | 4 |
 | 16 | 36 | 3 | 2 | 4 |

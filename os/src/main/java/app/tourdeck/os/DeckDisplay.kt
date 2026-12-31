@@ -8,7 +8,22 @@ import androidx.compose.runtime.SideEffect
 
 /** The display choices, for one window of the app. Android's own brightness and rotation settings are never changed. */
 object DeckDisplay {
-    fun apply(activity: Activity) = apply(activity, light, side)
+    fun apply(activity: Activity) = apply(activity, light, side, turns)
+
+    private val turns get() = if (DeckSettings.reduceMotion.value) R.style.DeckTurnStill else R.style.DeckTurn
+
+    /** How this screen follows the one before and gives way to the next. */
+    fun turn(activity: Activity) = turn(activity, turns)
+
+    private fun turn(activity: Activity, turns: Int) {
+        if (activity.window.attributes.windowAnimations != turns) activity.window.setWindowAnimations(turns)
+    }
+
+    /** Right after the dashboard was called to the front: it comes from the other side. */
+    @Suppress("DEPRECATION")
+    fun turnBack(activity: Activity) {
+        if (!DeckSettings.reduceMotion.value) activity.overridePendingTransition(R.anim.deck_back, R.anim.deck_stay)
+    }
 
     private val light get() = if (DeckSettings.ownBrightness.value) DeckSettings.brightness.value / 100f
         else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
@@ -19,7 +34,8 @@ object DeckDisplay {
         ScreenSide.TopRight -> ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE
     }
 
-    private fun apply(activity: Activity, light: Float, side: Int) {
+    private fun apply(activity: Activity, light: Float, side: Int, turns: Int) {
+        turn(activity, turns)
         val window = activity.window
         if (window.attributes.screenBrightness != light) window.attributes = window.attributes.apply { screenBrightness = light }
         if (activity.requestedOrientation != side) activity.requestedOrientation = side
@@ -40,7 +56,8 @@ object DeckDisplay {
     internal fun Follow(activity: Activity) {
         val light = light
         val side = side
-        SideEffect { apply(activity, light, side) }
+        val turns = turns
+        SideEffect { apply(activity, light, side, turns) }
     }
 
     @Composable

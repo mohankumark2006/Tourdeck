@@ -2,6 +2,11 @@
 
 Batch 17, 30 December 2026. Part 1 was written before any code was changed.
 
+**Checked again in batch 25, 31 December 2026:** permissions the same as after batch 17 with the later additions of batches 18 to 24, none new. No key, password or position in the code or the log.
+One new finding, **medium, mended**: the check for updates and the links went to the project's old name on GitHub. After the change of name that account was free, so anybody could have taken it
+and offered a false "update". They now go to the present address, and a test keeps the old one out. **Do not give the present GitHub name away without changing the app first.**
+Risks that stay: Bouncy Castle 1.79 ([TOUR_DECK_LICENCES.md](TOUR_DECK_LICENCES.md)), the inherited Android Auto certificate, no permanent release key ([TOUR_DECK_RELEASE.md](TOUR_DECK_RELEASE.md)).
+
 ## 1. Initial findings (code as of B16, `551bbbd`)
 
 Found by reading the code, both manifests and the finished B16 APK, not by a professional penetration test.

@@ -392,6 +392,27 @@ class DashboardTest : DrawTest() {
         screen.hasNot("40 kilometres per hour")
     }
 
+    /** The pictures of a movement are drawn again, but nothing is worked out again for them. */
+    @Test fun aMovementComposesThePagesOnceAndKeepsMapMusicAndRide() {
+        player("Song")
+        val screen = Screen()
+        ride(screen, 2)
+        val asked = gpsAsked
+        val made = Composed.during { screen.shown.tap("Music"); screen.settle() }
+        assertTrue("$made", made.getValue("MusicScreen") in 1..2)
+        // The background is asked for once in every round: the page is picked, the pages change places, the new one is there.
+        assertTrue("$made", made.getValue("deckBackground") <= 3)
+        screen.has("Song")
+        ride(screen, 3)
+        screen.shown.tap("Home"); screen.settle()
+        screen.has("Song"); screen.has("40 kilometres per hour")
+        assertEquals("the map where it was", lat, MapLog.moves.last().to.target!!.latitude, 1e-9)
+        assertEquals(asked, gpsAsked)
+        assertEquals(1, MapLog.views.size)
+        assertEquals(1, MapLog.styles)
+        assertTrue(opened.isEmpty())
+    }
+
     @Test fun whileAPageCoversItTheMapRestsAndGuidanceGoesOn() {
         val server = FakeMaps()
         try {

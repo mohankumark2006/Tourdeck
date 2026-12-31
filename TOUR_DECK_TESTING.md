@@ -20,7 +20,7 @@ when a module has no results. The known ones are in `.github/scripts/known-test-
 | Where | What | Runs |
 |---|---|---|
 | `os/src/test` | dashboard: speed, map, navigation, cards, calls, Bluetooth, weather, settings, looks | 1,462 |
-| `app/src/test` | trip, odometer, GPS service, Self Auto rules, security, and all of the receiver | 7,895 |
+| `app/src/test` | trip, odometer, GPS service, Self Auto rules, security, and all of the receiver | 7,901 |
 | `app/src/test/host-connection/run.py` | order of connecting and closing in the receiver | only on GitHub |
 | Emulators | Android 13 and 17: scripts with places sent in by hand | by hand |
 

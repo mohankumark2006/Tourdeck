@@ -1219,6 +1219,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         // One projection only, also for a start that did not come through intent().
         live?.get()?.let { if (it !== this && !it.isFinishing) it.finish() }
         live = java.lang.ref.WeakReference(this)
+        app.tourdeck.os.DeckDisplay.turn(this)
         ReverseCameraHold.process.noteStart(SystemClock.elapsedRealtime())
         applyShowOverLockScreen()
         applyTurnScreenOn(intent)

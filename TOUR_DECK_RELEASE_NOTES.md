@@ -13,6 +13,10 @@
 - After a crash or a restart, trip and odometer are still there, and a cut-off route is offered again
 - No advertising, no account, no data to us
 
+## New look of page changes
+
+The old page fades out, the new one fades in and comes a little from its side, in about a third of a second. "Reduce motion" switches it off.
+
 ## Last important corrections
 
 - After a crash while guiding, the route was lost. Now the app asks "Continue to …?"
