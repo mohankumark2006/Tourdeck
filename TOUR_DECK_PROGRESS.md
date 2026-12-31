@@ -1,5 +1,22 @@
 # TOUR DECK progress
 
+## Batch 25: final release work and page transitions — waits for approval
+
+31 December 2026, branch `b25/release-engineering`, made from `b24/crash-recovery-stability` at `88eb7ba`.
+How to release: [TOUR_DECK_RELEASE.md](TOUR_DECK_RELEASE.md). Licences: [TOUR_DECK_LICENCES.md](TOUR_DECK_LICENCES.md). The full report is outside the repository, in the folder of the batch.
+
+| What | |
+|---|---|
+| Page transitions | the old page fades out, the new one fades in with a small move. Filmed on the Android 13 emulator with route, music and GPS running: no black or white picture |
+| Check for updates | asked at the project's old GitHub name, which anybody could have taken. Mended |
+| Licences | About names everyone whose code is inside and shows all texts |
+| Taken out | 6 code files and 20 resource files that nothing used |
+| Release key | **none yet**; its owner has to make it. A guard stops a release build without it |
+| Guides | for riders, for developers, for releases |
+
+No permission, service, library or GPS request was added. Test numbers: dashboard 1,470 run, none fails, 11 skipped; receiver 7,901 run, 14 fail, the same names as before, 2 skipped. Lint: no new issue.
+The final app ran on the Android 13 emulator and for a short time on Android 17. There the emulator's own location service froze and Android restarted itself; TOUR DECK showed "Searching for GPS" and did not crash.
+
 ## Batch 24: crash recovery and long use — approved and on GitHub
 
 31 December 2026, branch `b24/crash-recovery-stability`, made from `b23/real-device-compatibility` at `b8a49e1`.

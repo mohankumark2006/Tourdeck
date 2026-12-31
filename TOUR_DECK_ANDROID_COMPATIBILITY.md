@@ -29,6 +29,7 @@ The simulated Android is Robolectric. It has no version for 26, 27 and 32 on thi
 Android 17 was on this computer already and is newer than the app's `targetSdk`. Seen there: start, map, weather, speed, a planned route,
 recording with the screen off and its notice, a call shown and answered, Back, Settings, only approximate location. Not seen there:
 guidance, a restart, Self Auto, Bluetooth.
+Seen since then, in batch 25: guidance, all pages one after the other, a crash and the start after it with the trip kept. Self Auto and Bluetooth have still not run there.
 
 The two ways for old phones, OpenGL and the app's own TLS 1.3, ran on Android 13 in a test build that was forced to use them: map, search,
 weather and route came. On Android 8 or 9 itself they have not run.
