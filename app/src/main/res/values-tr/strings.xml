@@ -121,7 +121,7 @@
 
     <string name="mic_input_source_description">Mikrofon için ses kaynağını seçin.</string>
 
-    <string name="copyright">© %d Mohan · godzemohan.in</string>
+    <string name="copyright">© %d Mohan · godzemohan.in&lt;br/&gt;© 2025-2026 André Rinas</string>
 
     <string name="disclaimer_title">Güvenlik ve Sorumluluk</string>
     <string name="disclaimer_header">Önemli Uyarı</string>

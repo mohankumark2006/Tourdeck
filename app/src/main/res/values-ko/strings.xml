@@ -128,7 +128,7 @@
     <string name="mic_input_source_description">마이크 입력에 사용할 오디오 소스를 선택합니다.</string>
 
     <!-- Info Settings -->
-    <string name="copyright">© %d Mohan · godzemohan.in</string>
+    <string name="copyright">© %d Mohan · godzemohan.in&lt;br/&gt;© 2025-2026 André Rinas</string>
 
     <!-- Safety Disclaimer -->
     <string name="disclaimer_title">안전 및 책임</string>

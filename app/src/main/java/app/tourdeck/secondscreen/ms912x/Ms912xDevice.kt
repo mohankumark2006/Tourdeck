@@ -11,7 +11,7 @@ import androidx.annotation.RequiresApi
 import app.tourdeck.utils.AppLog
 
 /**
- * Userspace driver for a MacroSilicon MS912x USB-HDMI adapter, ported from moriceh/tourdeck (AGPLv3).
+ * Userspace driver for a MacroSilicon MS912x USB-HDMI adapter, ported from moriceh/open-headunit (AGPLv3).
  * HID feature reports on endpoint 0 carry commands; pixels go over bulk OUT in 16 KiB chunks and a ZLP.
  */
 @RequiresApi(Build.VERSION_CODES.LOLLIPOP)

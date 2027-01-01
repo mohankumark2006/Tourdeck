@@ -13,7 +13,7 @@ import java.util.concurrent.CopyOnWriteArrayList
 
 /**
  * Serves the second stream as raw Annex-B H.264 over TCP, one writer and [StreamBacklog] per receiver
- * so a slow one never holds up the acks. Adapted from moriceh/tourdeck (AGPLv3).
+ * so a slow one never holds up the acks. Adapted from moriceh/open-headunit (AGPLv3).
  */
 class NetworkStreamOutput(private val port: Int) : EncodedOutput {
 

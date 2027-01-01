@@ -273,7 +273,7 @@
     <!-- This title stays in English in every language on purpose. -->
     <string name="developer_site" translatable="false">https://godzemohan.in</string>
     <string name="about_licences" translatable="false">Open-source licences</string>
-    <string name="copyright">© %d Mohan · godzemohan.in</string>
+    <string name="copyright">© %d Mohan · godzemohan.in&lt;br/&gt;© 2025-2026 André Rinas</string>
 
     <!-- Safety Disclaimer -->
     <string name="disclaimer_title">Safety &amp; Liability</string>

@@ -9,7 +9,9 @@ pages on that day.
 |---|---|---|
 | Dashboard (`os`), trip, odometer, fuel, Self Auto page, design, name and logo | Mohan (code: AGPL-3.0; name and logo are not given away by it) | AGPL-3.0 |
 | Android Auto receiver and most of `app` | Michael A. Reid 2011 to 2015; Andre Rinas and the Open Headunit contributors 2025 to 2026; **changed** by TOUR DECK since 29 December 2026 | AGPL-3.0 |
-| CarPlay parts of the receiver (`connection/carplaynative`), ported by Open Headunit | LIVI, xcertplay, DiPlay: GPL-3.0. CarLink: AGPL-3.0 | GPL-3.0 may be combined with AGPL-3.0 (section 13 of both); those parts stay GPL-3.0 |
+| CarPlay parts of the receiver (`connection/carplaynative`), ported by Open Headunit | LIVI, xcertplay, DiPlay: GPL-3.0. coorlay, followed in `carplay_usbfs.c`: GPL-3.0. CarLink: AGPL-3.0 | GPL-3.0 may be combined with AGPL-3.0 (section 13 of both); those parts stay GPL-3.0 |
+| Driver for MS912x USB displays and network output (`secondscreen`), ported or adapted by Open Headunit | moriceh/open-headunit | AGPL-3.0 |
+| Some dashboard icons (`os/src/main/res/drawable`), partly changed | Google, Material icons | Apache-2.0 |
 | `utils/TwilightCalculator.java` | The Android Open Source Project | Apache-2.0 |
 | `utils/SystemProperties.java` | Jared Rummler, from Stack Overflow | Apache-2.0 in the file, CC BY-SA 3.0 as published there |
 
@@ -29,6 +31,7 @@ The app is open source, so anyone can put in another version of these files and 
 | Service | Terms | Attribution | Commercial use |
 |---|---|---|---|
 | OpenFreeMap (map tiles) | MIT for the project, no limit on use | OpenStreetMap and OpenMapTiles are named on the map | allowed; no guarantee |
+| Dark Matter (map style, loaded from OpenFreeMap, colours changed by TOUR DECK) | design CC BY 4.0, derived from CartoDB Basemaps, CC BY 3.0 | MapTiler.com, OpenMapTiles contributors, CartoDB Inc., Stamen and Paul Norman are named in About | allowed with the names |
 | OpenStreetMap (data) | ODbL 1.0 | named on the map, results, About | allowed with the name |
 | Photon by komoot (search) | public server, "please be fair"; the program is Apache-2.0 | named in About | for light use; own server for many users |
 | OSRM demo server (routes) | light use, no guarantee; must not be sold; the program is BSD-2-Clause | "Route: OSRM" on the map | **not suitable for a public or paid release** |

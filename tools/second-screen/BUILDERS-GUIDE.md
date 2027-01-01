@@ -46,7 +46,7 @@ A Raspberry Pi on the car's WiFi works the same way: run the same `ffplay`, or
 
 Cheap "USB to HDMI" adapters built on MacroSilicon chips can be driven directly from Android with
 no root and no kernel driver. The driver is adapted from
-[moriceh/tourdeck](https://github.com/moriceh/tourdeck), whose author runs it in a car.
+[moriceh/open-headunit](https://github.com/moriceh/open-headunit), whose author runs it in a car.
 
 **Buying one.** Retail names say nothing reliable about the chip. Plug it into a Linux computer
 first and run `lsusb`. These three work:

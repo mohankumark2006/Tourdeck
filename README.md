@@ -57,5 +57,6 @@ The app is written to `app/build/outputs/apk/github/release/`.
 
 ## Licence
 
-AGPL-3.0, see [LICENSE](LICENSE). TOUR DECK is built on an open-source project; its credits and copyright
-notices are in [NOTICE.txt](NOTICE.txt) and [licenses](licenses). Everything inside, with its licence: [TOUR_DECK_LICENCES.md](TOUR_DECK_LICENCES.md).
+AGPL-3.0, see [LICENSE](LICENSE). TOUR DECK is a modified version of
+[Open Headunit](https://github.com/andreknieriem/open-headunit) by André Rinas and its contributors, which goes back to Headunit for Android Auto
+by Michael A. Reid. All credits and copyright notices are in [NOTICE.txt](NOTICE.txt) and [licenses](licenses). Everything inside, with its licence: [TOUR_DECK_LICENCES.md](TOUR_DECK_LICENCES.md).

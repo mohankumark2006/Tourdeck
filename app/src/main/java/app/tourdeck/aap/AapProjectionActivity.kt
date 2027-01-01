@@ -1398,7 +1398,7 @@ class AapProjectionActivity : SurfaceActivity(), IProjectionView.Callbacks, Vide
         isLockStateReceiverRegistered = true
         refreshLockedInput("create")
 
-        AppLog.i("Tourdeck")
+        AppLog.i("Tourdeck. Based on: HeadUnit for Android Auto (tm) - Copyright 2011-2015 Michael A. Reid., since 2025 André Rinas All Rights Reserved...")
 
         val container = findViewById<FrameLayout>(R.id.container)
         setupProjectionView()

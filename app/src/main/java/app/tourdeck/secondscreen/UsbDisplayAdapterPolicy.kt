@@ -12,7 +12,7 @@ object UsbDisplayAdapterPolicy {
 
     data class InterfaceId(val ifaceClass: Int, val subclass: Int, val protocol: Int, val name: String? = null)
 
-    /** MacroSilicon MS9120/MS912x and MS9132, as matched by moriceh/tourdeck. */
+    /** MacroSilicon MS9120/MS912x and MS9132, as matched by moriceh/open-headunit. */
     private val MS912X_IDS = setOf(0x534D to 0x6021, 0x534D to 0x0821, 0x345F to 0x9132)
 
     fun kindOf(vendorId: Int, productId: Int, interfaces: List<InterfaceId>): Kind? = when {

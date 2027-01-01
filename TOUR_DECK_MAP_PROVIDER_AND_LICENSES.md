@@ -19,6 +19,7 @@ No provider was changed in batch 6, and no paid service or key was added. The re
 |---|---|---|
 | OpenStreetMap (ODbL) | Name it wherever its data is shown | Line on the map, on the search results, and in About |
 | OpenMapTiles | Name it on the map | Line on the full map page |
+| Dark Matter, the map style (OpenMapTiles, CARTO; CC BY) | Name its makers and licence, and say that it was changed | `NOTICE.txt`, About |
 | OpenFreeMap | Optional, nice to have | Line on the full map page |
 | OSRM | Show the data licence and OSRM as the source of the routes; identify the app; no excessive use | "Route: OSRM" on the map while there is a route; User-Agent `TourDeck (Android)` |
 | Photon | Fair use | At most one request per pause in typing, answers remembered; the name of the town at most once per weather question |

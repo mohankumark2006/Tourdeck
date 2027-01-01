@@ -127,7 +127,7 @@
     <string name="mic_input_source_description">マイクの音声ソースを選択します。</string>
 
     <!-- Info Settings -->
-    <string name="copyright">© %d Mohan · godzemohan.in</string>
+    <string name="copyright">© %d Mohan · godzemohan.in&lt;br/&gt;© 2025-2026 André Rinas</string>
 
     <!-- Safety Disclaimer -->
     <string name="disclaimer_title">安全と責任について</string>

@@ -122,7 +122,7 @@
     <string name="mic_input_source_description">Válassza ki a mikrofon hangforrását.</string>
 
     <!-- Info Settings -->
-    <string name="copyright">© %d Mohan · godzemohan.in</string>
+    <string name="copyright">© %d Mohan · godzemohan.in&lt;br/&gt;© 2025-2026 André Rinas</string>
 
     <!-- Safety Disclaimer -->
     <string name="disclaimer_title">Biztonság és felelősség</string>

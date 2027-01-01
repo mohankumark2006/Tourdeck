@@ -231,7 +231,7 @@
     <!-- Support / report a problem screen -->
 
     <!-- Reporting rules modal (shown from a button under the QR on the Support screen) -->
-    <string name="copyright">© %d Mohan · godzemohan.in</string>
+    <string name="copyright">© %d Mohan · godzemohan.in&lt;br/&gt;© 2025-2026 André Rinas</string>
 
     <!-- Safety Disclaimer -->
     <string name="disclaimer_title">सुरक्षा और दायित्व</string>

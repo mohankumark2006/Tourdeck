@@ -14,6 +14,10 @@ LIVI by Lasse Heitgres, GPL-3.0, https://github.com/f-io/LIVI
 xcertplay, GPL-3.0, https://github.com/shilapi/xcertplay
 DiPlay, GPL-3.0, https://github.com/shihabal3amri/DiPlay
 CarLink, AGPL-3.0, https://github.com/F-e-n-y-x/CarLink
+coorlay, GPL-3.0, https://github.com/otnep/coorlay (its handling of a busy USB interface is followed)
+
+Parts of the inherited code for a second screen (driver for MS912x USB displays, network output) were ported or adapted by Open Headunit from:
+moriceh/open-headunit, AGPL-3.0, https://github.com/moriceh/open-headunit
 
 Libraries inside the app that are under the GNU Lesser General Public License 2.1, as separate files (.so) that can be replaced. They come from Open Headunit as they are:
 FFmpeg 9.0.2 (libavcodec, libavutil, libswscale; only the H.264 and HEVC decoders), source: https://ffmpeg.org/releases/ffmpeg-9.0.2.tar.xz
@@ -26,7 +30,10 @@ Glide (BSD, MIT and Apache 2.0), Protocol Buffers (BSD 3-Clause), Bouncy Castle 
 Google Play services Nearby Connections (Android Software Development Kit License, not free software)
 Their licence texts are under "Licence texts" on the About page.
 
+Some icons of the dashboard are Material icons by Google, partly changed (Apache 2.0, https://github.com/google/material-design-icons)
+
 Map tiles: OpenFreeMap. Map data: OpenStreetMap contributors, Open Database License. Map design: OpenMapTiles. Search: Photon. Routes: OSRM.
+Map style: Dark Matter. Copyright (c) 2024 MapTiler.com & OpenMapTiles contributors, Copyright (c) 2015 CartoDB Inc. Derived from "CartoDB Basemaps" (https://github.com/CartoDB/CartoDB-basemaps), designed by Stamen and Paul Norman for CartoDB Inc., CC BY 3.0 (https://creativecommons.org/licenses/by/3.0/). Design of the style: CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/), https://github.com/openmaptiles/dark-matter-gl-style. Tourdeck changes its colours.
 Weather: based on data from MET Norway (https://api.met.no), CC BY 4.0 (https://creativecommons.org/licenses/by/4.0/). Rounded, and given in our own words.
 
 Android Auto and Google Maps are trademarks of Google LLC. CarPlay is a trademark of Apple Inc. Tourdeck is not affiliated with Google or Apple.
